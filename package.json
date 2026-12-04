@@ -1,0 +1,21 @@
+{
+  "name": "gramo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GRAMO — Street food gamifié à Abidjan (app hybride Capacitor)",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "sync": "npm run build && npx cap sync",
+    "android": "npm run sync && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

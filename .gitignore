@@ -1,0 +1,25 @@
+# ── Fichiers générés (recréés par npm install / npm run build) ──
+node_modules/
+www/
+android/app/build/
+android/.gradle/
+
+# ── Autres projets rangés dans ce dossier (ils ne font pas partie de Gramo) ──
+CAMPUS_TROC_TP/
+CAMPUS_TROC_TP.zip
+Campus_Troc/
+Revisions_Maths/
+Diagnostic/
+
+# ── Anciennes sauvegardes manuelles : git garde maintenant tout l'historique ──
+sauvegarde/
+
+# ── Outils et réglages personnels ──
+graphify-out/
+.codex/
+.claude/settings.local.json
+
+# ── Système ──
+.DS_Store
+Thumbs.db
+*.log

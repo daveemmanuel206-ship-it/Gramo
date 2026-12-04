@@ -1,0 +1,16 @@
+{
+  "appId": "ci.gramo.app",
+  "appName": "GRAMO",
+  "webDir": "www",
+  "backgroundColor": "#fff8f2",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "backgroundColor": "#FF6B2B",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
+  }
+}

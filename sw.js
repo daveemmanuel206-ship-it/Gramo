@@ -1,0 +1,74 @@
+// Service Worker GRAMO — permet l'installation (icône sur l'écran) et un accès hors-ligne basique
+const CACHE_NAME = 'gramo-v14';
+const ASSETS = [
+    './',
+    './index.html',
+    './style.css',
+    './js/natif.js',
+    './js/app.js',
+    './js/navigation.js',
+    './js/joueur.js',
+    './js/avatars.js',
+    './js/avatar/moteur.js',
+    './js/avatar/pieces-corps.js',
+    './js/avatar/pieces-visage.js',
+    './js/avatar/pieces-cheveux.js',
+    './js/avatar/pieces-tenues.js',
+    './js/createur.js',
+    './js/accueil.js',
+    './js/menu-data.js',
+    './js/menu.js',
+    './js/paiement.js',
+    './js/fidelite.js',
+    './js/roue.js',
+    './js/classement.js',
+    './js/carte.js',
+    './js/panier.js',
+    './js/profil.js',
+    './manifest.json',
+    './images/icon-192.png',
+    './images/icon-512.png'
+];
+
+self.addEventListener('install', function(event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(function(cache) {
+            return cache.addAll(ASSETS).catch(function() {
+                // Si un fichier manque (ex: images/*.gif pas listées), on n'empêche pas l'installation
+            });
+        })
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', function(event) {
+    event.waitUntil(
+        caches.keys().then(function(keys) {
+            return Promise.all(
+                keys.filter(function(key) { return key !== CACHE_NAME; })
+                    .map(function(key) { return caches.delete(key); })
+            );
+        })
+    );
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', function(event) {
+    // On ne met en cache que les lectures (GET) de notre propre site :
+    // cache.put() refuse les POST, et les autres sites (Google Maps…) gèrent leur cache.
+    if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
+
+    // Réseau en priorité (toujours la dernière version du site),
+    // le cache ne sert que de secours si hors-ligne.
+    event.respondWith(
+        fetch(event.request).then(function(response) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(function(cache) {
+                cache.put(event.request, copy);
+            });
+            return response;
+        }).catch(function() {
+            return caches.match(event.request);
+        })
+    );
+});

@@ -1,0 +1,81 @@
+// NAVIGATION D'APP : un seul écran visible à la fois (Accueil, Menu, Panier, Jeux, Profil).
+// L'adresse change (#/menu, #/panier…) : le bouton « retour » du téléphone et du navigateur fonctionne,
+// et on peut partager un lien direct vers un écran.
+
+const ECRANS = ['accueil', 'menu', 'panier', 'jeux', 'profil'];
+const TITRES = { accueil: 'GRAMO', menu: 'Menu · GRAMO', panier: 'Panier · GRAMO', jeux: 'Jeux · GRAMO', profil: 'Profil · GRAMO' };
+let ecranActuel = null;
+let cibleApresRoute = null;   // élément vers lequel défiler après le changement d'écran
+
+function montrerEcran(nom) {
+    const change = nom !== ecranActuel;
+    document.querySelectorAll('.ecran').forEach(function(e) { e.hidden = e.dataset.ecran !== nom; });
+    // Onglet actif dans la barre du bas ET dans le menu du haut
+    document.querySelectorAll('[data-ecran]').forEach(function(lien) {
+        if (lien.classList.contains('ecran')) return;
+        const actif = lien.dataset.ecran === nom;
+        lien.classList.toggle('actif', actif);
+        if (actif) lien.setAttribute('aria-current', 'page'); else lien.removeAttribute('aria-current');
+    });
+    document.title = TITRES[nom];
+    ecranActuel = nom;
+
+    if (cibleApresRoute) {
+        const cible = document.getElementById(cibleApresRoute);
+        cibleApresRoute = null;
+        requestAnimationFrame(function() { if (cible) cible.scrollIntoView({ behavior: 'smooth' }); });
+    } else if (change) {
+        window.scrollTo(0, 0);
+    }
+    if (change) {
+        const ecran = document.getElementById('ecran-' + nom);
+        ecran.classList.remove('entree');
+        void ecran.offsetWidth;          // relance l'animation d'apparition
+        ecran.classList.add('entree');
+    }
+    // Les écrans qui ont besoin de se mettre à jour écoutent cet événement (panier, profil…)
+    document.dispatchEvent(new CustomEvent('ecran:affiche', { detail: nom }));
+}
+
+// Lit l'adresse et affiche le bon écran
+function route() {
+    const h = location.hash.replace(/^#\/?/, '');
+    if (ECRANS.includes(h)) return montrerEcran(h);
+    // Ancien lien vers une section (#defis, #fidelite…) : on ouvre l'écran qui la contient
+    const el = h && document.getElementById(h);
+    const ecran = el && el.closest('.ecran');
+    if (ecran) {
+        cibleApresRoute = h;
+        history.replaceState(null, '', '#/' + ecran.dataset.ecran);
+        return montrerEcran(ecran.dataset.ecran);
+    }
+    montrerEcran('accueil');
+}
+
+// Utilisée partout dans le site : allerA('menu'), allerA('profil'), allerA('defis')…
+function allerA(id) {
+    if (ECRANS.includes(id)) {
+        if (location.hash === '#/' + id) montrerEcran(id); else location.hash = '#/' + id;
+        return;
+    }
+    const el = document.getElementById(id);
+    const ecran = el && el.closest('.ecran');
+    if (!ecran) return;
+    if (ecran.dataset.ecran === ecranActuel) { el.scrollIntoView({ behavior: 'smooth' }); return; }
+    cibleApresRoute = id;
+    location.hash = '#/' + ecran.dataset.ecran;
+}
+
+// Pastille du nombre d'articles (barre du bas + bouton panier du haut)
+function majCompteurPanier(n) {
+    document.querySelectorAll('[data-compte-panier]').forEach(function(b) {
+        b.textContent = n > 99 ? '99+' : n;
+        b.hidden = n === 0;
+        b.classList.remove('rebond');
+        void b.offsetWidth;
+        if (n > 0) b.classList.add('rebond');
+    });
+}
+
+window.addEventListener('hashchange', route);
+route();

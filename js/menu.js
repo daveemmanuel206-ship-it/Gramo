@@ -1,0 +1,267 @@
+// MENU façon Uber Eats : rubriques, recherche, saison, panier avec quantités
+// Les données viennent de menu-data.js (MENU, SAISONS, RUBRIQUES…)
+
+const sectionsEl  = document.getElementById('menuSections');
+const tabsEl      = document.getElementById('menuTabs');
+const searchEl    = document.getElementById('menuSearch');
+const saisonEl    = document.getElementById('saisonSelect');
+const cartCount   = document.getElementById('cartCount');
+const cartTotal   = document.getElementById('cartTotal');
+const cartKermones = document.getElementById('cartKermones');
+const orderBtn    = document.getElementById('orderBtn');
+
+const CLE_SAISON = 'gramo-saison';
+
+// Panier : { idDuPlat: quantité }
+// Panier : { idDuPlat: quantité } — sauvegardé, pour le retrouver après avoir fermé l'app
+const CLE_PANIER = 'gramo-panier';
+let panier = {};
+try { panier = JSON.parse(localStorage.getItem(CLE_PANIER)) || {}; } catch (e) { panier = {}; }
+
+// ---------- Outils ----------
+function formatPrix(montant) {
+    return montant.toLocaleString('fr-FR') + ' F';
+}
+
+// Prix après promo, arrondi à 50 F
+function prixFinal(plat) {
+    if (!plat.promo) return plat.prix;
+    return Math.round(plat.prix * (1 - plat.promo / 100) / 50) * 50;
+}
+
+// Tous les plats dans une seule liste, chacun avec sa catégorie
+const TOUS = [];
+Object.keys(MENU).forEach(function(cat) {
+    MENU[cat].forEach(function(plat) {
+        plat.cat = cat;
+        TOUS.push(plat);
+    });
+});
+
+function trouverPlat(id) {
+    return TOUS.find(function(p) { return p.id === id; });
+}
+
+// Retourne la liste des plats d'une rubrique
+function platsDeRubrique(id) {
+    if (id === 'promotions') return TOUS.filter(function(p) { return p.nom && p.promo; });
+    if (id === 'saison') return SAISONS[SAISON_ACTUELLE].ids.map(trouverPlat).filter(Boolean);
+    return MENU[id];
+}
+
+// ---------- Construction du HTML ----------
+function htmlImage(plat) {
+    if (plat.image) return '<img src="' + plat.image + '" alt="" loading="lazy">';
+    return '<span class="plat-emoji">' + (EMOJI_CATEGORIE[plat.cat] || '🍽️') + '</span>';
+}
+
+function htmlPlat(plat) {
+    // Case vide réservée : pas de nom, pas de bouton
+    if (!plat.nom) {
+        return '<div class="plat plat-vide"><div class="plat-img"><span class="plat-emoji">＋</span></div>' +
+               '<div class="plat-info"><h3>Bientôt</h3><p class="plat-desc">Nouveau plat à venir</p></div></div>';
+    }
+
+    const qte = panier[plat.id] || 0;
+    let prix = '<span class="plat-prix">' + formatPrix(prixFinal(plat)) + '</span>';
+    if (plat.promo) prix += ' <s>' + formatPrix(plat.prix) + '</s>';
+
+    return '<div class="plat' + (qte ? ' dans-panier' : '') + '" data-id="' + plat.id + '" data-nom="' + plat.nom.toLowerCase() + '">' +
+        '<div class="plat-info">' +
+            (plat.badge ? '<span class="plat-badge">' + plat.badge + '</span>' : '') +
+            (plat.promo ? '<span class="plat-badge promo">-' + plat.promo + ' %</span>' : '') +
+            '<h3>' + plat.nom + '</h3>' +
+            '<p class="plat-desc">' + (plat.desc || '') + '</p>' +
+            '<p>' + prix + (plat.kermones ? ' · <span class="plat-kermones">+' + plat.kermones + ' K</span>' : '') + '</p>' +
+        '</div>' +
+        '<div class="plat-img">' + htmlImage(plat) +
+            '<div class="plat-qte">' +
+                (qte ? '<button type="button" class="moins" aria-label="Retirer">−</button><span>' + qte + '</span>' : '') +
+                '<button type="button" class="plus" aria-label="Ajouter">+</button>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function titreRubrique(r) {
+    if (r.id !== 'saison') return r.titre;
+    const s = SAISONS[SAISON_ACTUELLE];
+    return s.emoji + ' ' + s.titre;
+}
+
+function afficherMenu() {
+    sectionsEl.innerHTML = RUBRIQUES.map(function(r) {
+        const plats = platsDeRubrique(r.id);
+        // Promotions, combos et saison = carrousel horizontal ; le reste = liste
+        const carrousel = ['promotions', 'combos', 'saison'].includes(r.id);
+        const note = r.id === 'alcool'
+            ? '<p class="menu-note">🔞 Réservé aux plus de 18 ans. L\'abus d\'alcool est dangereux pour la santé. Pas de Kermones sur l\'alcool.</p>'
+            : '';
+        return '<section class="rubrique" id="rub-' + r.id + '">' +
+            '<h3 class="rubrique-titre">' + titreRubrique(r) + '</h3>' + note +
+            '<div class="' + (carrousel ? 'carrousel' : 'liste-plats') + '">' + plats.map(htmlPlat).join('') + '</div>' +
+        '</section>';
+    }).join('');
+
+    tabsEl.innerHTML = RUBRIQUES.map(function(r) {
+        return '<a href="#rub-' + r.id + '" data-rub="' + r.id + '">' + titreRubrique(r) + '</a>';
+    }).join('');
+
+    filtrer();
+    observerRubriques();
+}
+
+// ---------- Panier ----------
+function getCart() {
+    let count = 0, total = 0, kermones = 0;
+    const plats = [];
+    Object.keys(panier).forEach(function(id) {
+        const plat = trouverPlat(id);
+        const q = panier[id];
+        count += q;
+        total += prixFinal(plat) * q;
+        kermones += plat.kermones * q;
+        for (let i = 0; i < q; i++) plats.push(plat.nom);
+    });
+    return { count: count, total: total, kermones: kermones, plats: plats };
+}
+
+function updateCart() {
+    const cart = getCart();
+    cartCount.textContent = cart.count;
+    cartTotal.textContent = formatPrix(cart.total);
+    cartKermones.textContent = cart.kermones;
+    orderBtn.disabled = cart.count === 0;
+    try { localStorage.setItem(CLE_PANIER, JSON.stringify(panier)); } catch (e) { /* pas de sauvegarde */ }
+    majCompteurPanier(cart.count);                                   // navigation.js
+    document.dispatchEvent(new CustomEvent('panier:maj'));          // l'écran Panier se redessine
+}
+
+// Fixe directement une quantité (utilisé par l'écran Panier et « Recommander »)
+function fixerQuantite(id, quantite) {
+    if (!trouverPlat(id)) return;
+    changerQuantite(id, quantite - (panier[id] || 0));
+}
+
+function changerQuantite(id, delta) {
+    panier[id] = (panier[id] || 0) + delta;
+    if (panier[id] <= 0) delete panier[id];
+
+    // Un même plat peut apparaître dans plusieurs rubriques (ex : Plats + Promotions)
+    // → on met à jour toutes ses cases
+    const plat = trouverPlat(id);
+    document.querySelectorAll('.plat[data-id="' + id + '"]').forEach(function(el) {
+        el.outerHTML = htmlPlat(plat);
+    });
+    updateCart();
+}
+
+// Délégation d'événements : UN seul écouteur sur le conteneur,
+// au lieu d'un par bouton (les boutons sont recréés à chaque changement).
+sectionsEl.addEventListener('click', function(e) {
+    const carte = e.target.closest('.plat[data-id]');
+    if (!carte) return;
+    const id = carte.dataset.id;
+    if (e.target.closest('.moins')) changerQuantite(id, -1);
+    else changerQuantite(id, +1);   // clic sur "+" ou sur la carte = ajouter
+});
+
+// "Voir le panier" ouvre l'écran Panier (js/panier.js), d'où l'on paie.
+// La commande n'est validée QUE quand le paiement a réussi : voir commandePayee().
+orderBtn.addEventListener('click', function() {
+    if (getCart().count > 0) allerA('panier');
+});
+
+// Détail du panier pour le récapitulatif : [{ nom, quantite, prix }]
+function detailPanier() {
+    return Object.keys(panier).map(function(id) {
+        const plat = trouverPlat(id);
+        return { nom: plat.nom, quantite: panier[id], prix: prixFinal(plat) * panier[id] };
+    });
+}
+
+// Appelée par paiement.js après un paiement réussi
+function commandePayee(cart) {
+    const resultat = ajouterCommande({
+        plats: cart.plats, total: cart.total, kermones: cart.kermones,
+        reference: cart.reference, mode: cart.mode, moyen: cart.moyen, ids: Object.assign({}, panier),
+    });
+    document.dispatchEvent(new CustomEvent('commande:payee', { detail: cart }));   // coupons utilisés, etc.
+    panier = {};
+    afficherMenu();
+    updateCart();
+    return resultat;
+}
+
+// ---------- Recherche ----------
+function filtrer() {
+    const texte = searchEl.value.trim().toLowerCase();
+    let total = 0;
+    document.querySelectorAll('.rubrique').forEach(function(rub) {
+        let visibles = 0;
+        rub.querySelectorAll('.plat').forEach(function(el) {
+            const ok = !texte || (el.dataset.nom && el.dataset.nom.includes(texte));
+            el.hidden = !ok;
+            if (ok) visibles++;
+        });
+        rub.hidden = visibles === 0;
+        total += visibles;
+    });
+
+    // Message quand la recherche ne trouve rien
+    let vide = document.getElementById('menuVide');
+    if (!vide) {
+        vide = document.createElement('p');
+        vide.id = 'menuVide';
+        vide.className = 'menu-vide';
+        sectionsEl.after(vide);
+    }
+    vide.textContent = 'Aucun résultat pour « ' + searchEl.value.trim() + ' ».';
+    vide.hidden = total > 0;
+}
+searchEl.addEventListener('input', filtrer);
+
+// ---------- Choix de la saison ----------
+try {
+    const sauvee = localStorage.getItem(CLE_SAISON);
+    if (sauvee && SAISONS[sauvee]) SAISON_ACTUELLE = sauvee;
+} catch (e) { /* stockage indisponible */ }
+
+saisonEl.innerHTML = Object.keys(SAISONS).map(function(cle) {
+    return '<option value="' + cle + '"' + (cle === SAISON_ACTUELLE ? ' selected' : '') + '>' +
+        SAISONS[cle].emoji + ' ' + SAISONS[cle].titre.replace('Best of ', '') + '</option>';
+}).join('');
+
+saisonEl.addEventListener('change', function() {
+    SAISON_ACTUELLE = saisonEl.value;
+    try { localStorage.setItem(CLE_SAISON, SAISON_ACTUELLE); } catch (e) {}
+    afficherMenu();
+});
+
+// ---------- Onglet actif pendant le défilement ----------
+// IntersectionObserver prévient quand une rubrique entre dans la zone visible.
+let observateur = null;
+function observerRubriques() {
+    if (observateur) observateur.disconnect();
+    observateur = new IntersectionObserver(function(entrees) {
+        entrees.forEach(function(entree) {
+            if (!entree.isIntersecting) return;
+            const id = entree.target.id.replace('rub-', '');
+            tabsEl.querySelectorAll('a').forEach(function(a) {
+                a.classList.toggle('active', a.dataset.rub === id);
+            });
+        });
+    }, { rootMargin: '-40% 0px -55% 0px' });   // zone = une bande au milieu de l'écran
+    document.querySelectorAll('.rubrique').forEach(function(r) { observateur.observe(r); });
+}
+
+// Hauteur de l'en-tête collant → les onglets se collent juste en dessous
+function majHauteurHeader() {
+    const header = document.querySelector('header');
+    if (header) document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+}
+window.addEventListener('resize', majHauteurHeader);
+majHauteurHeader();
+
+afficherMenu();
+updateCart();

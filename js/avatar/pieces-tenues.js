@@ -1,0 +1,493 @@
+// PIÈCES : hauts, tabliers, bas, chaussures, lunettes, chapeaux, accessoires, tenues complètes
+// Corps : repère 200 × 360 (P = géométrie du corps). Lunettes / chapeaux : repère "tête" 120 × 140.
+
+// ── Groupes ─────────────────────────────────────────────────────
+AV.groupe({ cle: 'tenue', onglet: 'hauts', label: 'Haut', type: 'style',
+    choix: liste('tshirt=T-shirt|polo=Polo|debardeur=Débardeur|chemise=Chemise|chemise_oversize=Chemise oversize|sweat=Sweat-shirt|hoodie=Hoodie|pull=Pull|col_roule=Col roulé|veste_jean=Veste en jean|blouson=Blouson|bomber=Bomber|veste_cuir=Veste en cuir|doudoune=Doudoune|manteau=Manteau|blazer=Blazer|costume=Costume|maillot=Maillot de sport|wax=Pagne wax|boubou=Boubou|gilet=Gilet professionnel|veste=Veste ouverte|travail=Tenue de travail|veste_cuisine=Veste de cuisine') });
+AV.groupe({ cle: 'couleurTenue', onglet: 'hauts', label: 'Couleur du haut (et du chapeau)', type: 'couleur', perso: true, choix: PALETTE_VETEMENTS });
+AV.groupe({ cle: 'tablier', onglet: 'hauts', label: 'Tablier', type: 'style', choix: liste('aucun=Aucun|blanc=Blanc|noir=Noir|rouge=Rouge|brun=Brun|raye=Rayé|court_noir=Tablier court') });
+
+AV.groupe({ cle: 'bas', onglet: 'bas', label: 'Bas', type: 'style',
+    choix: liste('jean_slim=Jean slim|jean_skinny=Jean skinny|jean_droit=Jean droit|jean_baggy=Jean baggy|jean_cargo=Jean cargo|classique=Pantalon classique|costume=Pantalon de costume|jogging=Jogging|short=Short|bermuda=Bermuda|large=Pantalon large|legging=Legging|jupe_courte=Jupe courte|jupe_longue=Jupe longue|jupe_plissee=Jupe plissée|cuisine=Pantalon de cuisine') });
+AV.groupe({ cle: 'couleurBas', onglet: 'bas', label: 'Couleur du bas', type: 'couleur', perso: true, choix: PALETTE_VETEMENTS });
+
+AV.groupe({ cle: 'chaussures', onglet: 'chaussures', label: 'Chaussures', type: 'style',
+    choix: liste('sneakers_basses=Sneakers basses|sneakers_montantes=Sneakers montantes|sport=Baskets de sport|retro=Baskets rétro|mocassins=Mocassins|derbies=Derbies|richelieus=Richelieus|bottes=Bottes|bottines=Bottines|chelsea=Chelsea boots|sandales=Sandales|claquettes=Claquettes|tongs=Tongs|escarpins=Escarpins|ballerines=Ballerines|travail=Chaussures de travail|cuisine=Antidérapantes de cuisine') });
+AV.groupe({ cle: 'couleurChaussures', onglet: 'chaussures', label: 'Couleur', type: 'couleur', perso: true,
+    choix: liste('#FFFFFF=Blanc|#111111=Noir|#6B3E1E=Marron|#D8C3A5=Beige|#D32F2F=Rouge|#2962FF=Bleu|#FF6B2B=Orange|#FF4E8B=Rose|#8E8E93=Gris') });
+
+AV.groupe({ cle: 'lunettes', onglet: 'accessoires', label: 'Lunettes', type: 'style',
+    choix: liste('aucune=Aucune|rondes=Rondes|carrees=Carrées|rectangulaires=Rectangulaires|ovales=Ovales|aviateur=Aviateur|papillon=Papillon|sans_monture=Sans monture|epaisses=Monture épaisse|soleil=Lunettes de soleil|sport=Sportives|futuristes=Futuristes') });
+AV.groupe({ cle: 'tete', onglet: 'accessoires', label: 'Tête', type: 'style',
+    choix: liste('aucun=Rien|casquette=Casquette|bonnet=Bonnet|bob=Bob|chapeau=Chapeau|beret=Béret|bandeau=Bandeau|foulard=Foulard|durag=Durag|turban=Turban|couronne=Couronne|diademe=Diadème|serre_tete=Serre-tête|casque=Casque audio|toque=Toque de chef|calot=Calot') });
+AV.groupe({ cle: 'couAcc', onglet: 'accessoires', label: 'Au cou', type: 'style', choix: liste('aucun=Rien|cravate=Cravate|noeud=Nœud papillon|echarpe=Écharpe') });
+AV.groupe({ cle: 'sac', onglet: 'accessoires', label: 'Sac', type: 'style', choix: liste('aucun=Aucun|sac_dos=Sac à dos|banane=Sac banane|sacoche=Sacoche|sac_main=Sac à main') });
+AV.groupe({ cle: 'bijoux', onglet: 'accessoires', label: 'Bijoux (plusieurs choix)', type: 'multi',
+    choix: liste('boucles=Boucles d’oreilles|creoles=Créoles|chaine=Chaîne|collier=Collier|montre=Montre|bracelet=Bracelet|bague=Bague') });
+AV.groupe({ cle: 'equipement', onglet: 'accessoires', label: 'Équipement (plusieurs choix)', type: 'multi',
+    choix: liste('ceinture=Ceinture|bretelles=Bretelles|badge=Badge nominatif|gants=Gants|chaussettes=Chaussettes hautes') });
+
+// ── Tenues complètes : elles changent SEULEMENT les vêtements et accessoires ──
+AV.TENUES = {
+    chef:        { nom: '👨‍🍳 Chef cuisinier', tenue: 'veste_cuisine', couleurTenue: '#FFFFFF', tablier: 'blanc', bas: 'cuisine', couleurBas: '#111111', chaussures: 'cuisine', couleurChaussures: '#111111', tete: 'toque', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    patissier:   { nom: '🧁 Pâtissier', tenue: 'veste_cuisine', couleurTenue: '#FFFFFF', tablier: 'raye', bas: 'classique', couleurBas: '#111111', chaussures: 'cuisine', couleurChaussures: '#FFFFFF', tete: 'calot', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    boulanger:   { nom: '🥖 Boulanger', tenue: 'tshirt', couleurTenue: '#FFFFFF', tablier: 'blanc', bas: 'classique', couleurBas: '#D8C3A5', chaussures: 'travail', couleurChaussures: '#111111', tete: 'calot', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    serveur:     { nom: '🤵 Serveur', tenue: 'gilet', couleurTenue: '#111111', tablier: 'court_noir', bas: 'classique', couleurBas: '#111111', chaussures: 'derbies', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'noeud', sac: 'aucun', equipement: ['badge'] },
+    serveuse:    { nom: '💁 Serveuse', tenue: 'chemise', couleurTenue: '#FFFFFF', tablier: 'court_noir', bas: 'jupe_courte', couleurBas: '#111111', chaussures: 'ballerines', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: ['badge'] },
+    livreur:     { nom: '🛵 Livreur', tenue: 'blouson', couleurTenue: '#FF6B2B', tablier: 'aucun', bas: 'jogging', couleurBas: '#1A1A2E', chaussures: 'sneakers_basses', couleurChaussures: '#FFFFFF', tete: 'casquette', couAcc: 'aucun', sac: 'sac_dos', equipement: [] },
+    barista:     { nom: '☕ Barista', tenue: 'tshirt', couleurTenue: '#111111', tablier: 'brun', bas: 'jean_droit', couleurBas: '#2B4C7E', chaussures: 'retro', couleurChaussures: '#D8C3A5', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: ['badge'] },
+    responsable: { nom: '👔 Responsable', tenue: 'blazer', couleurTenue: '#1F3A5F', tablier: 'aucun', bas: 'costume', couleurBas: '#1F3A5F', chaussures: 'richelieus', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'cravate', sac: 'aucun', equipement: ['badge'] },
+    caissier:    { nom: '🧾 Caissier', tenue: 'polo', couleurTenue: '#FF6B2B', tablier: 'aucun', bas: 'jean_droit', couleurBas: '#2A2A2E', chaussures: 'sneakers_basses', couleurChaussures: '#111111', tete: 'casquette', couAcc: 'aucun', sac: 'aucun', equipement: ['badge'] },
+    commis:      { nom: '🔪 Commis de cuisine', tenue: 'veste_cuisine', couleurTenue: '#FFFFFF', tablier: 'blanc', bas: 'cuisine', couleurBas: '#111111', chaussures: 'cuisine', couleurChaussures: '#111111', tete: 'calot', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    streetwear:  { nom: '🧢 Streetwear', tenue: 'hoodie', couleurTenue: '#111111', tablier: 'aucun', bas: 'jean_baggy', couleurBas: '#6F93C4', chaussures: 'sneakers_montantes', couleurChaussures: '#FFFFFF', tete: 'casquette', couAcc: 'aucun', sac: 'banane', equipement: [] },
+    casual:      { nom: '👕 Casual', tenue: 'tshirt', couleurTenue: '#FFFFFF', tablier: 'aucun', bas: 'jean_droit', couleurBas: '#2B4C7E', chaussures: 'sneakers_basses', couleurChaussures: '#FFFFFF', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    sport:       { nom: '⚽ Sport', tenue: 'maillot', couleurTenue: '#00D166', tablier: 'aucun', bas: 'short', couleurBas: '#111111', chaussures: 'sport', couleurChaussures: '#FFFFFF', tete: 'bandeau', couAcc: 'aucun', sac: 'aucun', equipement: ['chaussettes'] },
+    luxe:        { nom: '💎 Luxe', tenue: 'veste_cuir', couleurTenue: '#111111', tablier: 'aucun', bas: 'jean_slim', couleurBas: '#2A2A2E', chaussures: 'chelsea', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'aucun', sac: 'sacoche', equipement: ['ceinture'] },
+    elegant:     { nom: '🎩 Élégant', tenue: 'blazer', couleurTenue: '#7B1E2B', tablier: 'aucun', bas: 'classique', couleurBas: '#111111', chaussures: 'mocassins', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: ['ceinture'] },
+    traditionnel:{ nom: '🌍 Traditionnel africain', tenue: 'boubou', couleurTenue: '#FFD600', tablier: 'aucun', bas: 'classique', couleurBas: '#FFD600', chaussures: 'sandales', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    occidental:  { nom: '🧥 Occidental', tenue: 'manteau', couleurTenue: '#D8C3A5', tablier: 'aucun', bas: 'jean_droit', couleurBas: '#2A2A2E', chaussures: 'bottines', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'echarpe', sac: 'aucun', equipement: [] },
+    soiree:      { nom: '🥂 Soirée', tenue: 'costume', couleurTenue: '#111111', tablier: 'aucun', bas: 'costume', couleurBas: '#111111', chaussures: 'richelieus', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'noeud', sac: 'aucun', equipement: [] },
+    decontracte: { nom: '😎 Décontracté', tenue: 'sweat', couleurTenue: '#8E8E93', tablier: 'aucun', bas: 'jogging', couleurBas: '#1A1A2E', chaussures: 'claquettes', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: ['chaussettes'] },
+};
+AV.groupe({ id: 'tenuesPro', cle: '_tenue', onglet: 'tenues', label: 'Restauration', type: 'preset',
+    choix: ['chef', 'patissier', 'boulanger', 'serveur', 'serveuse', 'livreur', 'barista', 'responsable', 'caissier', 'commis'].map(function(id) { return { id: id, nom: AV.TENUES[id].nom }; }) });
+AV.groupe({ id: 'tenuesStyle', cle: '_tenue', onglet: 'tenues', label: 'Collections', type: 'preset',
+    choix: ['streetwear', 'casual', 'sport', 'luxe', 'elegant', 'traditionnel', 'occidental', 'soiree', 'decontracte'].map(function(id) { return { id: id, nom: AV.TENUES[id].nom }; }) });
+
+// ═════════════════ DESSINS : HAUTS ═════════════════
+
+// Longueur des manches (0 = sans, 1 = courtes, 2 = longues) et allongement sous les hanches
+AV.HAUTS = {
+    tshirt: { manche: 1 }, polo: { manche: 1 }, debardeur: { manche: 0 }, chemise: { manche: 2 },
+    chemise_oversize: { manche: 2, allonge: 14 }, sweat: { manche: 2 }, hoodie: { manche: 2 }, pull: { manche: 2 },
+    col_roule: { manche: 2 }, veste_jean: { manche: 2 }, blouson: { manche: 2 }, bomber: { manche: 2 },
+    veste_cuir: { manche: 2 }, doudoune: { manche: 2, allonge: 6 }, manteau: { manche: 2, allonge: 36 },
+    blazer: { manche: 2, allonge: 8 }, costume: { manche: 2, allonge: 8 }, maillot: { manche: 1 },
+    wax: { manche: 1 }, boubou: { manche: 1, allonge: 52 }, gilet: { manche: 2, couleurManche: '#FFFFFF' }, veste: { manche: 2 }, travail: { manche: 2 },
+    veste_cuisine: { manche: 2, allonge: 6 },
+};
+
+AV.infoManche = function(c) {
+    const h = AV.HAUTS[c.tenue] || { manche: 1 };
+    return { n: h.manche, couleur: h.couleurManche || c.couleurTenue };
+};
+
+AV.dessin.haut = function(c, P) {
+    const col = c.couleurTenue;
+    const T = P.T, E = P.E, W = P.W, H = P.H, hb = P.hanche;
+    const def = AV.HAUTS[c.tenue] || {};
+    const sombre = nuance(col, 0.25);
+    const peau = c.peau;
+    const colRond = '<path d="M88 ' + T + ' Q100 ' + (T + 13) + ' 112 ' + T + ' Z" fill="' + peau + '" stroke="#0A0A0A" stroke-width="2.5"/>';
+    const colV = '<path d="M89 ' + T + ' L100 ' + (T + 20) + ' L111 ' + T + ' Z" fill="' + peau + '" ' + TRAIT_FIN + '/>';
+    const bouton = function(y) { return '<circle cx="100" cy="' + y + '" r="2" fill="#0A0A0A"/>'; };
+    const bande = function(y, h) { return '<rect x="' + (100 - H - 1) + '" y="' + y + '" width="' + (2 * H + 2) + '" height="' + h + '" fill="' + sombre + '" ' + TRAIT_FIN + '/>'; };
+    const revers = function(fond) {   // revers de veste + chemise visible
+        return '<path d="M90 ' + T + ' L100 ' + (T + 34) + ' L110 ' + T + ' Z" fill="' + (fond || '#FFFFFF') + '" ' + TRAIT_FIN + '/>' +
+            '<path d="M90 ' + T + ' L100 ' + (T + 34) + ' L93 ' + (T + 38) + ' L84 ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+            '<path d="M110 ' + T + ' L100 ' + (T + 34) + ' L107 ' + (T + 38) + ' L116 ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>';
+    };
+    let base = silhouette(AV.formeTorse(P, def.allonge || 0), col);
+    let det = '';
+
+    switch (c.tenue) {
+        case 'debardeur':
+            base = silhouette('<path d="M' + (100 - E + 12) + ' ' + (T + 4) + ' Q' + (100 - E + 10) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
+                ' L' + (100 - H) + ' ' + hb + ' L' + (100 + H) + ' ' + hb + ' L' + (100 + W + 2) + ' ' + (T + 58) +
+                ' Q' + (100 + E - 10) + ' ' + (T + 30) + ' ' + (100 + E - 12) + ' ' + (T + 4) + ' L' + (100 + E - 20) + ' ' + (T + 2) +
+                ' Q100 ' + (T + 26) + ' ' + (100 - E + 20) + ' ' + (T + 2) + ' Z"/>', col);
+            break;
+        case 'polo':
+            det = colRond + '<path d="M88 ' + T + ' L100 ' + (T + 12) + ' L93 ' + (T + 17) + ' Z M112 ' + T + ' L100 ' + (T + 12) + ' L107 ' + (T + 17) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<path d="M100 ' + (T + 12) + ' L100 ' + (T + 30) + '" ' + TRAIT_FIN + '/>' + bouton(T + 18) + bouton(T + 26);
+            break;
+        case 'chemise':
+        case 'chemise_oversize':
+            det = '<path d="M89 ' + (T - 1) + ' L100 ' + (T + 14) + ' L91 ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+                '<path d="M111 ' + (T - 1) + ' L100 ' + (T + 14) + ' L109 ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+                bouton(T + 26) + bouton(T + 42) + bouton(T + 58) + bouton(T + 74);
+            break;
+        case 'sweat':
+            det = colRond + bande(hb - 7, 7);
+            break;
+        case 'hoodie':
+            det = '<path d="M82 ' + (T + 2) + ' Q100 ' + (T + 26) + ' 118 ' + (T + 2) + ' Q112 ' + (T - 6) + ' 100 ' + (T - 6) + ' Q88 ' + (T - 6) + ' 82 ' + (T + 2) + ' Z" fill="#000" opacity="0.2"/>' +
+                '<path d="M94 ' + (T + 10) + ' L93 ' + (T + 34) + ' M106 ' + (T + 10) + ' L107 ' + (T + 34) + '" ' + TRAIT_FIN + ' stroke-linecap="round"/>' +
+                '<path d="M' + (100 - 22) + ' ' + (T + 60) + ' L' + (100 + 22) + ' ' + (T + 60) + ' L' + (100 + 18) + ' ' + (T + 78) + ' L' + (100 - 18) + ' ' + (T + 78) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>';
+            break;
+        case 'pull':
+            det = colRond + bande(hb - 8, 8) + '<path d="M86 ' + (T + 20) + ' L86 ' + (hb - 12) + ' M100 ' + (T + 18) + ' L100 ' + (hb - 12) + ' M114 ' + (T + 20) + ' L114 ' + (hb - 12) + '" stroke="#000" stroke-opacity="0.12" stroke-width="2"/>';
+            break;
+        case 'col_roule':
+            det = '<rect x="85" y="' + (T - 16) + '" width="30" height="20" rx="6" fill="' + col + '" ' + TRAIT + '/>' +
+                '<path d="M88 ' + (T - 9) + ' H112 M88 ' + (T - 3) + ' H112" stroke="#000" stroke-opacity="0.2" stroke-width="1.5"/>';
+            break;
+        case 'veste_jean':
+            det = '<rect x="91" y="' + T + '" width="18" height="' + (hb - T) + '" fill="#FFFFFF" ' + TRAIT_FIN + '/>' + colRond +
+                '<path d="M88 ' + T + ' L84 ' + (T + 18) + ' L94 ' + (T + 14) + ' Z M112 ' + T + ' L116 ' + (T + 18) + ' L106 ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<rect x="' + (100 - E + 12) + '" y="' + (T + 24) + '" width="14" height="10" rx="2" fill="none" stroke="#E0A04A" stroke-width="1.5" stroke-dasharray="2 2"/>' +
+                '<rect x="' + (100 + E - 26) + '" y="' + (T + 24) + '" width="14" height="10" rx="2" fill="none" stroke="#E0A04A" stroke-width="1.5" stroke-dasharray="2 2"/>';
+            break;
+        case 'blouson':
+            det = '<path d="M86 ' + T + ' L80 ' + (T + 12) + ' L94 ' + (T + 8) + ' Z M114 ' + T + ' L120 ' + (T + 12) + ' L106 ' + (T + 8) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<path d="M100 ' + (T + 6) + ' L100 ' + (hb - 2) + '" stroke="#C0C0C0" stroke-width="2.2"/>' + bande(hb - 7, 7);
+            break;
+        case 'bomber':
+            det = '<path d="M86 ' + (T - 2) + ' Q100 ' + (T + 8) + ' 114 ' + (T - 2) + ' L114 ' + (T + 4) + ' Q100 ' + (T + 14) + ' 86 ' + (T + 4) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<path d="M100 ' + (T + 10) + ' L100 ' + (hb - 2) + '" stroke="#C0C0C0" stroke-width="2.2"/>' + bande(hb - 9, 9) +
+                '<rect x="' + (100 - E + 8) + '" y="' + (T + 20) + '" width="10" height="7" rx="1.5" fill="#FFD600" ' + TRAIT_FIN + '/>';
+            break;
+        case 'veste_cuir':
+            det = colRond + '<path d="M90 ' + T + ' L84 ' + (T + 16) + ' L96 ' + (T + 22) + ' Z M110 ' + T + ' L116 ' + (T + 16) + ' L104 ' + (T + 22) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<path d="M108 ' + (T + 6) + ' L94 ' + (hb - 2) + '" stroke="#C0C0C0" stroke-width="2.2"/>' +
+                '<path d="M' + (100 - E + 10) + ' ' + (T + 44) + ' L' + (100 - E + 24) + ' ' + (T + 40) + '" stroke="#C0C0C0" stroke-width="1.8"/>';
+            break;
+        case 'doudoune':
+            for (let y = T + 16; y < hb; y += 14) det += '<path d="M' + (100 - H - 4) + ' ' + y + ' Q100 ' + (y + 4) + ' ' + (100 + H + 4) + ' ' + y + '" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="2"/>';
+            det += '<rect x="86" y="' + (T - 10) + '" width="28" height="14" rx="6" fill="' + col + '" ' + TRAIT + '/><path d="M100 ' + (T + 4) + ' L100 ' + (hb + 4) + '" stroke="#C0C0C0" stroke-width="2"/>';
+            break;
+        case 'manteau':
+            det = revers('#FFFFFF') + bouton(T + 48) + bouton(T + 66) + bouton(T + 84) + bouton(T + 102) +
+                '<path d="M' + (100 - E + 10) + ' ' + (T + 70) + ' h14 M' + (100 + E - 24) + ' ' + (T + 70) + ' h14" ' + TRAIT_FIN + '/>';
+            break;
+        case 'blazer':
+            det = revers('#FFFFFF') + bouton(T + 52) + bouton(T + 66) +
+                '<path d="M' + (100 + E - 26) + ' ' + (T + 22) + ' h12" stroke="#FFFFFF" stroke-width="2"/>';
+            break;
+        case 'costume':
+            det = revers('#FFFFFF') + bouton(T + 54) +
+                (c.couAcc === 'aucun' ? '<path d="M98 ' + (T + 4) + ' L102 ' + (T + 4) + ' L104 ' + (T + 30) + ' L100 ' + (T + 34) + ' L96 ' + (T + 30) + ' Z" fill="#B71C1C" stroke="#0A0A0A" stroke-width="1.2"/>' : '');
+            break;
+        case 'maillot':
+            det = colV + '<text x="100" y="' + (T + 56) + '" text-anchor="middle" font-size="26" font-weight="900" font-family="Arial Black, Arial" fill="#ffffff" stroke="#0A0A0A" stroke-width="1.4">10</text>';
+            break;
+        case 'wax': {
+            const motif = col === '#FFD600' ? '#FF6B2B' : '#FFD600';
+            for (let y = T + 18; y < hb - 4; y += 16) {
+                for (let x = 100 - W; x <= 100 + W; x += 16) {
+                    det += '<circle cx="' + (x + ((y / 16) % 2 ? 8 : 0)) + '" cy="' + y + '" r="5" fill="' + motif + '" stroke="#0A0A0A" stroke-width="1.3"/>';
+                }
+            }
+            det += colRond;
+            break;
+        }
+        case 'boubou':
+            base = silhouette('<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T + ' L' + (100 + E - 14) + ' ' + T +
+                ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) + ' L' + (100 + H + 18) + ' ' + (hb + 52) + ' L' + (100 - H - 18) + ' ' + (hb + 52) + ' Z"/>', col);
+            det = colV + '<path d="M86 ' + T + ' L100 ' + (T + 36) + ' L114 ' + T + '" fill="none" stroke="#FFD600" stroke-width="3"/>' +
+                '<path d="M90 ' + (T + 8) + ' L100 ' + (T + 30) + ' L110 ' + (T + 8) + '" fill="none" stroke="' + sombre + '" stroke-width="2" stroke-dasharray="3 2"/>';
+            break;
+        case 'gilet':
+            // chemise blanche dessous, gilet sans manches par-dessus
+            base = silhouette(AV.formeTorse(P), '#FFFFFF') +
+                silhouette('<path d="M' + (100 - E + 10) + ' ' + (T + 2) + ' Q' + (100 - E + 8) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
+                    ' L' + (100 - H) + ' ' + (hb + 6) + ' L100 ' + (hb - 2) + ' L' + (100 + H) + ' ' + (hb + 6) + ' L' + (100 + W + 2) + ' ' + (T + 58) +
+                    ' Q' + (100 + E - 8) + ' ' + (T + 30) + ' ' + (100 + E - 10) + ' ' + (T + 2) + ' L106 ' + (T + 2) + ' L100 ' + (T + 34) + ' L94 ' + (T + 2) + ' Z"/>', col);
+            det = '<path d="M89 ' + (T - 1) + ' L100 ' + (T + 12) + ' L92 ' + (T + 16) + ' Z M111 ' + (T - 1) + ' L100 ' + (T + 12) + ' L108 ' + (T + 16) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+                bouton(T + 44) + bouton(T + 58) + bouton(T + 72);
+            break;
+        case 'veste':
+            det = '<path d="M90 ' + T + ' L100 ' + hb + ' L110 ' + T + ' Q100 ' + (T + 8) + ' 90 ' + T + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+                '<path d="M90 ' + T + ' L96 ' + (T + 30) + ' M110 ' + T + ' L104 ' + (T + 30) + '" ' + TRAIT_FIN + '/>';
+            break;
+        case 'travail':
+            det = colRond + '<rect x="' + (100 - E + 10) + '" y="' + (T + 18) + '" width="16" height="13" rx="2" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<rect x="' + (100 + E - 26) + '" y="' + (T + 18) + '" width="16" height="13" rx="2" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+                '<rect x="' + (100 - W - 2) + '" y="' + (T + 50) + '" width="' + (2 * W + 4) + '" height="7" fill="#FFEB3B" stroke="#BDBDBD" stroke-width="1"/>';
+            break;
+        case 'veste_cuisine':
+            det = '<rect x="86" y="' + (T - 6) + '" width="28" height="10" rx="3" fill="' + col + '" ' + TRAIT_FIN + '/>' +
+                '<path d="M86 ' + (T + 4) + ' Q104 ' + (T + 30) + ' 106 ' + (hb + 6) + '" fill="none" ' + TRAIT_FIN + '/>';
+            [T + 20, T + 38, T + 56, T + 74].forEach(function(y) {
+                det += '<circle cx="' + (100 - 10) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/><circle cx="' + (100 + 14) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/>';
+            });
+            break;
+        default: // t-shirt
+            det = colRond;
+    }
+    return base + det;
+};
+
+AV.dessin.tablier = function(c, P) {
+    if (c.tablier === 'aucun') return '';
+    const T = P.T, W = P.W, H = P.H, hb = P.hanche;
+    const couleurs = { blanc: '#FFFFFF', noir: '#1A1A1A', rouge: '#C62828', brun: '#6D4C41', raye: '#FFFFFF', court_noir: '#1A1A1A' };
+    const coul = couleurs[c.tablier];
+    let forme;
+    if (c.tablier === 'court_noir') {
+        forme = '<path d="M' + (100 - W - 4) + ' ' + (T + 66) + ' L' + (100 + W + 4) + ' ' + (T + 66) + ' L' + (100 + H + 2) + ' ' + (hb + 30) + ' L' + (100 - H - 2) + ' ' + (hb + 30) + ' Z"/>';
+    } else {
+        forme = '<path d="M84 ' + (T + 16) + ' L116 ' + (T + 16) + ' L116 ' + (T + 44) + ' L' + (100 + W + 6) + ' ' + (T + 60) + ' L' + (100 + H + 2) + ' ' + (hb + 44) +
+            ' L' + (100 - H - 2) + ' ' + (hb + 44) + ' L' + (100 - W - 6) + ' ' + (T + 60) + ' L84 ' + (T + 44) + ' Z"/>';
+    }
+    let s = (c.tablier === 'court_noir' ? '' : '<path d="M86 ' + (T + 16) + ' L90 ' + (T - 2) + ' M114 ' + (T + 16) + ' L110 ' + (T - 2) + '" stroke="' + nuance(coul === '#FFFFFF' ? '#BDBDBD' : coul, 0) + '" stroke-width="3"/>') +
+        silhouette(forme, coul, 4);
+    if (c.tablier === 'raye') {
+        for (let x = 100 - H + 6; x < 100 + H; x += 9) s += '<path d="M' + x + ' ' + (T + 62) + ' L' + x + ' ' + (hb + 42) + '" stroke="#1F3A5F" stroke-width="3" opacity="0.8"/>';
+    }
+    s += '<rect x="' + (100 - 12) + '" y="' + (T + 70) + '" width="24" height="12" rx="2" fill="none" stroke="' + (coul === '#1A1A1A' ? '#555' : '#9E9E9E') + '" stroke-width="1.5"/>';
+    return s;
+};
+
+// ═════════════════ DESSINS : BAS ═════════════════
+AV.BAS = {
+    jean_slim:   { bas: 15, jean: true }, jean_skinny: { bas: 13.5, jean: true }, jean_droit: { bas: 18, jean: true },
+    jean_baggy:  { bas: 26, plus: 6, jean: true }, jean_cargo: { bas: 22, plus: 3, jean: true, poches: true },
+    classique:   { bas: 18, pli: true }, costume: { bas: 18, pli: true }, jogging: { bas: 15, plus: 2, bande: true, revers: true },
+    short:       { bas: 0, longueur: 0.36, plus: 3 }, bermuda: { bas: 0, longueur: 0.58, plus: 3 },
+    large:       { bas: 30, plus: 6 }, legging: { bas: 13.5, plus: -1 }, cuisine: { bas: 19, plus: 2, carreaux: true },
+    jupe_courte: { jupe: 34 }, jupe_longue: { jupe: -1 }, jupe_plissee: { jupe: 44, plis: true },
+};
+AV.basCourt = function(c) { const b = AV.BAS[c.bas]; return !!(b && (b.longueur || (b.jupe && b.jupe > 0))); };
+
+AV.dessin.bas = function(c, P, id) {
+    const b = AV.BAS[c.bas];
+    const col = c.couleurBas;
+    const hb = P.hanche, H = P.H;
+    const L = P.cheville - hb;
+    const ceintureY = hb - 16;
+
+    if (b.jupe) {
+        const fin = b.jupe > 0 ? hb + b.jupe : P.cheville - 8;
+        const evase = b.jupe > 0 ? 14 : 22;
+        let s = silhouette('<path d="M' + (100 - H - 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + ceintureY + ' L' + (100 + H + evase) + ' ' + fin + ' L' + (100 - H - evase) + ' ' + fin + ' Z"/>', col);
+        if (b.plis) for (let k = -3; k <= 3; k++) s += '<path d="M' + (100 + k * H / 3.5) + ' ' + (ceintureY + 6) + ' L' + (100 + k * (H + evase) / 3.5) + ' ' + fin + '" stroke="#000" stroke-opacity="0.22" stroke-width="1.5"/>';
+        return s;
+    }
+
+    const fin = b.longueur ? hb + L * b.longueur : P.cheville - 1;
+    const largeurHaut = P.jambe + (b.plus || 0) + 2;
+    const largeurBas = b.longueur ? P.jambe * 0.85 + (b.plus || 0) : b.bas;
+    const formes = '<path d="M' + (100 - H - 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + (hb + 6) + ' L' + (100 - H - 1) + ' ' + (hb + 6) + ' Z"/>' +
+        P.xJambes.map(function(x) { return AV.formeJambe(x, hb - 14, fin, largeurHaut, largeurBas); }).join('');
+
+    let remplissage = col;
+    let defs = '';
+    if (b.carreaux) {   // pied-de-poule simplifié
+        defs = '<defs><pattern id="' + id + 'pc" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#FFFFFF"/><rect width="3" height="3" fill="' + col + '"/><rect x="3" y="3" width="3" height="3" fill="' + col + '"/></pattern></defs>';
+        remplissage = 'url(#' + id + 'pc)';
+    }
+    let s = defs + silhouette(formes, remplissage);
+
+    if (b.jean) {
+        s += '<path d="M100 ' + ceintureY + ' L100 ' + (hb + 4) + ' M' + (100 - H + 4) + ' ' + (ceintureY + 2) + ' Q' + (100 - H + 12) + ' ' + (ceintureY + 12) + ' ' + (100 - H + 16) + ' ' + ceintureY +
+            ' M' + (100 + H - 4) + ' ' + (ceintureY + 2) + ' Q' + (100 + H - 12) + ' ' + (ceintureY + 12) + ' ' + (100 + H - 16) + ' ' + ceintureY + '" fill="none" stroke="#E0A04A" stroke-width="1.5"/>';
+    }
+    if (b.poches) P.xJambes.forEach(function(x, i) {
+        const px = i === 0 ? x - largeurHaut / 2 + 1 : x + largeurHaut / 2 - 15;
+        s += '<rect x="' + px + '" y="' + (hb + L * 0.3) + '" width="14" height="16" rx="2" fill="' + nuance(col, 0.15) + '" ' + TRAIT_FIN + '/>';
+    });
+    if (b.pli) P.xJambes.forEach(function(x) { s += '<path d="M' + x + ' ' + (hb + 4) + ' L' + x + ' ' + (fin - 4) + '" stroke="#000" stroke-opacity="0.25" stroke-width="1.3"/>'; });
+    if (b.bande) P.xJambes.forEach(function(x, i) {
+        const o = i === 0 ? -1 : 1;
+        s += '<path d="M' + (x + o * (largeurHaut / 2 - 2)) + ' ' + (hb - 10) + ' L' + (x + o * (largeurBas / 2 - 1.5)) + ' ' + (fin - 4) + '" stroke="#FFFFFF" stroke-width="2.5"/>';
+    });
+    if (b.revers) P.xJambes.forEach(function(x) { s += '<rect x="' + (x - largeurBas / 2 - 1) + '" y="' + (fin - 7) + '" width="' + (largeurBas + 2) + '" height="7" rx="3" fill="' + nuance(col, 0.2) + '" ' + TRAIT_FIN + '/>'; });
+    return s;
+};
+
+// ═════════════════ DESSINS : CHAUSSURES ═════════════════
+// Dessinées pour le pied GAUCHE (pointe vers la gauche) ; le pied droit est leur reflet.
+AV.CHAUSSURES = {
+    sneakers_basses:    { h: 5, pointe: 16, semelle: '#FFFFFF', ep: 3, lacets: true },
+    sneakers_montantes: { h: 17, pointe: 16, semelle: '#FFFFFF', ep: 3, lacets: true, rond: true },
+    sport:              { h: 6, pointe: 17, semelle: '#FF6B2B', ep: 3.5, bande: true },
+    retro:              { h: 6, pointe: 15, semelle: '#C69C6D', ep: 3, rayures: true },
+    mocassins:          { h: 3, pointe: 15, semelle: '#3E2723', ep: 1.8, sangle: true },
+    derbies:            { h: 4, pointe: 16, semelle: '#3E2723', ep: 2, lacets: true },
+    richelieus:         { h: 4, pointe: 17, semelle: '#212121', ep: 2, bout: true },
+    bottes:             { h: 36, pointe: 15, semelle: '#212121', ep: 3 },
+    bottines:           { h: 15, pointe: 15, semelle: '#212121', ep: 3, talon: true },
+    chelsea:            { h: 15, pointe: 15, semelle: '#212121', ep: 3, elastique: true },
+    ballerines:         { h: 2, pointe: 14, semelle: '#212121', ep: 1.5, noeud: true },
+    travail:            { h: 12, pointe: 17, semelle: '#212121', ep: 4.5, coque: true, lacets: true },
+    cuisine:            { h: 6, pointe: 16, semelle: '#212121', ep: 4.5, trous: true },
+    sandales:           { pied: 'sandales' }, claquettes: { pied: 'claquettes' }, tongs: { pied: 'tongs' }, escarpins: { pied: 'escarpins' },
+};
+
+function chaussureGauche(c, x, y) {
+    const d = AV.CHAUSSURES[c.chaussures];
+    const col = c.couleurChaussures;
+    const peau = c.peau;
+
+    if (d.pied) {
+        const pied = '<path d="M' + (x + 6) + ' ' + (y - 2) + ' L' + (x + 6) + ' ' + (y + 6) + ' L' + (x - 15) + ' ' + (y + 6) + ' Q' + (x - 19) + ' ' + (y + 5) + ' ' + (x - 16) + ' ' + (y + 1) + ' Q' + (x - 10) + ' ' + (y - 3) + ' ' + (x - 6) + ' ' + (y - 2) + ' Z" fill="' + peau + '" ' + TRAIT_FIN + '/>';
+        if (d.pied === 'escarpins') {
+            return '<path d="M' + (x + 7) + ' ' + (y - 3) + ' L' + (x + 7) + ' ' + (y + 10) + ' L' + (x + 4) + ' ' + (y + 10) + ' L' + (x + 4) + ' ' + (y + 4) + ' L' + (x - 19) + ' ' + (y + 6) +
+                ' Q' + (x - 12) + ' ' + (y - 1) + ' ' + (x - 6) + ' ' + (y - 2) + ' Z" fill="' + col + '" ' + TRAIT_FIN + ' stroke-linejoin="round"/>';
+        }
+        const semelle = '<rect x="' + (x - 18) + '" y="' + (y + 6) + '" width="26" height="' + (d.pied === 'tongs' ? 2 : 3.5) + '" rx="1.5" fill="' + col + '" stroke="#0A0A0A" stroke-width="1.5"/>';
+        if (d.pied === 'claquettes') return pied + semelle + '<rect x="' + (x - 13) + '" y="' + (y - 1) + '" width="16" height="7" rx="2" fill="' + col + '" ' + TRAIT_FIN + '/>';
+        if (d.pied === 'tongs') return pied + semelle + '<path d="M' + (x - 10) + ' ' + (y + 5) + ' L' + (x - 6) + ' ' + y + ' L' + (x + 2) + ' ' + (y + 4) + '" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
+        return pied + semelle + '<path d="M' + (x - 13) + ' ' + (y + 5) + ' L' + (x - 9) + ' ' + y + ' M' + (x - 5) + ' ' + (y + 5) + ' L' + (x - 3) + ' ' + y + ' M' + (x + 6) + ' ' + y + ' L' + (x - 2) + ' ' + y + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>';
+    }
+
+    const h = d.h, t = d.pointe;
+    const forme = '<path d="M' + (x + 7) + ' ' + (y - h) + ' L' + (x + 7) + ' ' + (y + 6) + ' L' + (x - t) + ' ' + (y + 6) + ' Q' + (x - t - 4) + ' ' + (y + 6) + ' ' + (x - t - 3) + ' ' + (y + 1) +
+        ' Q' + (x - t + 2) + ' ' + (y - 4) + ' ' + (x - 7) + ' ' + (y - 4) + ' L' + (x - 7) + ' ' + (y - h) + ' Z"/>';
+    let s = silhouette(forme, col, 4) +
+        '<rect x="' + (x - t - 3.5) + '" y="' + (y + 5) + '" width="' + (t + 11) + '" height="' + d.ep + '" rx="1.5" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.6"/>';
+    const sombre = nuance(col === '#FFFFFF' ? '#D0D0D0' : col, 0.3);
+    if (d.lacets) s += '<path d="M' + (x - 9) + ' ' + (y - 2) + ' l3 -2 M' + (x - 5) + ' ' + (y - 3) + ' l3 -2 M' + (x - 1) + ' ' + (y - 4) + ' l3 -2" stroke="' + sombre + '" stroke-width="1.6" stroke-linecap="round"/>';
+    if (d.rond) s += '<circle cx="' + (x + 2) + '" cy="' + (y - h + 6) + '" r="3" fill="' + sombre + '"/>';
+    if (d.bande) s += '<path d="M' + (x - 12) + ' ' + (y + 3) + ' Q' + (x - 2) + ' ' + y + ' ' + (x + 5) + ' ' + (y - 3) + '" fill="none" stroke="' + d.semelle + '" stroke-width="2.2"/>';
+    if (d.rayures) s += '<path d="M' + (x - 6) + ' ' + (y + 4) + ' L' + (x - 2) + ' ' + (y - 3) + ' M' + (x - 1) + ' ' + (y + 4) + ' L' + (x + 3) + ' ' + (y - 3) + '" stroke="' + sombre + '" stroke-width="2"/>';
+    if (d.sangle) s += '<path d="M' + (x - 11) + ' ' + (y - 1) + ' L' + (x - 3) + ' ' + (y - 3) + '" stroke="' + sombre + '" stroke-width="2"/>';
+    if (d.bout || d.coque) s += '<path d="M' + (x - t + 1) + ' ' + (y - 2) + ' Q' + (x - t + 3) + ' ' + (y + 3) + ' ' + (x - t + 5) + ' ' + (y + 6) + '" fill="none" stroke="' + sombre + '" stroke-width="1.6"/>';
+    if (d.talon) s += '<rect x="' + (x + 2) + '" y="' + (y + 5) + '" width="6" height="' + (d.ep + 2) + '" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.4"/>';
+    if (d.elastique) s += '<path d="M' + (x - 2) + ' ' + (y - h + 2) + ' L' + (x - 2) + ' ' + (y - 3) + ' L' + (x + 4) + ' ' + (y - 3) + ' L' + (x + 4) + ' ' + (y - h + 2) + ' Z" fill="' + sombre + '"/>';
+    if (d.noeud) s += '<circle cx="' + (x - 9) + '" cy="' + (y - 2) + '" r="1.8" fill="' + sombre + '"/>';
+    if (d.trous) s += '<circle cx="' + (x - 10) + '" cy="' + y + '" r="1.2" fill="' + sombre + '"/><circle cx="' + (x - 5) + '" cy="' + (y - 1) + '" r="1.2" fill="' + sombre + '"/><circle cx="' + x + '" cy="' + (y - 1) + '" r="1.2" fill="' + sombre + '"/>';
+    return s;
+}
+
+AV.dessin.chaussures = function(c, P) {
+    const y = P.cheville;
+    const d = AV.CHAUSSURES[c.chaussures];
+    let chaussettes = '';
+    if (c.equipement.includes('chaussettes') && AV.basCourt(c) && !d.pied) {
+        P.xJambes.forEach(function(x) {
+            chaussettes += '<rect x="' + (x - 7.5) + '" y="' + (y - (d.h || 4) - 16) + '" width="15" height="17" rx="3" fill="#FFFFFF" ' + TRAIT_FIN + '/>';
+        });
+    }
+    return chaussettes + chaussureGauche(c, P.xJambes[0], y) + miroir(chaussureGauche(c, P.xJambes[1], y), P.xJambes[1]);
+};
+
+// ═════════════════ DESSINS : ACCESSOIRES DU CORPS ═════════════════
+AV.dessin.accessoiresCorps = function(c, P) {
+    const T = P.T, E = P.E, W = P.W, H = P.H, hb = P.hanche;
+    let s = '';
+    const eq = c.equipement;
+
+    if (eq.includes('bretelles')) s += '<path d="M' + (100 - E + 16) + ' ' + T + ' L' + (100 - W + 6) + ' ' + (hb - 14) + ' M' + (100 + E - 16) + ' ' + T + ' L' + (100 + W - 6) + ' ' + (hb - 14) + '" stroke="#B71C1C" stroke-width="5"/>';
+    if (eq.includes('ceinture')) s += '<rect x="' + (100 - H - 1) + '" y="' + (hb - 17) + '" width="' + (2 * H + 2) + '" height="6" fill="#3E2723" stroke="#0A0A0A" stroke-width="1.5"/><rect x="95" y="' + (hb - 18) + '" width="10" height="8" rx="1" fill="#FFD600" stroke="#0A0A0A" stroke-width="1.5"/>';
+
+    if (c.bijoux.includes('chaine')) s += '<path d="M88 ' + (T + 1) + ' Q100 ' + (T + 26) + ' 112 ' + (T + 1) + '" fill="none" stroke="#FFD600" stroke-width="2.8" stroke-dasharray="3 1.5"/>';
+    if (c.bijoux.includes('collier')) s += '<path d="M89 ' + (T + 1) + ' Q100 ' + (T + 18) + ' 111 ' + (T + 1) + '" fill="none" stroke="#C0C0C0" stroke-width="1.4"/><circle cx="100" cy="' + (T + 11) + '" r="3" fill="#00E5FF" stroke="#0A0A0A" stroke-width="1.2"/>';
+
+    switch (c.couAcc) {
+        case 'cravate':
+            s += '<path d="M96 ' + (T + 2) + ' L104 ' + (T + 2) + ' L102 ' + (T + 9) + ' L98 ' + (T + 9) + ' Z" fill="#B71C1C" stroke="#0A0A0A" stroke-width="1.5"/>' +
+                '<path d="M98 ' + (T + 9) + ' L102 ' + (T + 9) + ' L106 ' + (T + 52) + ' L100 ' + (T + 60) + ' L94 ' + (T + 52) + ' Z" fill="#B71C1C" stroke="#0A0A0A" stroke-width="1.5"/>';
+            break;
+        case 'noeud':
+            s += '<path d="M100 ' + (T + 5) + ' L88 ' + (T - 1) + ' L88 ' + (T + 11) + ' Z M100 ' + (T + 5) + ' L112 ' + (T - 1) + ' L112 ' + (T + 11) + ' Z" fill="#111111" stroke="#0A0A0A" stroke-width="1.5"/><rect x="97" y="' + (T + 2) + '" width="6" height="6" rx="1" fill="#111111"/>';
+            break;
+        case 'echarpe':
+            s += silhouette('<path d="M82 ' + (T - 6) + ' Q100 ' + (T + 8) + ' 118 ' + (T - 6) + ' L119 ' + (T + 6) + ' Q100 ' + (T + 22) + ' 81 ' + (T + 6) + ' Z"/><rect x="104" y="' + (T + 6) + '" width="11" height="48" rx="2"/>', '#C62828', 4) +
+                '<path d="M104 ' + (T + 46) + ' H115" stroke="#FFD600" stroke-width="2"/>';
+            break;
+    }
+
+    if (eq.includes('badge')) {
+        s += '<rect x="' + (100 - E + 12) + '" y="' + (T + 20) + '" width="20" height="10" rx="2" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.5"/>' +
+            '<text x="' + (100 - E + 22) + '" y="' + (T + 27.5) + '" font-size="5.5" font-weight="900" text-anchor="middle" fill="#FF6B2B">GRAMO</text>';
+    }
+
+    switch (c.sac) {
+        case 'sac_dos':
+            s += '<path d="M' + (100 - E + 12) + ' ' + (T + 2) + ' L' + (100 - W + 2) + ' ' + (T + 64) + ' M' + (100 + E - 12) + ' ' + (T + 2) + ' L' + (100 + W - 2) + ' ' + (T + 64) + '" stroke="#3E2723" stroke-width="5" stroke-linecap="round"/>';
+            break;
+        case 'banane':
+            s += '<path d="M' + (100 - E + 10) + ' ' + (T + 4) + ' L' + (100 + W + 2) + ' ' + (T + 66) + '" stroke="#1A1A2E" stroke-width="3.5"/>' +
+                '<rect x="86" y="' + (T + 30) + '" width="30" height="14" rx="7" fill="#1A1A2E" ' + TRAIT_FIN + '/><path d="M90 ' + (T + 35) + ' H112" stroke="#C0C0C0" stroke-width="1.5"/>';
+            break;
+        case 'sacoche':
+            s += '<path d="M' + (100 + E - 10) + ' ' + (T + 2) + ' L' + (100 - H - 4) + ' ' + (hb - 14) + '" stroke="#5D4037" stroke-width="3.5"/>' +
+                '<rect x="' + (100 - H - 18) + '" y="' + (hb - 20) + '" width="24" height="20" rx="3" fill="#6D4C41" ' + TRAIT_FIN + '/><path d="M' + (100 - H - 18) + ' ' + (hb - 12) + ' h24" stroke="#3E2723" stroke-width="1.5"/>';
+            break;
+        case 'sac_main': {
+            const main = AV.posePoints(c, P).d[2];
+            s += '<g transform="translate(' + (main[0] - 13) + ' ' + (main[1] + 2) + ')"><path d="M6 6 Q13 -6 20 6" fill="none" stroke="#0A0A0A" stroke-width="2.5"/>' +
+                '<rect x="0" y="6" width="26" height="20" rx="4" fill="#FF4E8B" ' + TRAIT_FIN + '/><circle cx="13" cy="13" r="2" fill="#FFD600"/></g>';
+            break;
+        }
+    }
+    return s;
+};
+
+// ═════════════════ DESSINS : LUNETTES (repère tête) ═════════════════
+AV.dessin.lunettes = function(c) {
+    const branches = '<path d="M38 55 L33 53 M82 55 L87 53" stroke="#0A0A0A" stroke-width="2.5" fill="none"/>';
+    const pont = '<path d="M57 56 L63 56" stroke="#0A0A0A" stroke-width="2.5"/>';
+    const paire = function(forme, attr) { return '<g ' + attr + '>' + forme + miroir(forme, 60) + '</g>'; };
+    const cadre = 'fill="none" stroke="#0A0A0A" stroke-width="2.5"';
+    switch (c.lunettes) {
+        case 'rondes':        return paire('<circle cx="48" cy="57" r="9"/>', cadre) + pont + branches;
+        case 'carrees':       return paire('<rect x="39.5" y="49.5" width="17" height="15" rx="2.5"/>', cadre) + pont + branches;
+        case 'rectangulaires':return paire('<rect x="38" y="51.5" width="20" height="11" rx="2"/>', cadre) + pont + branches;
+        case 'ovales':        return paire('<ellipse cx="48" cy="57" rx="10" ry="7"/>', cadre) + pont + branches;
+        case 'aviateur':
+            return paire('<path d="M38 52 Q48 49 57 52 Q57 64 48 64 Q39 64 38 52 Z"/>', 'fill="#5D4037" fill-opacity="0.55" stroke="#B8860B" stroke-width="2"') +
+                '<path d="M57 52 L63 52 M57 55 L63 55" stroke="#B8860B" stroke-width="1.6"/>' + branches;
+        case 'papillon':
+            return paire('<path d="M35 48 Q46 47 57 52 Q56 63 47 63 Q38 62 35 48 Z"/>', 'fill="#ffffff" fill-opacity="0.2" stroke="#0A0A0A" stroke-width="2.8" stroke-linejoin="round"') + pont + branches;
+        case 'sans_monture':
+            return paire('<ellipse cx="48" cy="57" rx="9.5" ry="7"/>', 'fill="#ffffff" fill-opacity="0.25" stroke="#9E9E9E" stroke-width="1"') + '<path d="M57.5 56 L62.5 56" stroke="#9E9E9E" stroke-width="1.5"/>';
+        case 'epaisses':      return paire('<rect x="38.5" y="50" width="19" height="14" rx="4"/>', 'fill="none" stroke="#0A0A0A" stroke-width="4.5"') + '<path d="M57 56 L63 56" stroke="#0A0A0A" stroke-width="4"/>' + branches;
+        case 'soleil':
+            return '<g stroke="#0A0A0A" stroke-width="2.5"><rect x="38" y="51" width="19" height="12" rx="5" fill="#0D0D0D"/>' +
+                '<rect x="63" y="51" width="19" height="12" rx="5" fill="#0D0D0D"/><path d="M57 56 L63 56 M38 55 L33 53 M82 55 L87 53" fill="none"/></g>' +
+                '<path d="M42 54 L47 54 M67 54 L72 54" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>';
+        case 'sport':
+            return '<path d="M33 52 Q60 45 87 52 L84 62 Q60 67 36 62 Z" fill="#1565C0" fill-opacity="0.85" ' + TRAIT_FIN + '/><path d="M40 53 Q60 49 80 53" stroke="#ffffff" stroke-width="1.5" opacity="0.6" fill="none"/>';
+        case 'futuristes':
+            return '<path d="M32 51 L88 51 L84 62 L36 62 Z" fill="#00E5FF" fill-opacity="0.75" ' + TRAIT_FIN + '/><path d="M38 54 L82 54" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>';
+        default: return '';
+    }
+};
+
+// ═════════════════ DESSINS : CHAPEAUX (repère tête) ═════════════════
+AV.dessin.chapeau = function(c) {
+    const t = c.couleurTenue;
+    const fonce = nuance(t, 0.3);
+    switch (c.tete) {
+        case 'casquette':
+            return '<path d="M31 46 Q31 19 60 18 Q89 19 89 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M27 46 Q60 38 97 46 Q98 53 60 50 Q29 53 27 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<circle cx="60" cy="31" r="6" fill="#FFD600" ' + TRAIT_FIN + '/>' +
+                '<text x="60" y="34" text-anchor="middle" font-size="8" font-weight="900" fill="#0A0A0A">G</text>';
+        case 'bonnet':
+            return '<path d="M30 48 Q30 14 60 13 Q90 14 90 48 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<rect x="27" y="41" width="66" height="11" rx="5.5" fill="' + t + '" ' + TRAIT + '/>' +
+                '<circle cx="60" cy="11" r="6" fill="#ffffff" ' + TRAIT_FIN + '/>';
+        case 'bob':
+            return '<path d="M32 46 Q33 20 60 20 Q87 20 88 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M22 48 Q60 38 98 48 Q96 57 60 53 Q24 57 22 48 Z" fill="' + t + '" ' + TRAIT + '/>';
+        case 'chapeau':
+            return '<path d="M36 40 Q36 14 60 16 Q84 14 84 40 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<rect x="36" y="33" width="48" height="6" fill="' + fonce + '"/><path d="M52 18 Q60 24 68 18" fill="none" stroke="#000" stroke-opacity="0.3" stroke-width="2"/>' +
+                '<path d="M14 43 Q60 31 106 43 Q102 51 60 47 Q18 51 14 43 Z" fill="' + t + '" ' + TRAIT + '/>';
+        case 'beret':
+            return '<path d="M30 42 Q32 18 66 18 Q98 22 90 42 Q60 47 30 42 Z" fill="' + t + '" ' + TRAIT + '/><path d="M64 18 L66 12" ' + TRAIT + '/>';
+        case 'bandeau':
+            return '<path d="M34 44 Q60 32 86 44 L86 51 Q60 40 34 51 Z" fill="' + t + '" ' + TRAIT_FIN + '/>';
+        case 'foulard':
+            return '<path d="M30 52 Q27 15 60 13 Q93 15 90 52 Q60 38 30 52 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M76 18 Q90 8 92 18 Q88 26 78 22 Z" fill="' + t + '" ' + TRAIT_FIN + '/><path d="M40 28 Q60 22 80 30" fill="none" stroke="#000" stroke-opacity="0.2" stroke-width="2"/>';
+        case 'durag':
+            return '<path d="M31 53 Q30 20 60 19 Q90 20 89 53 Q60 44 31 53 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M86 48 Q94 70 90 92 L84 90 Q87 70 81 52 Z" fill="' + t + '" ' + TRAIT_FIN + '/><path d="M60 20 L60 44" stroke="#000" stroke-opacity="0.2" stroke-width="2"/>';
+        case 'turban':
+            return '<path d="M28 50 Q25 11 60 9 Q95 11 92 50 Q60 40 28 50 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M32 40 Q60 18 88 34 M34 30 Q60 14 84 24" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="2.5"/>';
+        case 'couronne':
+            return '<path d="M37 30 L41 10 L51 22 L60 6 L69 22 L79 10 L83 30 Z" fill="#FFD600" ' + TRAIT + ' stroke-linejoin="round"/>' +
+                '<circle cx="60" cy="24" r="3" fill="#FF4E8B"/><circle cx="46" cy="26" r="2.2" fill="#00E5FF"/><circle cx="74" cy="26" r="2.2" fill="#00E5FF"/>';
+        case 'diademe':
+            return '<path d="M40 37 L46 29 L52 33 L60 22 L68 33 L74 29 L80 37 Q60 32 40 37 Z" fill="#E0E0E0" stroke="#9E9E9E" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="28" r="2.2" fill="#E91E63"/>';
+        case 'serre_tete':
+            return '<path d="M32 47 Q60 16 88 47" fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/><path d="M32 47 Q60 16 88 47" fill="none" stroke="' + t + '" stroke-width="4" stroke-linecap="round"/>';
+        case 'casque':
+            return '<path d="M30 58 Q30 16 60 16 Q90 16 90 58" fill="none" stroke="#0A0A0A" stroke-width="7"/>' +
+                '<path d="M30 58 Q30 16 60 16 Q90 16 90 58" fill="none" stroke="' + t + '" stroke-width="3"/>' +
+                '<rect x="22" y="47" width="14" height="23" rx="6" fill="' + t + '" ' + TRAIT + '/>' +
+                '<rect x="84" y="47" width="14" height="23" rx="6" fill="' + t + '" ' + TRAIT + '/>';
+        case 'toque':
+            return '<path d="M38 44 L38 26 Q24 20 32 9 Q40 1 51 7 Q60 -2 69 7 Q80 1 88 9 Q96 20 82 26 L82 44 Z" fill="#FFFFFF" ' + TRAIT + ' stroke-linejoin="round"/>' +
+                '<rect x="37" y="36" width="46" height="9" fill="#FFFFFF" ' + TRAIT_FIN + '/><path d="M52 26 L52 36 M60 24 L60 36 M68 26 L68 36" stroke="#BDBDBD" stroke-width="1.5"/>';
+        case 'calot':
+            return '<path d="M33 44 L39 28 L81 28 L87 44 Q60 39 33 44 Z" fill="#FFFFFF" ' + TRAIT + ' stroke-linejoin="round"/><path d="M60 29 L60 41" stroke="#BDBDBD" stroke-width="1.5"/>';
+        default: return '';
+    }
+};

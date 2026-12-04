@@ -1,0 +1,12 @@
+# Fins de ligne identiques pour tout le monde (Windows, Mac, Linux)
+* text=auto eol=lf
+
+# Scripts Windows : fins de ligne Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Fichiers binaires : jamais modifiés par git
+*.png binary
+*.gif binary
+*.jpg binary
+*.jar binary

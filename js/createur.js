@@ -1,0 +1,359 @@
+// CRÉATEUR D'AVATAR : l'éditeur à onglets (le dessin est fait par js/avatar/*),
+// la création de compte, et les boutons "Rejoindre" du site.
+
+// ══════════════════════════════
+// SAUVEGARDE
+// ══════════════════════════════
+function chargerAvatar() {
+    try {
+        // AV.migrer transforme aussi un avatar de l'ancienne version en version 2
+        return AV.migrer(JSON.parse(localStorage.getItem('gramoAvatarPerso')));
+    } catch (e) {
+        return AV.migrer({});
+    }
+}
+
+// Lecture / écriture protégées : si le stockage est bloqué (navigation privée stricte),
+// le site continue de fonctionner au lieu de planter.
+function lirePseudo() {
+    try { return localStorage.getItem('gramoUsername'); } catch (e) { return null; }
+}
+
+function estInscrit() {
+    return !!lirePseudo();
+}
+
+let avatarPerso = chargerAvatar();   // l'avatar enregistré du joueur
+let brouillon = null;                // l'avatar en cours de modification
+const historique = new Historique(60);
+let ongletActif = 'corps';
+let cadrage = 'entier';
+// Animation de l'aperçu : désactivée si l'utilisateur a demandé moins d'animations à son système
+let anime = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+// Cadre (zoom) de chaque miniature : on montre la zone du corps concernée
+const VUES = {
+    coiffure: '25 -2 150 175', visage: '38 30 124 108', oreilles: '38 30 124 108', nez: '78 72 44 40',
+    yeux: '66 68 68 38', pupilles: '66 68 68 38', cils: '66 68 68 38', sourcils: '64 58 72 40', fard: '66 68 68 38',
+    bouche: '78 96 44 34', levres: '78 96 44 34', rougeLevres: '78 96 44 34', barbe: '45 70 110 110',
+    details: '38 30 124 108', tatouages: '0 0 200 360',
+    tenue: '30 110 140 175', tablier: '30 120 140 190', bas: '40 200 120 140', chaussures: '54 288 92 44',
+    lunettes: '50 60 100 50', tete: '20 -15 160 120', couAcc: '50 120 100 110', sac: '20 110 160 200',
+    bijoux: '30 60 140 200', equipement: '20 110 160 230', expression: '35 25 130 125',
+};
+
+// ══════════════════════════════
+// L'ÉDITEUR
+// ══════════════════════════════
+const onboarding = document.getElementById('onboarding');
+const usernameInput = document.getElementById('usernameInput');
+const createAccountBtn = document.getElementById('createAccountBtn');
+const onboardingErreur = document.getElementById('onboardingErreur');
+const optionsEl = document.getElementById('avatarOptions');
+const ongletsEl = document.getElementById('avOnglets');
+const previewEl = document.getElementById('avatarPreview');
+const undoBtn = document.getElementById('avUndo');
+const redoBtn = document.getElementById('avRedo');
+const cadrageBtn = document.getElementById('avCadrage');
+const animeBtn = document.getElementById('avAnime');
+
+function copie(objet) { return JSON.parse(JSON.stringify(objet)); }
+
+// Met à jour uniquement l'aperçu (rapide : utilisé pendant le glissement du sélecteur de couleur)
+function renderApercu() {
+    previewEl.innerHTML = dessinerAvatar(brouillon, { cadrage: cadrage, anime: anime });
+    animeBtn.textContent = anime ? '⏸' : '▶';
+    animeBtn.title = anime ? 'Arrêter l’animation' : 'Animer l’avatar';
+    previewEl.classList.toggle('portrait', cadrage === 'portrait');
+    undoBtn.disabled = historique.passe.length === 0;
+    redoBtn.disabled = historique.futur.length === 0;
+    cadrageBtn.textContent = cadrage === 'entier' ? '👤' : '🧍';
+    cadrageBtn.title = cadrage === 'entier' ? 'Voir le portrait' : 'Voir le corps entier';
+}
+
+// Miniature : l'avatar actuel AVEC ce choix appliqué, zoomé sur la zone concernée
+function vignette(g, ch) {
+    const essai = copie(brouillon);
+    let options = { miniature: true, vue: VUES[g.cle] || '0 0 200 360' };
+    if (g.type === 'preset') {
+        Object.assign(essai, copie(AV.TENUES[ch.id]));
+        delete essai.nom;
+    } else if (g.type === 'multi') {
+        if (!essai[g.cle].includes(ch.id)) essai[g.cle].push(ch.id);
+    } else {
+        essai[g.cle] = ch.id;
+    }
+    if (g.cle === 'decor') options = { cadrage: 'portrait' };
+    essai.miroir = false;
+    // On retire ce qui cache la zone montrée (ex. : une afro cache la forme du visage et les oreilles)
+    if (['visage', 'oreilles', 'nez'].includes(g.cle)) { essai.coiffure = 'ras'; essai.tete = 'aucun'; essai.lunettes = 'aucune'; }
+    if (['yeux', 'pupilles', 'cils', 'sourcils', 'fard'].includes(g.cle)) essai.lunettes = 'aucune';
+    if (g.cle === 'lunettes' || g.cle === 'tete') essai.expression = 'aucune';
+    return '<span class="vignette-img" aria-hidden="true">' + dessinerAvatar(essai, options) + '</span>';
+}
+
+function htmlCurseur(g) {
+    const v = brouillon[g.cle];
+    const defaut = AVATAR_DEFAUT[g.cle];
+    return '<div class="createur-groupe curseur"><label class="createur-label" for="cur-' + g.cle + '">' + g.label + '</label>' +
+        '<div class="curseur-ligne"><input type="range" id="cur-' + g.cle + '" data-cle="' + g.cle + '" min="' + g.min + '" max="' + g.max + '" step="' + g.pas + '" value="' + v + '">' +
+        '<button type="button" class="curseur-reset" data-reset="' + g.cle + '" title="Valeur normale"' + (v === defaut ? ' disabled' : '') + '>↺</button></div></div>';
+}
+
+function htmlGroupe(g) {
+    if (g.type === 'curseur') return htmlCurseur(g);
+    const valeur = brouillon[g.cle];
+    let boutons = '';
+
+    if (g.type === 'couleur') {
+        boutons = g.choix.map(function(ch) {
+            const actif = valeur === ch.id ? ' actif' : '';
+            const special = ch.id.charAt(0) !== '#';   // 'auto', 'aucune'…
+            return '<button type="button" class="pastille' + actif + (special ? ' speciale' : '') + '" data-cle="' + g.cle + '" data-valeur="' + ch.id + '"' +
+                (special ? '' : ' style="background:' + ch.id + '"') + ' title="' + ch.nom + '" aria-label="' + g.label + ' : ' + ch.nom + '">' + (special ? '∅' : '') + '</button>';
+        }).join('');
+        if (g.perso) {
+            const perso = /^#[0-9a-fA-F]{6}$/.test(valeur) && !g.choix.some(function(ch) { return ch.id === valeur; });
+            boutons += '<label class="pastille perso' + (perso ? ' actif' : '') + '" title="Couleur personnalisée">' +
+                '<input type="color" data-cle="' + g.cle + '" value="' + (/^#[0-9a-fA-F]{6}$/.test(valeur) ? valeur : '#888888') + '" aria-label="' + g.label + ' : couleur personnalisée"></label>';
+        }
+    } else if (g.type === 'multi') {
+        boutons = g.choix.map(function(ch) {
+            const actif = valeur.includes(ch.id) ? ' actif' : '';
+            return '<button type="button" class="vignette' + actif + '" data-cle="' + g.cle + '" data-multi="1" data-valeur="' + ch.id + '" aria-pressed="' + !!actif + '">' + vignette(g, ch) + '<span class="vignette-nom">' + ch.nom + '</span></button>';
+        }).join('');
+    } else if (g.type === 'preset') {
+        boutons = g.choix.map(function(ch) {
+            const t = AV.TENUES[ch.id];
+            const actif = brouillon.tenue === t.tenue && brouillon.bas === t.bas && brouillon.tete === t.tete && brouillon.couleurTenue === t.couleurTenue ? ' actif' : '';
+            return '<button type="button" class="vignette grande' + actif + '" data-preset="' + ch.id + '">' + vignette(g, ch) + '<span class="vignette-nom">' + ch.nom + '</span></button>';
+        }).join('');
+    } else {
+        boutons = g.choix.map(function(ch) {
+            const actif = valeur === ch.id ? ' actif' : '';
+            return '<button type="button" class="vignette' + actif + (g.cle === 'pose' ? ' grande' : '') + '" data-cle="' + g.cle + '" data-valeur="' + ch.id + '" aria-pressed="' + !!actif + '">' + vignette(g, ch) + '<span class="vignette-nom">' + ch.nom + '</span></button>';
+        }).join('');
+    }
+    return '<div class="createur-groupe"><span class="createur-label">' + g.label + '</span><div class="createur-choix">' + boutons + '</div></div>';
+}
+
+function renderEditeur() {
+    renderApercu();
+    ongletsEl.innerHTML = AV.onglets.map(function(o) {
+        return '<button type="button" class="onglet' + (o.id === ongletActif ? ' actif' : '') + '" data-onglet="' + o.id + '" role="tab" aria-selected="' + (o.id === ongletActif) + '">' +
+            '<span aria-hidden="true">' + o.icone + '</span> ' + o.label + '</button>';
+    }).join('');
+
+    let html = AV.groupes.filter(function(g) { return g.onglet === ongletActif; }).map(htmlGroupe).join('');
+    if (ongletActif === 'tenues') html = '<p class="createur-aide">Une tenue complète change seulement les vêtements et accessoires : ton visage et ton corps restent intacts.</p>' + html;
+    if (ongletActif === 'expressions') html = '<p class="createur-aide">L’expression s’affiche par-dessus tes réglages d’yeux et de bouche, sans les effacer.</p>' + html;
+    optionsEl.innerHTML = html;
+}
+
+// Toute modification passe par ici : on note l'état AVANT, pour pouvoir annuler
+function modifier(action) {
+    historique.noter(brouillon);
+    action();
+    renderEditeur();
+}
+
+ongletsEl.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-onglet]');
+    if (!b) return;
+    ongletActif = b.dataset.onglet;
+    renderEditeur();
+    optionsEl.scrollTop = 0;
+});
+
+// Un seul écouteur pour tous les boutons d'options (délégation d'événement)
+optionsEl.addEventListener('click', function(e) {
+    const preset = e.target.closest('[data-preset]');
+    if (preset) {
+        modifier(function() { Object.assign(brouillon, copie(AV.TENUES[preset.dataset.preset]), { nom: undefined }); delete brouillon.nom; });
+        return;
+    }
+    const reset = e.target.closest('[data-reset]');
+    if (reset) {
+        modifier(function() { brouillon[reset.dataset.reset] = AVATAR_DEFAUT[reset.dataset.reset]; });
+        return;
+    }
+    const b = e.target.closest('button[data-cle]');
+    if (!b) return;
+    const cle = b.dataset.cle, val = b.dataset.valeur;
+    modifier(function() {
+        if (b.dataset.multi) {
+            const liste = brouillon[cle];
+            const i = liste.indexOf(val);
+            if (i >= 0) liste.splice(i, 1); else liste.push(val);
+        } else {
+            brouillon[cle] = val;
+        }
+    });
+});
+
+// Couleur personnalisée : on note l'historique UNE fois au début, puis l'aperçu suit le curseur
+// Même principe pour les curseurs : l'aperçu suit en direct, les miniatures se mettent à jour à la fin
+optionsEl.addEventListener('focusin', function(e) {
+    if (e.target.matches('input[type="color"], input[type="range"]')) historique.noter(brouillon);
+});
+optionsEl.addEventListener('input', function(e) {
+    if (e.target.matches('input[type="color"]')) brouillon[e.target.dataset.cle] = e.target.value;
+    else if (e.target.matches('input[type="range"]')) brouillon[e.target.dataset.cle] = Number(e.target.value);
+    else return;
+    renderApercu();
+});
+optionsEl.addEventListener('change', function(e) {
+    if (!e.target.matches('input[type="color"], input[type="range"]')) return;
+    const garde = e.target.id;   // on garde le focus sur le curseur après le re-dessin (clavier)
+    renderEditeur();
+    if (garde) { const el = document.getElementById(garde); if (el) el.focus({ preventScroll: true }); }
+});
+
+// ── Barre d'outils ──
+undoBtn.addEventListener('click', function() {
+    const etat = historique.annuler(brouillon);
+    if (etat) { brouillon = etat; renderEditeur(); }
+});
+redoBtn.addEventListener('click', function() {
+    const etat = historique.retablir(brouillon);
+    if (etat) { brouillon = etat; renderEditeur(); }
+});
+document.getElementById('avReset').addEventListener('click', function() {
+    modifier(function() { brouillon = AV.migrer({}); });
+    showToast('Avatar réinitialisé — ↶ pour revenir en arrière');
+});
+document.getElementById('avMiroir').addEventListener('click', function() {
+    modifier(function() { brouillon.miroir = !brouillon.miroir; });
+});
+animeBtn.addEventListener('click', function() {
+    anime = !anime;
+    renderApercu();
+});
+cadrageBtn.addEventListener('click', function() {
+    cadrage = cadrage === 'entier' ? 'portrait' : 'entier';
+    renderApercu();
+});
+
+// Ctrl+Z / Ctrl+Y (ou Cmd sur Mac) quand l'éditeur est ouvert
+document.addEventListener('keydown', function(e) {
+    if (onboarding.classList.contains('hide') || !(e.ctrlKey || e.metaKey) || e.target.matches('input[type="text"]')) return;
+    const touche = e.key.toLowerCase();
+    if (touche === 'z' && !e.shiftKey) { e.preventDefault(); undoBtn.click(); }
+    if (touche === 'y' || (touche === 'z' && e.shiftKey)) { e.preventDefault(); redoBtn.click(); }
+});
+
+// Aléatoire : tire au sort chaque groupe, avec un peu de bon sens
+function hasard(tab) { return tab[Math.floor(Math.random() * tab.length)]; }
+document.getElementById('avatarRandomBtn').addEventListener('click', function() {
+    modifier(function() {
+        AV.groupes.forEach(function(g) {
+            if (g.type === 'preset' || g.cle === 'expression' || g.cle === 'meches') return;
+            if (g.type === 'curseur') { brouillon[g.cle] = AVATAR_DEFAUT[g.cle]; return; }
+            if (g.type === 'multi') { brouillon[g.cle] = []; return; }
+            brouillon[g.cle] = hasard(g.choix).id;
+        });
+        // Les variantes "spéciales" restent rares
+        if (Math.random() < 0.6) brouillon.barbe = 'aucune';
+        if (Math.random() < 0.6) brouillon.lunettes = 'aucune';
+        if (Math.random() < 0.5) brouillon.tete = 'aucun';
+        if (Math.random() < 0.7) brouillon.tablier = 'aucun';
+        if (Math.random() < 0.7) brouillon.couAcc = 'aucun';
+        if (Math.random() < 0.7) brouillon.sac = 'aucun';
+        if (Math.random() < 0.7) brouillon.rougeLevres = 'aucun';
+        if (Math.random() < 0.7) brouillon.fard = 'aucun';
+        brouillon.couleurSourcils = 'auto';
+        brouillon.coiffure = hasard(AV.groupes.filter(function(g) { return g.cle === 'coiffure'; }).reduce(function(t, g) { return t.concat(g.choix); }, [])).id;
+        if (Math.random() < 0.3) brouillon.details = [hasard(['blush', 'rousseur', 'grain', 'fossettes'])];
+        if (Math.random() < 0.3) brouillon.bijoux = [hasard(['boucles', 'chaine', 'montre', 'creoles'])];
+    });
+});
+
+function ouvrirCreateur() {
+    brouillon = copie(avatarPerso);
+    historique.vider();
+    const inscrit = estInscrit();
+    document.getElementById('onboardingTitre').textContent = inscrit ? 'Modifie ton avatar' : 'Crée ton avatar GRAMO';
+    createAccountBtn.textContent = inscrit ? 'Enregistrer' : 'Créer mon compte';
+    usernameInput.value = lirePseudo() || '';
+    onboardingErreur.textContent = '';
+    renderEditeur();
+    onboarding.classList.remove('hide');
+}
+
+function fermerCreateur() {
+    onboarding.classList.add('hide');
+}
+
+createAccountBtn.addEventListener('click', function() {
+    const pseudo = usernameInput.value.trim();
+    if (pseudo.length < 2) {
+        onboardingErreur.textContent = 'Choisis un pseudo d’au moins 2 caractères.';
+        usernameInput.focus();
+        return;
+    }
+    const nouveauCompte = !estInscrit();
+
+    avatarPerso = AV.migrer(brouillon);
+    try {
+        localStorage.setItem('gramoAvatarPerso', JSON.stringify(avatarPerso));
+        localStorage.setItem('gramoUsername', pseudo);
+    } catch (e) { /* pas de sauvegarde possible, le compte vit le temps de la visite */ }
+
+    applyUserProfile(pseudo);
+    fermerCreateur();
+    showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
+});
+
+document.getElementById('onboardingLaterBtn').addEventListener('click', fermerCreateur);
+
+// ══════════════════════════════
+// AFFICHAGE DU PROFIL SUR LE SITE
+// ══════════════════════════════
+function applyUserProfile(pseudo) {
+    const svg = dessinerAvatar(avatarPerso);   // cadrage "portrait" par défaut
+    document.getElementById('heroAvatar').innerHTML = svg;
+    document.getElementById('profilAvatar').innerHTML = svg;
+    document.getElementById('profilName').textContent = pseudo;
+    document.getElementById('joinBtn').textContent = estInscrit() ? 'Mon profil' : 'Rejoindre';
+
+    pseudoActuel = pseudo;   // joueur.js
+    renderJoueur();          // met à jour le niveau et prévient le classement
+}
+
+// Cliquer sur son avatar le fait sauter
+['heroAvatar', 'profilAvatar'].forEach(function(id) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', function() { playAvatarGesture(el, 0); });
+});
+
+// ══════════════════════════════
+// LES BOUTONS DU SITE
+// ══════════════════════════════
+// allerA(id) est définie dans navigation.js (elle change d'écran si besoin)
+
+// "Rejoindre" : créer son compte, ou voir son profil si on en a déjà un
+function rejoindre() {
+    if (estInscrit()) allerA('profil');
+    else ouvrirCreateur();
+}
+
+document.getElementById('joinBtn').addEventListener('click', rejoindre);
+document.getElementById('ctaJoinBtn').addEventListener('click', rejoindre);
+document.getElementById('createAvatarBtn').addEventListener('click', ouvrirCreateur);
+document.getElementById('editAvatarBtn').addEventListener('click', ouvrirCreateur);
+document.getElementById('seeMenuBtn').addEventListener('click', function() { allerA('menu'); });
+document.getElementById('startBtn').addEventListener('click', function() {
+    if (estInscrit()) allerA('menu');
+    else ouvrirCreateur();
+});
+
+// ══════════════════════════════
+// AU CHARGEMENT
+// ══════════════════════════════
+if (estInscrit()) {
+    applyUserProfile(lirePseudo());
+    fermerCreateur();
+} else {
+    applyUserProfile('Invité');
+    ouvrirCreateur();   // première visite : on propose de créer son avatar
+}
