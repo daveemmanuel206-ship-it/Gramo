@@ -111,7 +111,7 @@ function renderReglages() {
         interrupteur('son', 'Sons des jeux', son, 'Roue des défis, chrono') +
         interrupteur('notifications', 'Notifications de commande', reglages.notifications, 'Prévenir quand ta commande est prête') +
         interrupteur('animations', 'Animations', reglages.animations, 'Fond animé et effets') +
-        '<button type="button" class="btn-ghost reglage-danger" data-action="reinitialiser">🗑️ Réinitialiser mes données</button>';
+        '<button type="button" class="btn-ghost reglage-danger" data-action="reinitialiser">🔄 Réinitialiser mes données</button>';
     document.body.classList.toggle('sans-animations', !reglages.animations);
 }
 document.getElementById('profilReglages').addEventListener('change', function(e) {
@@ -143,8 +143,9 @@ document.getElementById('profil').addEventListener('click', function(e) {
     const aller = e.target.closest('[data-aller]');
     if (aller) return allerA(aller.dataset.aller);
     if (e.target.closest('[data-action="reinitialiser"]')) {
-        if (!confirm('Effacer ton compte, tes commandes, tes Kermones et ton panier sur cet appareil ? C’est définitif.')) return;
-        Object.keys(localStorage).filter(function(k) { return /^gramo/i.test(k); }).forEach(function(k) { localStorage.removeItem(k); });
+        if (!confirm('Revenir à l’écran de création de compte ? Ton pseudo et ton avatar seront remis à zéro. Tes Kermones, commandes et paramètres restent sur cet appareil.')) return;
+        localStorage.removeItem('gramoUsername');
+        localStorage.removeItem('gramoAvatarPerso');
         location.hash = '#/accueil';
         location.reload();
     }

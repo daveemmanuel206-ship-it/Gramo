@@ -225,7 +225,14 @@ body {
     max-height: 440px;
     overflow-y: auto;
     padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #ff6b35 #f4f4f4;
 }
+
+.createur-options::-webkit-scrollbar { width: 8px; }
+.createur-options::-webkit-scrollbar-track { background: #f4f4f4; border-radius: 8px; }
+.createur-options::-webkit-scrollbar-thumb { background: #ff6b35; border-radius: 8px; }
+.createur-options::-webkit-scrollbar-thumb:hover { background: #e85a28; }
 
 .createur-aide {
     font-size: 13px;
@@ -469,7 +476,7 @@ body {
     border-radius: 0 0 20px 20px;
 }
 
-#usernameInput {
+.onboarding-champ {
     padding: 12px 20px;
     border-radius: 8px;
     border: 1.5px solid rgba(0,0,0,0.15);
@@ -480,9 +487,43 @@ body {
     text-align: center;
 }
 
-#usernameInput:focus {
+.onboarding-champ:focus {
     outline: none;
     border-color: #ff6b35;
+}
+
+.auth-methodes {
+    display: flex;
+    gap: 8px;
+    width: 240px;
+    margin: 0 auto 14px;
+}
+
+.auth-methode {
+    flex: 1;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 6px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2d2d2d;
+    cursor: pointer;
+}
+
+.auth-methode.actif {
+    background: #1a1a1a;
+    color: #fff;
+    border-color: #1a1a1a;
+}
+
+.btn-primary.auth-google {
+    background-color: #4285F4;
+}
+
+.btn-primary.auth-google:hover {
+    background-color: #3367d6;
 }
 
 /* ===== HEADER ===== */
@@ -835,6 +876,14 @@ header .btn-primary {
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+}
+
+.raccourci-yango {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    margin-bottom: 24px;
 }
 
 .trucks-legend {

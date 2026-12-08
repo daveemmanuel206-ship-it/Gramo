@@ -58,7 +58,16 @@
                 </div>
             </div>
 
-            <input type="text" id="usernameInput" placeholder="Ton pseudo" maxlength="20">
+            <input type="text" class="onboarding-champ" id="usernameInput" placeholder="Ton pseudo" maxlength="20">
+
+            <!-- Maquette visuelle uniquement pour l'instant : ce choix de connexion n'est pas encore relié à un vrai compte sécurisé (pas de backend, rien n'est vérifié ni conservé). -->
+            <div class="auth-methodes" id="authMethodes" role="tablist" aria-label="Méthode de connexion">
+                <button type="button" class="auth-methode actif" data-methode="email" role="tab" aria-selected="true">📧 Email</button>
+                <button type="button" class="auth-methode" data-methode="telephone" role="tab" aria-selected="false">📱 Téléphone</button>
+                <button type="button" class="auth-methode" data-methode="google" role="tab" aria-selected="false">🔵 Google</button>
+            </div>
+            <div id="authChamps"></div>
+
             <p class="onboarding-erreur" id="onboardingErreur"></p>
             <div class="onboarding-actions">
                 <button class="btn-primary" id="createAccountBtn" type="button">Créer mon compte</button>
@@ -242,6 +251,10 @@
                 loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             <button class="map-badge" id="locateBtn" type="button">📍 Me localiser</button>
         </div>
+
+        <a class="btn-primary raccourci-yango" href="https://yango.com/" target="_blank" rel="noopener noreferrer" id="yangoBtn">
+            🛵 Livraison rapide via Yango
+        </a>
 
         <div class="trucks-legend" id="trucksLegend"></div>
     </section>

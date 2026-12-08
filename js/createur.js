@@ -49,6 +49,40 @@ const onboarding = document.getElementById('onboarding');
 const usernameInput = document.getElementById('usernameInput');
 const createAccountBtn = document.getElementById('createAccountBtn');
 const onboardingErreur = document.getElementById('onboardingErreur');
+
+// ── Méthode de connexion (maquette visuelle : email / téléphone / Google) ──
+// Pas encore relié à un vrai compte sécurisé : aucun backend ne vérifie ni ne
+// conserve ces informations pour l'instant (ça viendra avec Supabase).
+function renderAuthChamps(methode) {
+    const zone = document.getElementById('authChamps');
+    if (methode === 'telephone') {
+        zone.innerHTML =
+            '<input type="tel" class="onboarding-champ" id="telephoneInput" placeholder="Ton numéro de téléphone" autocomplete="off">' +
+            '<input type="password" class="onboarding-champ" id="passwordInput" placeholder="Mot de passe" autocomplete="off">';
+    } else if (methode === 'google') {
+        zone.innerHTML = '<button type="button" class="btn-primary auth-google" id="googleBtn">🔵 Continuer avec Google</button>';
+    } else {
+        zone.innerHTML =
+            '<input type="email" class="onboarding-champ" id="emailInput" placeholder="Ton email" autocomplete="off">' +
+            '<input type="password" class="onboarding-champ" id="passwordInput" placeholder="Mot de passe" autocomplete="off">';
+    }
+}
+document.getElementById('authMethodes').addEventListener('click', function(e) {
+    const btn = e.target.closest('[data-methode]');
+    if (!btn) return;
+    document.querySelectorAll('.auth-methode').forEach(function(b) {
+        b.classList.toggle('actif', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+    });
+    renderAuthChamps(btn.dataset.methode);
+});
+document.getElementById('authChamps').addEventListener('click', function(e) {
+    if (e.target.closest('#googleBtn')) {
+        showToast('Connexion Google : maquette seulement, pas encore branchée à un vrai compte');
+    }
+});
+renderAuthChamps('email');
+
 const optionsEl = document.getElementById('avatarOptions');
 const ongletsEl = document.getElementById('avOnglets');
 const previewEl = document.getElementById('avatarPreview');
