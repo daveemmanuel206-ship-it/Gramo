@@ -319,6 +319,7 @@ function ouvrirCreateur() {
     createAccountBtn.textContent = inscrit ? 'Enregistrer' : 'Créer mon compte';
     usernameInput.value = lirePseudo() || '';
     onboardingErreur.textContent = '';
+    afficherChampsConnexion();
     renderEditeur();
     onboarding.classList.remove('hide');
 }
@@ -327,7 +328,41 @@ function fermerCreateur() {
     onboarding.classList.add('hide');
 }
 
-createAccountBtn.addEventListener('click', function() {
+// Lit email + mot de passe du formulaire (null si l'onglet Email n'est pas choisi)
+function lireIdentifiants() {
+    const email = document.getElementById('emailInput');
+    const mdp = document.getElementById('passwordInput');
+    if (!email) { onboardingErreur.textContent = 'Pour l’instant, les comptes se créent avec l’onglet 📧 Email.'; return null; }
+    const id = { email: email.value.trim(), mdp: mdp.value };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.email)) { onboardingErreur.textContent = 'Adresse email invalide.'; email.focus(); return null; }
+    if (id.mdp.length < 6) { onboardingErreur.textContent = 'Mot de passe : 6 caractères minimum.'; mdp.focus(); return null; }
+    return id;
+}
+
+// Compte en ligne : on cache les champs de connexion une fois connecté
+function afficherChampsConnexion() {
+    const visible = SERVEUR.actif && !SERVEUR.connecte();
+    ['authMethodes', 'authChamps', 'connexionBtn'].forEach(function(id) {
+        document.getElementById(id).style.display = visible ? '' : 'none';
+    });
+}
+
+document.getElementById('connexionBtn').addEventListener('click', async function() {
+    const id = lireIdentifiants();
+    if (!id) return;
+    onboardingErreur.textContent = '';
+    this.disabled = true;
+    try {
+        await SERVEUR.connecter(id.email, id.mdp);
+        fermerCreateur();
+        showToast('👋 Content de te revoir !');
+    } catch (err) {
+        onboardingErreur.textContent = SERVEUR.messageErreur(err);
+    }
+    this.disabled = false;
+});
+
+createAccountBtn.addEventListener('click', async function() {
     const pseudo = usernameInput.value.trim();
     if (pseudo.length < 2) {
         onboardingErreur.textContent = 'Choisis un pseudo d’au moins 2 caractères.';
@@ -335,6 +370,23 @@ createAccountBtn.addEventListener('click', function() {
         return;
     }
     const nouveauCompte = !estInscrit();
+    let confirmer = false;
+
+    // Vrai compte en ligne (si Supabase est configuré et qu'on n'est pas déjà connecté)
+    if (SERVEUR.actif && !SERVEUR.connecte()) {
+        const id = lireIdentifiants();
+        if (!id) return;
+        onboardingErreur.textContent = '';
+        createAccountBtn.disabled = true;
+        try {
+            confirmer = (await SERVEUR.inscrire(id.email, id.mdp, pseudo)).confirmer;
+        } catch (err) {
+            onboardingErreur.textContent = SERVEUR.messageErreur(err);
+            createAccountBtn.disabled = false;
+            return;
+        }
+        createAccountBtn.disabled = false;
+    }
 
     avatarPerso = AV.migrer(brouillon);
     try {
@@ -342,9 +394,12 @@ createAccountBtn.addEventListener('click', function() {
         localStorage.setItem('gramoUsername', pseudo);
     } catch (e) { /* pas de sauvegarde possible, le compte vit le temps de la visite */ }
 
+    if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo, avatar: avatarPerso });
+
     applyUserProfile(pseudo);
     fermerCreateur();
-    showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
+    if (confirmer) showToast('📧 Compte créé ! Clique sur le lien reçu par email pour l’activer.');
+    else showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
 });
 
 document.getElementById('onboardingLaterBtn').addEventListener('click', fermerCreateur);

@@ -96,6 +96,9 @@ formInfos.addEventListener('submit', function(e) {
         try { localStorage.setItem('gramoUsername', pseudo); } catch (err) {}
         applyUserProfile(pseudo);
     }
+    if (SERVEUR.connecte()) {
+        SERVEUR.majProfil({ pseudo: pseudo || lirePseudo(), telephone: tel, quartier: formInfos.quartier.value.trim(), adresse: formInfos.adresse.value.trim() });
+    }
     showToast('✅ Informations enregistrées');
 });
 
@@ -174,3 +177,4 @@ document.addEventListener('ecran:affiche', function(e) {
 });
 renderReglages();
 if (ecranActuel === 'profil') { renderProfil(); remplirInfos(); }
+document.addEventListener('serveur:profil', remplirInfos);   // profil reçu du serveur

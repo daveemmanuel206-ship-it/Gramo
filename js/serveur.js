@@ -1,0 +1,119 @@
+// ══════════════════════════════════════════════════════════════
+// SERVEUR : comptes, profil et commandes sur Supabase.
+// Si js/config.js est vide, rien ne change : tout reste en localStorage.
+// ══════════════════════════════════════════════════════════════
+const SERVEUR = {
+    actif: !!(GRAMO_SUPABASE.url && GRAMO_SUPABASE.cle),
+    client: null,
+    utilisateur: null,
+};
+
+// Charge la bibliothèque Supabase seulement si on en a besoin
+SERVEUR.pret = !SERVEUR.actif ? Promise.resolve(null) : new Promise(function(resoudre) {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.onload = function() {
+        SERVEUR.client = supabase.createClient(GRAMO_SUPABASE.url, GRAMO_SUPABASE.cle);
+        SERVEUR.client.auth.onAuthStateChange(function(evenement, session) {
+            SERVEUR.utilisateur = session ? session.user : null;
+            if (evenement === 'SIGNED_IN' || evenement === 'INITIAL_SESSION') {
+                if (session) setTimeout(recupererProfil, 0);   // hors du callback (conseil Supabase)
+            }
+        });
+        resoudre(SERVEUR.client);
+    };
+    s.onerror = function() { SERVEUR.actif = false; resoudre(null); };   // hors-ligne : mode local
+    document.head.appendChild(s);
+});
+
+SERVEUR.connecte = function() { return !!SERVEUR.utilisateur; };
+
+// Traduit les erreurs Supabase en phrases simples
+function messageErreur(err) {
+    const m = (err && err.message) || '';
+    if (/Invalid login/i.test(m)) return 'Email ou mot de passe incorrect.';
+    if (/already registered|already been registered/i.test(m)) return 'Cet email a déjà un compte : connecte-toi.';
+    if (/Password should be/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
+    if (/valid email|invalid format/i.test(m)) return 'Adresse email invalide.';
+    if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton email (regarde ta boîte mail).';
+    if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
+    return m || 'Erreur inconnue.';
+}
+SERVEUR.messageErreur = messageErreur;
+
+SERVEUR.inscrire = async function(email, motDePasse, pseudo, avatar) {
+    await SERVEUR.pret;
+    const r = await SERVEUR.client.auth.signUp({ email: email, password: motDePasse, options: { data: { pseudo: pseudo } } });
+    if (r.error) throw r.error;
+    // Avatar à envoyer dès que la session existe (tout de suite, ou après confirmation de l'email)
+    try { localStorage.setItem('gramoAvatarAEnvoyer', '1'); } catch (e) {}
+    return { confirmer: !r.data.session };
+};
+
+SERVEUR.connecter = async function(email, motDePasse) {
+    await SERVEUR.pret;
+    const r = await SERVEUR.client.auth.signInWithPassword({ email: email, password: motDePasse });
+    if (r.error) throw r.error;
+};
+
+SERVEUR.deconnecter = async function() {
+    await SERVEUR.pret;
+    if (SERVEUR.client) await SERVEUR.client.auth.signOut();
+};
+
+// Met à jour le profil (seules les colonnes autorisées passent, cf. schema.sql)
+SERVEUR.majProfil = async function(champs) {
+    if (!SERVEUR.connecte()) return;
+    const r = await SERVEUR.client.from('profiles').update(champs).eq('id', SERVEUR.utilisateur.id);
+    if (r.error) console.warn('Profil non synchronisé :', r.error.message);
+};
+
+// À la connexion : le serveur fait foi pour le pseudo, l'avatar et les infos
+async function recupererProfil() {
+    const r = await SERVEUR.client.from('profiles').select('pseudo, telephone, quartier, adresse, avatar, kermones').eq('id', SERVEUR.utilisateur.id).single();
+    if (r.error || !r.data) return;
+    const p = r.data;
+    let aEnvoyer = false;
+    try { aEnvoyer = localStorage.getItem('gramoAvatarAEnvoyer') === '1'; } catch (e) {}
+    if (aEnvoyer || !p.avatar) {
+        // Compte tout neuf : on envoie l'avatar créé sur le téléphone
+        await SERVEUR.majProfil({ avatar: avatarPerso });
+        try { localStorage.removeItem('gramoAvatarAEnvoyer'); } catch (e) {}
+    } else {
+        avatarPerso = AV.migrer(p.avatar);
+        try { localStorage.setItem('gramoAvatarPerso', JSON.stringify(avatarPerso)); } catch (e) {}
+    }
+    try {
+        localStorage.setItem('gramoUsername', p.pseudo);
+        const infos = JSON.parse(localStorage.getItem('gramo-infos') || '{}');
+        localStorage.setItem('gramo-infos', JSON.stringify({
+            telephone: p.telephone || infos.telephone || '',
+            quartier: p.quartier || infos.quartier || '',
+            adresse: p.adresse || infos.adresse || '',
+        }));
+    } catch (e) {}
+    applyUserProfile(p.pseudo);
+    document.dispatchEvent(new CustomEvent('serveur:profil', { detail: p }));
+}
+
+// Après chaque paiement : la commande part en cuisine
+document.addEventListener('commande:payee', function(e) {
+    if (!SERVEUR.connecte()) return;
+    const c = e.detail;
+    let infos = {};
+    try { infos = JSON.parse(localStorage.getItem('gramo-infos') || '{}'); } catch (err) {}
+    SERVEUR.client.rpc('passer_commande', {
+        p_articles: c.articles || c.plats.map(function(nom) { return { nom: nom, quantite: 1 }; }),
+        p_total: c.total,
+        p_kermones: c.kermones || 0,
+        p_mode: c.mode,
+        p_camion: c.mode === 'livraison' ? null : (c.camion || null),
+        p_moyen: c.moyen || null,
+        p_reference: c.reference || null,
+        p_note: c.note || null,
+        p_adresse: c.mode === 'livraison' ? (c.adresse || infos.adresse || '') : null,
+        p_telephone: infos.telephone || null,
+    }).then(function(r) {
+        if (r.error) { console.warn('Commande non envoyée :', r.error.message); showToast('⚠️ Commande non transmise à la cuisine : ' + messageErreur(r.error)); }
+    });
+});

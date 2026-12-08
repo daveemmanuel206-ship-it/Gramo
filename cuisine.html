@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAMO · Écran cuisine</title>
+    <meta name="robots" content="noindex">
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; font-family: system-ui, sans-serif; background: #14100c; color: #f6efe6; }
+        header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #201912; border-bottom: 2px solid #e8a33d; }
+        header h1 { margin: 0; font-size: 1.2rem; flex: 1; }
+        header span { font-size: .85rem; opacity: .7; }
+        button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; }
+        .petit { background: #3a2f25; color: #f6efe6; padding: 6px 10px; font-size: .85rem; }
+        #connexion { max-width: 340px; margin: 12vh auto; display: grid; gap: 10px; padding: 0 16px; }
+        #connexion input { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #5a4a3a; background: #201912; color: inherit; }
+        #connexion button { background: #e8a33d; color: #14100c; }
+        .erreur { color: #ff8a7a; min-height: 1.2em; margin: 0; }
+        #tableau { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px; }
+        @media (max-width: 800px) { #tableau { grid-template-columns: 1fr; } }
+        .colonne h2 { font-size: 1rem; margin: 0 0 10px; display: flex; justify-content: space-between; }
+        .carte { background: #201912; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; border-left: 6px solid #e8a33d; }
+        .carte.nouvelle { animation: flash 1.2s 3; }
+        @keyframes flash { 50% { background: #4a3315; } }
+        .carte .haut { display: flex; justify-content: space-between; font-weight: 700; }
+        .carte .info { font-size: .85rem; opacity: .75; margin: 4px 0 8px; }
+        .carte ul { margin: 0 0 8px; padding-left: 18px; font-size: 1.05rem; }
+        .carte .note { background: #3a2410; border-radius: 8px; padding: 6px 8px; font-size: .9rem; margin-bottom: 8px; }
+        .carte .actions { display: flex; gap: 8px; }
+        .avancer { background: #e8a33d; color: #14100c; flex: 1; }
+        .annuler { background: #3a2f25; color: #ff8a7a; }
+        .attente { font-size: .85rem; opacity: .7; }
+        .vide { opacity: .5; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🍳 GRAMO · Cuisine</h1>
+        <span id="etat"></span>
+        <button class="petit" id="deconnexion" hidden>Se déconnecter</button>
+    </header>
+
+    <form id="connexion" hidden>
+        <h2>Connexion de l’équipe</h2>
+        <input type="email" id="email" placeholder="Email" required autocomplete="username">
+        <input type="password" id="mdp" placeholder="Mot de passe" required autocomplete="current-password">
+        <button type="submit">Entrer</button>
+        <p class="erreur" id="erreur"></p>
+    </form>
+
+    <main id="tableau" hidden>
+        <section class="colonne"><h2>📥 Reçues <b id="n-recue">0</b></h2><div id="col-recue"></div></section>
+        <section class="colonne"><h2>🔥 En cuisine <b id="n-en_cuisine">0</b></h2><div id="col-en_cuisine"></div></section>
+        <section class="colonne"><h2>✅ Prêtes <b id="n-prete">0</b></h2><div id="col-prete"></div></section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js?v=1"></script>
+    <script src="js/cuisine.js?v=1"></script>
+</body>
+</html>

@@ -215,7 +215,11 @@ function payerPanier() {
     }
     erreur.textContent = '';
 
-    const cart = Object.assign({}, c.cart, { total: c.total, mode: options.mode });
+    const cart = Object.assign({}, c.cart, {
+        total: c.total, mode: options.mode, camion: options.truck, note: options.note,
+        adresse: options.mode === 'livraison' ? (options.adresse || lireInfos().adresse || '').trim() : '',
+        articles: c.lignes.map(function(l) { return { nom: l.plat.nom, quantite: l.quantite, prix: l.total }; }),
+    });   // détails lus par serveur.js pour envoyer la commande en cuisine
     if (c.total === 0) {   // tout est offert : pas besoin de payer
         cart.moyen = 'Offert';
         cart.reference = 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase();

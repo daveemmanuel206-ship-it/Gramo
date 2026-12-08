@@ -60,13 +60,14 @@
 
             <input type="text" class="onboarding-champ" id="usernameInput" placeholder="Ton pseudo" maxlength="20">
 
-            <!-- Maquette visuelle uniquement pour l'instant : ce choix de connexion n'est pas encore relié à un vrai compte sécurisé (pas de backend, rien n'est vérifié ni conservé). -->
+            <!-- Email : vrai compte sur Supabase dès que js/config.js est rempli. Téléphone et Google : maquette. -->
             <div class="auth-methodes" id="authMethodes" role="tablist" aria-label="Méthode de connexion">
                 <button type="button" class="auth-methode actif" data-methode="email" role="tab" aria-selected="true">📧 Email</button>
                 <button type="button" class="auth-methode" data-methode="telephone" role="tab" aria-selected="false">📱 Téléphone</button>
                 <button type="button" class="auth-methode" data-methode="google" role="tab" aria-selected="false">🔵 Google</button>
             </div>
             <div id="authChamps"></div>
+            <button type="button" class="btn-ghost" id="connexionBtn" style="font-size:.85rem;padding:6px 12px;margin-top:6px">J’ai déjà un compte : me connecter</button>
 
             <p class="onboarding-erreur" id="onboardingErreur"></p>
             <div class="onboarding-actions">
@@ -520,7 +521,9 @@
     <script src="js/avatar/pieces-visage.js?v=5"></script>
     <script src="js/avatar/pieces-cheveux.js?v=5"></script>
     <script src="js/avatar/pieces-tenues.js?v=5"></script>
-    <script src="js/createur.js?v=14"></script>
+    <script src="js/config.js?v=1"></script>
+    <script src="js/serveur.js?v=1"></script>
+    <script src="js/createur.js?v=15"></script>
     <script src="js/accueil.js"></script>
     <script src="js/menu-data.js?v=8"></script>
     <script src="js/menu.js?v=10"></script>
@@ -531,7 +534,7 @@
     <script src="js/roue.js?v=11"></script>
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=9"></script>
-    <script src="js/panier.js?v=1"></script>
-    <script src="js/profil.js?v=1"></script>
+    <script src="js/panier.js?v=2"></script>
+    <script src="js/profil.js?v=2"></script>
 </body>
 </html>
