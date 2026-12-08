@@ -202,9 +202,9 @@ function trait(d, couleur, largeur, extra) {
 }
 
 // Jusqu'où va la manche le long du bras (0 = pas de manche)
-function finManche(c) {
-    const manche = AV.infoManche ? AV.infoManche(c) : { n: 0 };
-    return { fin: manche.n === 0 ? 0 : manche.n === 1 ? 0.3 : 0.86, couleur: manche.couleur };
+function finManche(c, P) {
+    const manche = AV.infoManche ? AV.infoManche(c, P) : { n: 0 };
+    return { fin: manche.n === 0 ? 0 : manche.n === 1 ? 0.3 : 0.86, couleur: manche.couleur, bandes: manche.bandes };
 }
 
 // Partie du bras près de l'épaule qui se FOND dans le torse (pas de trait intérieur)
@@ -213,7 +213,7 @@ const RACCORD_EPAULE = 0.24;
 // 1) Contour extérieur du bras, dessiné AVANT le torse : le torse le recouvre,
 //    si bien que l'épaule et le bras ne forment qu'une seule silhouette.
 function contourBras(pts, c, P) {
-    const m = P.m, mc = finManche(c);
+    const m = P.m, mc = finManche(c, P);
     let svg = trait(chemin(pts), NOIR, m + 5);
     if (mc.fin) svg += trait(chemin(debutLigne(pts, mc.fin)), NOIR, m + 6);
     return svg;
@@ -222,7 +222,7 @@ function contourBras(pts, c, P) {
 // 2) Remplissage du bras, dessiné APRÈS le torse.
 //    Un trait fin seulement là où le bras passe devant le corps (après le raccord d'épaule).
 function unBras(pts, c, P, cote) {
-    const m = P.m, mc = finManche(c);
+    const m = P.m, mc = finManche(c, P);
     const gants = c.equipement.includes('gants');
     const d = chemin(pts);
     const avant = chemin(morceauLigne(pts, RACCORD_EPAULE, 1));
@@ -241,6 +241,8 @@ function unBras(pts, c, P, cote) {
         const dm = chemin(debutLigne(pts, mc.fin));
         svg += trait(chemin(morceauLigne(pts, Math.min(RACCORD_EPAULE, mc.fin - 0.02), mc.fin)), NOIR, m + 5) +
             trait(dm, mc.couleur, m + 1) + ombre(dm, 0.08);
+        // Bandes sport le long de la manche
+        if (mc.bandes) svg += trait(chemin(morceauLigne(pts, 0.05, mc.fin - 0.03)), '#FFFFFF', 2, ' transform="translate(' + (cote === 'g' ? -m * 0.32 : m * 0.32).toFixed(1) + ' 0)"');
     }
 
     // Main : un ovale orienté dans le sens de l'avant-bras + un pouce, plutôt qu'un simple rond
@@ -311,27 +313,105 @@ AV.animerCote = function(c, cote, svg, pts) {
     return animerBras(svg, pts, a[cote], a.duree);
 };
 
-AV.dessin.bras = function(c, P, anime) {
+// ── GESTE SIGNATURE : chaque avatar a son propre geste ──────────
+// Chaque partie (corps, tête, bras gauche g, bras droit d) a une liste de valeurs jouées en boucle.
+// Bras : angle en degrés, POSITIF = le bras s'écarte vers l'extérieur.
+// pic : l'image (index) montrée dans la vignette de l'éditeur.
+AV.GESTES = {
+    coucou:     { nom: '👋 Coucou', dur: 2.2, pic: 2, d: [0, 150, 125, 150, 125, 150, 0], tete: [0, -6, -6, -6, -6, -6, 0] },
+    danse:      { nom: '💃 Petite danse', dur: 2.4, pic: 1, corps: { type: 'rotate', v: [0, 4, -4, 4, -4, 0] },
+                  g: [0, 30, -8, 30, -8, 0], d: [0, -8, 30, -8, 30, 0], tete: [0, -7, 7, -7, 7, 0] },
+    hoche:      { nom: '🙂 Hochement de tête', dur: 1.6, pic: 1, tete: { type: 'translate', v: ['0 0', '0 3.5', '0 0', '0 3.5', '0 0'] } },
+    saut:       { nom: '🦘 Saut de joie', dur: 1.4, pic: 2, corps: { type: 'translate', v: ['0 0', '0 4', '0 -20', '0 0', '0 2', '0 0'] },
+                  g: [0, 10, 45, 0, 0, 0], d: [0, 10, 45, 0, 0, 0] },
+    haussement: { nom: '🤷 Haussement d’épaules', dur: 1.8, pic: 1, g: [0, 28, 28, 0], d: [0, 28, 28, 0], tete: [0, 9, 9, 0],
+                  corps: { type: 'translate', v: ['0 0', '0 -2', '0 -2', '0 0'] } },
+    applaudir:  { nom: '👏 Applaudir', dur: 1.8, pic: 1, g: [0, -26, -16, -26, -16, -26, 0], d: [0, -26, -16, -26, -16, -26, 0] },
+    force:      { nom: '💪 Montrer sa force', dur: 1.8, pic: 2, g: [0, 95, 100, 95, 0], d: [0, 95, 100, 95, 0],
+                  corps: { type: 'translate', v: ['0 0', '0 -3', '0 -3', '0 -3', '0 0'] } },
+    tourne:     { nom: '🔄 Tour sur soi-même', dur: 1.3, pic: 1, corps: { type: 'scale', v: ['1 1', '0.4 1', '-1 1', '0.4 1', '1 1'] } },
+    penche:     { nom: '🤔 Tête penchée', dur: 2.4, pic: 1, tete: [0, -13, -13, 13, 13, 0] },
+    victoire:   { nom: '🙌 Victoire', dur: 1.6, pic: 1, g: [0, 165, 150, 165, 0], d: [0, 165, 150, 165, 0],
+                  corps: { type: 'translate', v: ['0 0', '0 -10', '0 0', '0 -10', '0 0'] } },
+    rire:       { nom: '😂 Fou rire', dur: 1.4, pic: 1, corps: { type: 'translate', v: ['0 0', '0 -2.5', '0 0', '0 -2.5', '0 0', '0 -2.5', '0 0'] },
+                  tete: [0, -9, -6, -9, -6, -9, 0] },
+};
+AV.groupe({ cle: 'geste', onglet: 'expressions', label: 'Mon geste signature (il se joue quand on touche l’avatar)', type: 'style',
+    choix: Object.keys(AV.GESTES).map(function(id) { return { id: id, nom: AV.GESTES[id].nom }; }) });
+
+// Choisit un geste "au hasard mais toujours le même" pour un avatar donné :
+// le même avatar garde son geste, deux avatars différents en ont souvent un différent.
+AV.gesteParDefaut = function(source) {
+    const texte = JSON.stringify(source || {});
+    let h = 7;
+    for (let i = 0; i < texte.length; i++) h = (h * 31 + texte.charCodeAt(i)) >>> 0;
+    const ids = Object.keys(AV.GESTES);
+    return ids[h % ids.length];
+};
+
+// Enveloppe un dessin dans un groupe animé.
+// mode : 'boucle' (aperçu de l'éditeur : le geste, puis une pause, en boucle),
+//        'une' (on a touché l'avatar : le geste une seule fois), 'fige' (vignette : image du pic)
+// pivot : point autour duquel on tourne ; valeurs : nombres (angles) ou textes "x y"
+AV.animer = function(svg, type, valeurs, pivot, dur, mode, pic) {
+    const fmt = function(v) { return type === 'rotate' ? v + ' ' + pivot[0] + ' ' + pivot[1] : v; };
+    if (type === 'scale') {   // une échelle se fait autour de l'origine : on déplace le pivot en (0, 0)
+        const dedans = '<g transform="translate(' + (-pivot[0]) + ' ' + (-pivot[1]) + ')">' + svg + '</g>';
+        return '<g transform="translate(' + pivot[0] + ' ' + pivot[1] + ')">' + AV.animer(dedans, 'scale-brut', valeurs, pivot, dur, mode, pic) + '</g>';
+    }
+    const t = type === 'scale-brut' ? 'scale' : type;
+    if (mode === 'fige') return '<g transform="' + t + '(' + fmt(valeurs[pic]) + ')">' + svg + '</g>';
+    const n = valeurs.length;
+    const boucle = mode === 'boucle';
+    // En boucle, le geste occupe 45 % du temps, puis l'avatar se repose
+    let keyTimes = valeurs.map(function(_, i) { return ((boucle ? 0.45 : 1) * i / (n - 1)).toFixed(3); });
+    let vals = valeurs.map(fmt);
+    if (boucle) { keyTimes.push('1'); vals.push(fmt(valeurs[n - 1])); }
+    const splines = vals.slice(1).map(function() { return '0.45 0 0.55 1'; }).join(';');
+    return '<g>' + svg + '<animateTransform attributeName="transform" type="' + t + '" values="' + vals.join(';') + '" keyTimes="' + keyTimes.join(';') +
+        '" calcMode="spline" keySplines="' + splines + '" dur="' + (boucle ? dur / 0.45 : dur).toFixed(2) + 's"' +
+        (boucle ? ' repeatCount="indefinite"' : ' fill="freeze"') + '/></g>';
+};
+
+// Applique le geste à une partie du corps : 'corps', 'tete', 'g' ou 'd'
+AV.appliquerGeste = function(c, partie, svg, pivot, mode) {
+    const G = AV.GESTES[c.geste];
+    if (!mode || !G || !G[partie]) return svg;
+    const p = G[partie];
+    if (partie === 'g' || partie === 'd') {
+        // positif = vers l'extérieur : pour le bras gauche c'est le sens des aiguilles d'une montre
+        const signe = partie === 'g' ? 1 : -1;
+        return AV.animer(svg, 'rotate', p.map(function(a) { return a * signe; }), pivot, G.dur, mode, G.pic);
+    }
+    if (Array.isArray(p)) return AV.animer(svg, 'rotate', p, pivot, G.dur, mode, G.pic);
+    return AV.animer(svg, p.type, p.v, pivot, G.dur, mode, G.pic);
+};
+
+AV.dessin.bras = function(c, P, anime, geste) {
     const b = AV.posePoints(c, P);
     let g = unBras(b.g, c, P, 'g'), d = unBras(b.d, c, P, 'd');
     if (anime) { g = AV.animerCote(c, 'g', g, b.g); d = AV.animerCote(c, 'd', d, b.d); }
+    g = AV.appliquerGeste(c, 'g', g, b.g[0], geste);
+    d = AV.appliquerGeste(c, 'd', d, b.d[0], geste);
     // Bras croisés : le bras gauche passe dessous, le droit dessus (ordre de dessin)
     return g + d;
 };
 
 // Contour des bras, dessiné sous le torse (voir contourBras)
-AV.dessin.brasContour = function(c, P, anime) {
+AV.dessin.brasContour = function(c, P, anime, geste) {
     const b = AV.posePoints(c, P);
     let g = contourBras(b.g, c, P), d = contourBras(b.d, c, P);
     if (anime) { g = AV.animerCote(c, 'g', g, b.g); d = AV.animerCote(c, 'd', d, b.d); }
-    return g + d;
+    return AV.appliquerGeste(c, 'g', g, b.g[0], geste) + AV.appliquerGeste(c, 'd', d, b.d[0], geste);
 };
 
 // Objets tenus en main selon la pose
-AV.dessin.objetMain = function(c, P, anime) {
+AV.dessin.objetMain = function(c, P, anime, geste) {
     const pts = AV.posePoints(c, P).d;
-    const svg = objetMainSvg(c, pts[2]);
-    return anime && svg ? AV.animerCote(c, 'd', svg, pts) : svg;
+    let svg = objetMainSvg(c, pts[2]);
+    if (!svg) return '';
+    if (anime) svg = AV.animerCote(c, 'd', svg, pts);
+    return AV.appliquerGeste(c, 'd', svg, pts[0], geste);
 };
 function objetMainSvg(c, main) {
     const x = main[0], y = main[1];

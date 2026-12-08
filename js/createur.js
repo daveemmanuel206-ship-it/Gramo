@@ -37,7 +37,7 @@ const VUES = {
     yeux: '66 68 68 38', pupilles: '66 68 68 38', cils: '66 68 68 38', sourcils: '64 58 72 40', fard: '66 68 68 38',
     bouche: '78 96 44 34', levres: '78 96 44 34', rougeLevres: '78 96 44 34', barbe: '45 70 110 110',
     details: '38 30 124 108', tatouages: '0 0 200 360',
-    tenue: '30 110 140 175', tablier: '30 120 140 190', bas: '40 200 120 140', chaussures: '54 288 92 44',
+    tenue: '30 110 140 175', motifHaut: '30 110 140 175', motifBas: '40 200 120 140', tablier: '30 120 140 190', bas: '40 200 120 140', chaussures: '54 288 92 44',
     lunettes: '50 60 100 50', tete: '20 -15 160 120', couAcc: '50 120 100 110', sac: '20 110 160 200',
     bijoux: '30 60 140 200', equipement: '20 110 160 230', expression: '35 25 130 125',
 };
@@ -122,6 +122,7 @@ function vignette(g, ch) {
         essai[g.cle] = ch.id;
     }
     if (g.cle === 'decor') options = { cadrage: 'portrait' };
+    if (g.cle === 'geste') options.geste = 'fige';   // la vignette montre le moment fort du geste
     essai.miroir = false;
     // On retire ce qui cache la zone montrée (ex. : une afro cache la forme du visage et les oreilles)
     if (['visage', 'oreilles', 'nez'].includes(g.cle)) { essai.coiffure = 'ras'; essai.tete = 'aucun'; essai.lunettes = 'aucune'; }
@@ -169,7 +170,7 @@ function htmlGroupe(g) {
     } else {
         boutons = g.choix.map(function(ch) {
             const actif = valeur === ch.id ? ' actif' : '';
-            return '<button type="button" class="vignette' + actif + (g.cle === 'pose' ? ' grande' : '') + '" data-cle="' + g.cle + '" data-valeur="' + ch.id + '" aria-pressed="' + !!actif + '">' + vignette(g, ch) + '<span class="vignette-nom">' + ch.nom + '</span></button>';
+            return '<button type="button" class="vignette' + actif + (g.cle === 'pose' || g.cle === 'geste' ? ' grande' : '') + '" data-cle="' + g.cle + '" data-valeur="' + ch.id + '" aria-pressed="' + !!actif + '">' + vignette(g, ch) + '<span class="vignette-nom">' + ch.nom + '</span></button>';
         }).join('');
     }
     return '<div class="createur-groupe"><span class="createur-label">' + g.label + '</span><div class="createur-choix">' + boutons + '</div></div>';
@@ -358,10 +359,12 @@ function applyUserProfile(pseudo) {
     renderJoueur();          // met à jour le niveau et prévient le classement
 }
 
-// Cliquer sur son avatar le fait sauter
+// Toucher son avatar lui fait jouer SON geste signature (choisi dans l'onglet Expressions)
 ['heroAvatar', 'profilAvatar'].forEach(function(id) {
     const el = document.getElementById(id);
-    el.addEventListener('click', function() { playAvatarGesture(el, 0); });
+    el.addEventListener('click', function() {
+        el.innerHTML = dessinerAvatar(avatarPerso, { geste: 'une' });
+    });
 });
 
 // ══════════════════════════════

@@ -3,19 +3,23 @@
 
 // ── Groupes ─────────────────────────────────────────────────────
 AV.groupe({ cle: 'tenue', onglet: 'hauts', label: 'Haut', type: 'style',
-    choix: liste('tshirt=T-shirt|polo=Polo|debardeur=Débardeur|chemise=Chemise|chemise_oversize=Chemise oversize|sweat=Sweat-shirt|hoodie=Hoodie|pull=Pull|col_roule=Col roulé|veste_jean=Veste en jean|blouson=Blouson|bomber=Bomber|veste_cuir=Veste en cuir|doudoune=Doudoune|manteau=Manteau|blazer=Blazer|costume=Costume|maillot=Maillot de sport|wax=Pagne wax|boubou=Boubou|gilet=Gilet professionnel|veste=Veste ouverte|travail=Tenue de travail|veste_cuisine=Veste de cuisine') });
+    choix: liste('tshirt=T-shirt|polo=Polo|debardeur=Débardeur|crop_top=Crop top|top_bretelles=Top à bretelles|robe=Robe|dashiki=Dashiki|cardigan=Cardigan|veste_survet=Veste de survêtement|parka=Parka|chemise=Chemise|chemise_oversize=Chemise oversize|sweat=Sweat-shirt|hoodie=Hoodie|pull=Pull|col_roule=Col roulé|veste_jean=Veste en jean|blouson=Blouson|bomber=Bomber|veste_cuir=Veste en cuir|doudoune=Doudoune|manteau=Manteau|blazer=Blazer|costume=Costume|maillot=Maillot de sport|wax=Pagne wax|boubou=Boubou|gilet=Gilet professionnel|veste=Veste ouverte|travail=Tenue de travail|veste_cuisine=Veste de cuisine') });
 AV.groupe({ cle: 'couleurTenue', onglet: 'hauts', label: 'Couleur du haut (et du chapeau)', type: 'couleur', perso: true, choix: PALETTE_VETEMENTS });
+// Motifs de tissu : ils s'appliquent à N'IMPORTE QUEL haut ou bas → beaucoup plus de styles possibles
+const MOTIFS = 'uni=Uni|rayures=Rayures|carreaux=Carreaux|pois=Pois|wax=Wax|kente=Kente|camouflage=Camouflage|fleurs=Fleurs|bandes=Bandes sport';
+AV.groupe({ cle: 'motifHaut', onglet: 'hauts', label: 'Motif du tissu', type: 'style', choix: liste(MOTIFS) });
 // Marques streetwear inventées pour GRAMO (aucune marque réelle, pour ne prendre aucun risque de contrefaçon).
 AV.groupe({ cle: 'logo', onglet: 'hauts', label: 'Logo streetwear', type: 'style',
     choix: liste('aucun=Aucun|gramo_originals=GRAMO Originals|abj_crew=ABJ Crew|wax_republic=Wax Republic') });
 AV.groupe({ cle: 'tablier', onglet: 'hauts', label: 'Tablier', type: 'style', choix: liste('aucun=Aucun|blanc=Blanc|noir=Noir|rouge=Rouge|brun=Brun|raye=Rayé|court_noir=Tablier court') });
 
 AV.groupe({ cle: 'bas', onglet: 'bas', label: 'Bas', type: 'style',
-    choix: liste('jean_slim=Jean slim|jean_skinny=Jean skinny|jean_droit=Jean droit|jean_baggy=Jean baggy|jean_cargo=Jean cargo|classique=Pantalon classique|costume=Pantalon de costume|jogging=Jogging|short=Short|bermuda=Bermuda|large=Pantalon large|legging=Legging|jupe_courte=Jupe courte|jupe_longue=Jupe longue|jupe_plissee=Jupe plissée|cuisine=Pantalon de cuisine') });
+    choix: liste('jean_slim=Jean slim|jean_skinny=Jean skinny|jean_droit=Jean droit|jean_baggy=Jean baggy|jean_cargo=Jean cargo|short_jean=Short en jean|classique=Pantalon classique|costume=Pantalon de costume|jogging=Jogging|short=Short|bermuda=Bermuda|large=Pantalon large|legging=Legging|jupe_courte=Jupe courte|jupe_crayon=Jupe crayon|jupe_longue=Jupe longue|jupe_plissee=Jupe plissée|pagne=Pagne noué|cuisine=Pantalon de cuisine') });
 AV.groupe({ cle: 'couleurBas', onglet: 'bas', label: 'Couleur du bas', type: 'couleur', perso: true, choix: PALETTE_VETEMENTS });
+AV.groupe({ cle: 'motifBas', onglet: 'bas', label: 'Motif du tissu', type: 'style', choix: liste(MOTIFS) });
 
 AV.groupe({ cle: 'chaussures', onglet: 'chaussures', label: 'Chaussures', type: 'style',
-    choix: liste('sneakers_basses=Sneakers basses|sneakers_montantes=Sneakers montantes|sport=Baskets de sport|retro=Baskets rétro|mocassins=Mocassins|derbies=Derbies|richelieus=Richelieus|bottes=Bottes|bottines=Bottines|chelsea=Chelsea boots|sandales=Sandales|claquettes=Claquettes|tongs=Tongs|escarpins=Escarpins|ballerines=Ballerines|travail=Chaussures de travail|cuisine=Antidérapantes de cuisine') });
+    choix: liste('sneakers_basses=Sneakers basses|sneakers_montantes=Sneakers montantes|sport=Baskets de sport|running=Running|toile=Baskets en toile|plateforme=Baskets plateforme|retro=Baskets rétro|rando=Chaussures de rando|mules=Mules|mocassins=Mocassins|derbies=Derbies|richelieus=Richelieus|bottes=Bottes|bottines=Bottines|chelsea=Chelsea boots|sandales=Sandales|claquettes=Claquettes|tongs=Tongs|escarpins=Escarpins|ballerines=Ballerines|travail=Chaussures de travail|cuisine=Antidérapantes de cuisine') });
 AV.groupe({ cle: 'couleurChaussures', onglet: 'chaussures', label: 'Couleur', type: 'couleur', perso: true,
     choix: liste('#FFFFFF=Blanc|#111111=Noir|#6B3E1E=Marron|#D8C3A5=Beige|#D32F2F=Rouge|#2962FF=Bleu|#FF6B2B=Orange|#FF4E8B=Rose|#8E8E93=Gris') });
 
@@ -50,12 +54,24 @@ AV.TENUES = {
     traditionnel:{ nom: '🌍 Traditionnel africain', tenue: 'boubou', couleurTenue: '#FFD600', tablier: 'aucun', bas: 'classique', couleurBas: '#FFD600', chaussures: 'sandales', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: [] },
     occidental:  { nom: '🧥 Occidental', tenue: 'manteau', couleurTenue: '#D8C3A5', tablier: 'aucun', bas: 'jean_droit', couleurBas: '#2A2A2E', chaussures: 'bottines', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'echarpe', sac: 'aucun', equipement: [] },
     soiree:      { nom: '🥂 Soirée', tenue: 'costume', couleurTenue: '#111111', tablier: 'aucun', bas: 'costume', couleurBas: '#111111', chaussures: 'richelieus', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'noeud', sac: 'aucun', equipement: [] },
+    afro_chic:   { nom: '🌍 Afro chic', tenue: 'dashiki', couleurTenue: '#FF6B2B', motifHaut: 'uni', tablier: 'aucun', bas: 'classique', couleurBas: '#111111', motifBas: 'uni', chaussures: 'mocassins', couleurChaussures: '#6B3E1E', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    wax_total:   { nom: '🎨 Total wax', tenue: 'chemise', couleurTenue: '#2962FF', motifHaut: 'wax', tablier: 'aucun', bas: 'pagne', couleurBas: '#2962FF', motifBas: 'wax', chaussures: 'sandales', couleurChaussures: '#6B3E1E', tete: 'foulard', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    ete:         { nom: '🌴 Été à Bassam', tenue: 'crop_top', couleurTenue: '#FFFFFF', motifHaut: 'fleurs', tablier: 'aucun', bas: 'short_jean', couleurBas: '#6F93C4', motifBas: 'uni', chaussures: 'claquettes', couleurChaussures: '#FF4E8B', tete: 'bob', couAcc: 'aucun', sac: 'banane', equipement: [] },
+    hiver:       { nom: '❄️ Hiver', tenue: 'parka', couleurTenue: '#6B7B3A', motifHaut: 'uni', tablier: 'aucun', bas: 'jean_slim', couleurBas: '#2A2A2E', motifBas: 'uni', chaussures: 'rando', couleurChaussures: '#6B3E1E', tete: 'bonnet', couAcc: 'echarpe', sac: 'aucun', equipement: [] },
+    survet:      { nom: '🏃 Survêt', tenue: 'veste_survet', couleurTenue: '#1F3A5F', motifHaut: 'bandes', tablier: 'aucun', bas: 'jogging', couleurBas: '#1F3A5F', motifBas: 'bandes', chaussures: 'running', couleurChaussures: '#FFFFFF', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: [] },
+    soiree_robe: { nom: '👗 Robe de soirée', tenue: 'robe', couleurTenue: '#7B1E2B', motifHaut: 'uni', tablier: 'aucun', bas: 'legging', couleurBas: '#111111', motifBas: 'uni', chaussures: 'escarpins', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'aucun', sac: 'sac_main', equipement: [] },
     decontracte: { nom: '😎 Décontracté', tenue: 'sweat', couleurTenue: '#8E8E93', tablier: 'aucun', bas: 'jogging', couleurBas: '#1A1A2E', chaussures: 'claquettes', couleurChaussures: '#111111', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', equipement: ['chaussettes'] },
 };
+// Une tenue complète remet aussi les motifs à "uni", sauf si elle en précise un
+Object.keys(AV.TENUES).forEach(function(id) {
+    const t = AV.TENUES[id];
+    if (!t.motifHaut) t.motifHaut = 'uni';
+    if (!t.motifBas) t.motifBas = 'uni';
+});
 AV.groupe({ id: 'tenuesPro', cle: '_tenue', onglet: 'tenues', label: 'Restauration', type: 'preset',
     choix: ['chef', 'patissier', 'boulanger', 'serveur', 'serveuse', 'livreur', 'barista', 'responsable', 'caissier', 'commis'].map(function(id) { return { id: id, nom: AV.TENUES[id].nom }; }) });
 AV.groupe({ id: 'tenuesStyle', cle: '_tenue', onglet: 'tenues', label: 'Collections', type: 'preset',
-    choix: ['streetwear', 'casual', 'sport', 'luxe', 'elegant', 'traditionnel', 'occidental', 'soiree', 'decontracte'].map(function(id) { return { id: id, nom: AV.TENUES[id].nom }; }) });
+    choix: ['streetwear', 'casual', 'sport', 'luxe', 'elegant', 'traditionnel', 'afro_chic', 'wax_total', 'ete', 'hiver', 'survet', 'soiree_robe', 'occidental', 'soiree', 'decontracte'].map(function(id) { return { id: id, nom: AV.TENUES[id].nom }; }) });
 
 // ═════════════════ DESSINS : HAUTS ═════════════════
 
@@ -68,11 +84,57 @@ AV.HAUTS = {
     blazer: { manche: 2, allonge: 8 }, costume: { manche: 2, allonge: 8 }, maillot: { manche: 1 },
     wax: { manche: 1 }, boubou: { manche: 1, allonge: 52 }, gilet: { manche: 2, couleurManche: '#FFFFFF' }, veste: { manche: 2 }, travail: { manche: 2 },
     veste_cuisine: { manche: 2, allonge: 6 },
+    crop_top: { manche: 1 }, top_bretelles: { manche: 0 }, robe: { manche: 1 }, dashiki: { manche: 1, allonge: 10 },
+    cardigan: { manche: 2, allonge: 4 }, veste_survet: { manche: 2 }, parka: { manche: 2, allonge: 30 },
 };
 
-AV.infoManche = function(c) {
+// ── Motifs de tissu (motifs SVG répétés) ────────────────────────
+// Couleur de contraste : claire sur un tissu foncé, foncée sur un tissu clair
+function contraste(col) {
+    const n = parseInt(col.slice(1), 16);
+    const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return lum > 0.6 ? nuance(col, 0.55) : melange(col, '#FFFFFF', 0.78);
+}
+function motifSvg(nom, id, col) {
+    const c2 = contraste(col);
+    const motif = function(l, h, dessin) {
+        return '<pattern id="' + id + '" width="' + l + '" height="' + h + '" patternUnits="userSpaceOnUse"><rect width="' + l + '" height="' + h + '" fill="' + col + '"/>' + dessin + '</pattern>';
+    };
+    switch (nom) {
+        case 'rayures':    return motif(8, 8, '<rect y="0" width="8" height="3" fill="' + c2 + '"/>');
+        case 'carreaux':   return motif(14, 14, '<rect width="14" height="5" fill="' + c2 + '" opacity="0.45"/><rect width="5" height="14" fill="' + c2 + '" opacity="0.45"/><path d="M0 10.5 H14 M10.5 0 V14" stroke="' + nuance(col, 0.4) + '" stroke-width="0.8"/>');
+        case 'pois':       return motif(10, 10, '<circle cx="5" cy="5" r="1.9" fill="' + c2 + '"/>');
+        case 'wax': {
+            const c3 = col === '#FFD600' ? '#FF6B2B' : '#FFD600';
+            return motif(18, 18, '<circle cx="9" cy="9" r="5.5" fill="' + c3 + '" stroke="#0A0A0A" stroke-width="0.8"/><circle cx="9" cy="9" r="2.2" fill="' + c2 + '"/>' +
+                '<path d="M0 0 L3 3 L0 6 Z M18 12 L15 15 L18 18 Z" fill="' + c2 + '"/>');
+        }
+        case 'kente':      // tissu tissé du Ghana / de Côte d'Ivoire : bandes et blocs colorés
+            return motif(16, 16, '<rect width="16" height="4" fill="#FFD600"/><rect y="8" width="16" height="2" fill="#00A651"/><rect x="0" y="4" width="4" height="4" fill="#C62828"/><rect x="8" y="10" width="4" height="6" fill="#0A0A0A" opacity="0.8"/><rect x="12" y="4" width="4" height="4" fill="#FFD600"/>');
+        case 'camouflage':
+            return motif(30, 30, '<path d="M2 4 Q10 0 14 6 Q10 13 3 10 Z" fill="' + nuance(col, 0.3) + '"/><path d="M17 15 Q26 11 29 19 Q23 27 16 22 Z" fill="' + nuance(col, -0.25) + '"/>' +
+                '<path d="M4 20 Q9 16 12 22 Q8 28 3 25 Z" fill="' + nuance(col, 0.5) + '"/><path d="M19 1 Q25 3 24 8 Q19 9 18 5 Z" fill="' + nuance(col, -0.25) + '"/>');
+        case 'fleurs': {
+            let fl = '';
+            [[0, -3], [3, 0], [0, 3], [-3, 0]].forEach(function(q) { fl += '<circle cx="' + (10 + q[0]) + '" cy="' + (10 + q[1]) + '" r="2.4" fill="' + c2 + '"/>'; });
+            return motif(20, 20, '<path d="M2 18 Q5 12 9 15" fill="none" stroke="#2E9E5B" stroke-width="1.6"/>' + fl + '<circle cx="10" cy="10" r="1.5" fill="#FFD600"/>');
+        }
+        default: return '';
+    }
+}
+AV.defsMotifs = function(c, id) {
+    return motifSvg(c.motifHaut, id + 'mh', c.couleurTenue) + motifSvg(c.motifBas, id + 'mb', c.couleurBas);
+};
+// Ce qu'on met dans fill="…" : le motif s'il y en a un, sinon la couleur unie
+AV.tissu = function(c, P, partie) {
+    const motif = partie === 'haut' ? c.motifHaut : c.motifBas;
+    if (!motif || motif === 'uni' || motif === 'bandes' || !P.id) return partie === 'haut' ? c.couleurTenue : c.couleurBas;
+    return 'url(#' + P.id + (partie === 'haut' ? 'mh' : 'mb') + ')';
+};
+
+AV.infoManche = function(c, P) {
     const h = AV.HAUTS[c.tenue] || { manche: 1 };
-    return { n: h.manche, couleur: h.couleurManche || c.couleurTenue };
+    return { n: h.manche, couleur: h.couleurManche || (P ? AV.tissu(c, P, 'haut') : c.couleurTenue), bandes: c.motifHaut === 'bandes' };
 };
 
 // ── Logos streetwear (marques inventées, badge brodé sur la poitrine) ──
@@ -246,6 +308,59 @@ AV.dessin.haut = function(c, P, id) {
                 det += '<circle cx="' + (100 - 10) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/><circle cx="' + (100 + 14) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/>';
             });
             break;
+        case 'crop_top': {   // s'arrête à la taille : on voit le ventre (le torse nu est dessous)
+            const tl = T + 58;
+            forme = '<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T + ' L' + (100 + E - 14) + ' ' + T +
+                ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) + ' Q' + (100 + W + 16) + ' ' + (tl - 12) + ' ' + (100 + W + 1) + ' ' + (T + 62) +
+                ' Q100 ' + (T + 66) + ' ' + (100 - W - 1) + ' ' + (T + 62) + ' Q' + (100 - W - 16) + ' ' + (tl - 12) + ' ' + (100 - E) + ' ' + (T + 13) + ' Z"/>';
+            det = colRond + '<path d="M' + (100 - W) + ' ' + (T + 58) + ' Q100 ' + (T + 62) + ' ' + (100 + W) + ' ' + (T + 58) + '" fill="none" stroke="#000" stroke-opacity="0.2" stroke-width="1.5"/>' +
+                '<path d="M99 ' + (T + 67) + ' q1 2 2 0" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>' +
+                // le haut du pantalon repasse par-dessus le ventre (taille basse)
+                silhouette('<path d="M' + (100 - H - 1) + ' ' + (T + 72) + ' Q100 ' + (T + 70) + ' ' + (100 + H + 1) + ' ' + (T + 72) + ' L' + (100 + H + 1) + ' ' + (hb + 7) + ' L' + (100 - H - 1) + ' ' + (hb + 7) + ' Z"/>', AV.tissu(c, P, 'bas'), 4);
+            break;
+        }
+        case 'top_bretelles':   // bretelles fines, haut droit
+            forme = '<path d="M' + (100 - E + 8) + ' ' + (T + 18) + ' Q' + (100 - W - 6) + ' ' + (T + 40) + ' ' + (100 - W - 2) + ' ' + (T + 58) + ' L' + (100 - H) + ' ' + hb +
+                ' L' + (100 + H) + ' ' + hb + ' L' + (100 + W + 2) + ' ' + (T + 58) + ' Q' + (100 + W + 6) + ' ' + (T + 40) + ' ' + (100 + E - 8) + ' ' + (T + 18) +
+                ' Q100 ' + (T + 24) + ' ' + (100 - E + 8) + ' ' + (T + 18) + ' Z"/>';
+            det = [-1, 1].map(function(s) {
+                const x = 100 + s * (E - 13);
+                return '<path d="M' + x + ' ' + (T + 1) + ' L' + (x - s * 1) + ' ' + (T + 19) + '" stroke="#0A0A0A" stroke-width="5" stroke-linecap="round"/><path d="M' + x + ' ' + (T + 1) + ' L' + (x - s * 1) + ' ' + (T + 19) + '" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>';
+            }).join('');
+            break;
+        case 'robe': {   // robe : buste ajusté, jupe évasée jusqu'aux genoux
+            const tl = T + 58, fin = hb + 48;
+            forme = '<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T + ' L' + (100 + E - 14) + ' ' + T +
+                ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) + ' Q' + (100 + W + 14) + ' ' + (tl - 12) + ' ' + (100 + W) + ' ' + tl +
+                ' Q' + (100 + H + 8) + ' ' + (hb - 10) + ' ' + (100 + H + 22) + ' ' + fin + ' Q100 ' + (fin + 7) + ' ' + (100 - H - 22) + ' ' + fin +
+                ' Q' + (100 - H - 8) + ' ' + (hb - 10) + ' ' + (100 - W) + ' ' + tl + ' Q' + (100 - W - 14) + ' ' + (tl - 12) + ' ' + (100 - E) + ' ' + (T + 13) + ' Z"/>';
+            det = AV.encolure(c, P, 'rond', 9) + '<path d="M' + (100 - W) + ' ' + tl + ' Q100 ' + (tl + 4) + ' ' + (100 + W) + ' ' + tl + '" fill="none" stroke="' + sombre + '" stroke-width="3"/>' +
+                '<path d="M' + (100 - 8) + ' ' + (tl + 8) + ' L' + (100 - 14) + ' ' + (fin - 4) + ' M100 ' + (tl + 8) + ' L100 ' + (fin - 2) + ' M' + (100 + 8) + ' ' + (tl + 8) + ' L' + (100 + 14) + ' ' + (fin - 4) + '" stroke="#000" stroke-opacity="0.13" stroke-width="2"/>';
+            break;
+        }
+        case 'dashiki': {   // dashiki : col en V entouré d'une broderie
+            const or = col === '#FFD600' ? '#C62828' : '#FFD600';
+            det = colV + '<path d="M' + (g - 7) + ' ' + (T + 1) + ' L100 ' + (T + 30) + ' L' + (d + 7) + ' ' + (T + 1) + '" fill="none" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round"/>' +
+                '<path d="M' + (g - 7) + ' ' + (T + 1) + ' L100 ' + (T + 30) + ' L' + (d + 7) + ' ' + (T + 1) + '" fill="none" stroke="' + or + '" stroke-width="4.5" stroke-linejoin="round"/>' +
+                '<path d="M' + (g - 6) + ' ' + (T + 1) + ' L100 ' + (T + 29) + ' L' + (d + 6) + ' ' + (T + 1) + '" fill="none" stroke="#0A0A0A" stroke-width="1.2" stroke-dasharray="2 2"/>' +
+                bande(hb + 2, 6).replace(sombre, or);
+            break;
+        }
+        case 'cardigan':   // gilet en maille ouvert sur un t-shirt blanc
+            det = '<path d="M' + (g - 1) + ' ' + (T - 2) + ' L' + (100 - 5) + ' ' + (hb + 4) + ' L' + (100 + 5) + ' ' + (hb + 4) + ' L' + (d + 1) + ' ' + (T - 2) + ' Z" fill="#FFFFFF"/>' +
+                '<path d="M' + (g - 1) + ' ' + T + ' L' + (100 - 5) + ' ' + (hb + 4) + ' M' + (d + 1) + ' ' + T + ' L' + (100 + 5) + ' ' + (hb + 4) + '" fill="none" stroke="#0A0A0A" stroke-width="2.5"/>' +
+                colRond + bouton(T + 40).replace('cx="100"', 'cx="' + (100 - 8) + '"') + bouton(T + 58).replace('cx="100"', 'cx="' + (100 - 7) + '"') + bouton(T + 76).replace('cx="100"', 'cx="' + (100 - 6) + '"') +
+                bande(hb - 6, 6);
+            break;
+        case 'veste_survet':   // veste de survêtement : col montant, fermeture éclair
+            det = colMontant(8, 12, 4, TRAIT_FIN) + '<path d="M100 ' + (T + 4) + ' L100 ' + (hb - 2) + '" stroke="#C0C0C0" stroke-width="2.4"/><rect x="98" y="' + (T + 8) + '" width="4" height="7" rx="1" fill="#9E9E9E" stroke="#0A0A0A" stroke-width="1"/>' + bande(hb - 7, 7);
+            break;
+        case 'parka':   // parka longue : capuche bordée de fourrure, poches à rabat
+            det = '<path d="' + 'M' + (g - 12) + ' ' + (T + 6) + ' Q' + (g - 14) + ' ' + (T - 10) + ' 100 ' + (T - 10) + ' Q' + (d + 14) + ' ' + (T - 10) + ' ' + (d + 12) + ' ' + (T + 6) + ' Q100 ' + (T + 18) + ' ' + (g - 12) + ' ' + (T + 6) + ' Z" fill="#E8DCC8" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round"/>' +
+                AV.encolure(c, P, 'rond', 5) +
+                '<path d="M100 ' + (T + 12) + ' L100 ' + (hb + 28) + '" stroke="#0A0A0A" stroke-width="1.6"/>' +
+                [-1, 1].map(function(s) { const x = s < 0 ? 100 - W - 2 : 100 + W - 16; return '<rect x="' + x + '" y="' + (hb - 6) + '" width="18" height="16" rx="2" fill="' + sombre + '" ' + TRAIT_FIN + '/><path d="M' + x + ' ' + (hb - 1) + ' h18" stroke="#0A0A0A" stroke-width="1.5"/>'; }).join('');
+            break;
         default: // t-shirt
             det = colRond;
     }
@@ -254,7 +369,13 @@ AV.dessin.haut = function(c, P, id) {
     const volume = '<clipPath id="' + id + 'vt">' + forme + '</clipPath><g clip-path="url(#' + id + 'vt)">' +
         '<ellipse cx="' + (100 + E + 4) + '" cy="' + (T + 80) + '" rx="' + (E * 0.6) + '" ry="140" fill="#000" opacity="0.1"/>' +
         '<ellipse cx="100" cy="' + (T + 1) + '" rx="' + (a + 8) + '" ry="7" fill="#000" opacity="0.12"/></g>';
-    return base + silhouette(forme, col) + volume + det;
+    // Bandes sport : deux bandes blanches sur chaque côté du haut
+    if (c.motifHaut === 'bandes') {
+        const bc = contraste(col);
+        det = '<path d="M' + (100 - W - 6) + ' ' + (T + 30) + ' L' + (100 - H + 1) + ' ' + (hb - 4) + ' M' + (100 - W - 2) + ' ' + (T + 30) + ' L' + (100 - H + 5) + ' ' + (hb - 4) +
+            ' M' + (100 + W + 6) + ' ' + (T + 30) + ' L' + (100 + H - 1) + ' ' + (hb - 4) + ' M' + (100 + W + 2) + ' ' + (T + 30) + ' L' + (100 + H - 5) + ' ' + (hb - 4) + '" stroke="' + bc + '" stroke-width="2"/>' + det;
+    }
+    return base + silhouette(forme, AV.tissu(c, P, 'haut')) + volume + det;
 };
 
 AV.dessin.tablier = function(c, P) {
@@ -286,6 +407,8 @@ AV.BAS = {
     short:       { bas: 0, longueur: 0.36, plus: 3 }, bermuda: { bas: 0, longueur: 0.58, plus: 3 },
     large:       { bas: 30, plus: 6 }, legging: { bas: 13.5, plus: -1 }, cuisine: { bas: 19, plus: 2, carreaux: true },
     jupe_courte: { jupe: 34 }, jupe_longue: { jupe: -1 }, jupe_plissee: { jupe: 44, plis: true },
+    short_jean:  { bas: 0, longueur: 0.3, plus: 3, jean: true, effiloche: true },
+    jupe_crayon: { jupe: 50, evase: -3, fente: true }, pagne: { jupe: -1, evase: 8, pagne: true },
 };
 AV.basCourt = function(c) { const b = AV.BAS[c.bas]; return !!(b && (b.longueur || (b.jupe && b.jupe > 0))); };
 
@@ -298,8 +421,14 @@ AV.dessin.bas = function(c, P, id) {
 
     if (b.jupe) {
         const fin = b.jupe > 0 ? hb + b.jupe : P.cheville - 8;
-        const evase = b.jupe > 0 ? 14 : 22;
-        let s = silhouette('<path d="M' + (100 - H - 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + ceintureY + ' L' + (100 + H + evase) + ' ' + fin + ' L' + (100 - H - evase) + ' ' + fin + ' Z"/>', col);
+        const evase = b.evase !== undefined ? b.evase : b.jupe > 0 ? 14 : 22;
+        let s = silhouette('<path d="M' + (100 - H - 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + ceintureY + ' Q' + (100 + H + evase * 0.6 + 2) + ' ' + ((ceintureY + fin) / 2) + ' ' + (100 + H + evase) + ' ' + fin +
+            ' Q100 ' + (fin + 4) + ' ' + (100 - H - evase) + ' ' + fin + ' Q' + (100 - H - evase * 0.6 - 2) + ' ' + ((ceintureY + fin) / 2) + ' ' + (100 - H - 1) + ' ' + ceintureY + ' Z"/>', AV.tissu(c, P, 'bas'));
+        if (b.fente) s += '<path d="M' + (100 + H * 0.4) + ' ' + (fin - 14) + ' L' + (100 + H * 0.4) + ' ' + (fin + 1) + '" stroke="#0A0A0A" stroke-width="1.8"/>';
+        if (b.pagne) {   // pagne noué : un pan qui croise en diagonale et un nœud sur la hanche
+            s += '<path d="M' + (100 + H - 4) + ' ' + ceintureY + ' Q' + (100 + 2) + ' ' + ((ceintureY + fin) / 2) + ' ' + (100 - H * 0.3) + ' ' + (fin + 2) + '" fill="none" stroke="#0A0A0A" stroke-width="2"/>' +
+                '<path d="M' + (100 + H - 6) + ' ' + (ceintureY - 1) + ' l6 -4 l3 6 l-4 8 Z" fill="' + col + '" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/>';
+        }
         if (b.plis) for (let k = -3; k <= 3; k++) s += '<path d="M' + (100 + k * H / 3.5) + ' ' + (ceintureY + 6) + ' L' + (100 + k * (H + evase) / 3.5) + ' ' + fin + '" stroke="#000" stroke-opacity="0.22" stroke-width="1.5"/>';
         return s;
     }
@@ -310,7 +439,7 @@ AV.dessin.bas = function(c, P, id) {
     const formes = '<path d="M' + (100 - H - 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + ceintureY + ' L' + (100 + H + 1) + ' ' + (hb + 6) + ' L' + (100 - H - 1) + ' ' + (hb + 6) + ' Z"/>' +
         P.xJambes.map(function(x) { return AV.formeJambe(x, hb - 14, fin, largeurHaut, largeurBas); }).join('');
 
-    let remplissage = col;
+    let remplissage = AV.tissu(c, P, 'bas');
     let defs = '';
     if (b.carreaux) {   // pied-de-poule simplifié
         defs = '<defs><pattern id="' + id + 'pc" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#FFFFFF"/><rect width="3" height="3" fill="' + col + '"/><rect x="3" y="3" width="3" height="3" fill="' + col + '"/></pattern></defs>';
@@ -337,6 +466,16 @@ AV.dessin.bas = function(c, P, id) {
         const o = i === 0 ? -1 : 1;
         s += '<path d="M' + (x + o * (largeurHaut / 2 - 2)) + ' ' + (hb - 10) + ' L' + (x + o * (largeurBas / 2 - 1.5)) + ' ' + (fin - 4) + '" stroke="#FFFFFF" stroke-width="2.5"/>';
     });
+    if (b.effiloche) P.xJambes.forEach(function(x) {   // bas de short effiloché (frangé)
+        let f = '';
+        for (let k = -largeurBas / 2 + 1; k < largeurBas / 2; k += 2.5) f += 'M' + (x + k).toFixed(1) + ' ' + (fin - 1) + ' l0.4 3 ';
+        s += '<path d="' + f + '" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1"/>';
+    });
+    if (c.motifBas === 'bandes') P.xJambes.forEach(function(x, i) {   // bandes sport sur le côté extérieur de chaque jambe
+        const o = i === 0 ? -1 : 1;
+        s += '<path d="M' + (x + o * (largeurHaut / 2 - 2)) + ' ' + (hb - 10) + ' L' + (x + o * (largeurBas / 2 - 1.5)) + ' ' + (fin - 4) + '" stroke="' + contraste(col) + '" stroke-width="2.5"/>' +
+            '<path d="M' + (x + o * (largeurHaut / 2 - 5.5)) + ' ' + (hb - 10) + ' L' + (x + o * (largeurBas / 2 - 4.5)) + ' ' + (fin - 4) + '" stroke="' + contraste(col) + '" stroke-width="2.5"/>';
+    });
     if (b.revers) P.xJambes.forEach(function(x) { s += '<rect x="' + (x - largeurBas / 2 - 1) + '" y="' + (fin - 7) + '" width="' + (largeurBas + 2) + '" height="7" rx="3" fill="' + nuance(col, 0.2) + '" ' + TRAIT_FIN + '/>'; });
     return s;
 };
@@ -344,10 +483,16 @@ AV.dessin.bas = function(c, P, id) {
 // ═════════════════ DESSINS : CHAUSSURES ═════════════════
 // Dessinées pour le pied GAUCHE (pointe vers la gauche) ; le pied droit est leur reflet.
 AV.CHAUSSURES = {
-    sneakers_basses:    { h: 5, pointe: 16, semelle: '#FFFFFF', ep: 3, lacets: true },
-    sneakers_montantes: { h: 17, pointe: 16, semelle: '#FFFFFF', ep: 3, lacets: true, rond: true },
-    sport:              { h: 6, pointe: 17, semelle: '#FF6B2B', ep: 3.5, bande: true },
-    retro:              { h: 6, pointe: 15, semelle: '#C69C6D', ep: 3, rayures: true },
+    // sneaker : semelle intermédiaire, bout renforcé, contrefort au talon, col rembourré
+    sneakers_basses:    { h: 5, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, sneaker: true },
+    sneakers_montantes: { h: 17, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, rond: true, sneaker: true },
+    sport:              { h: 6, pointe: 17, semelle: '#FF6B2B', ep: 4, bande: true, sneaker: true },
+    running:            { h: 6, pointe: 18, semelle: '#F5F5F5', ep: 5, vague: true, sneaker: true, lacets: true },
+    toile:              { h: 6, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, toile: true },
+    plateforme:         { h: 6, pointe: 16, semelle: '#FFFFFF', ep: 8, lacets: true, sneaker: true },
+    retro:              { h: 6, pointe: 15, semelle: '#C69C6D', ep: 3, rayures: true, sneaker: true },
+    rando:              { h: 14, pointe: 17, semelle: '#3E2723', ep: 5, crampons: true, lacets: true, coque: true },
+    mules:              { h: 1, pointe: 15, semelle: '#3E2723', ep: 2.5, mule: true },
     mocassins:          { h: 3, pointe: 15, semelle: '#3E2723', ep: 1.8, sangle: true },
     derbies:            { h: 4, pointe: 16, semelle: '#3E2723', ep: 2, lacets: true },
     richelieus:         { h: 4, pointe: 17, semelle: '#212121', ep: 2, bout: true },
@@ -378,12 +523,41 @@ function chaussureGauche(c, x, y) {
     }
 
     const h = d.h, t = d.pointe;
-    const forme = '<path d="M' + (x + 7) + ' ' + (y - h) + ' L' + (x + 7) + ' ' + (y + 6) + ' L' + (x - t) + ' ' + (y + 6) + ' Q' + (x - t - 4) + ' ' + (y + 6) + ' ' + (x - t - 3) + ' ' + (y + 1) +
-        ' Q' + (x - t + 2) + ' ' + (y - 4) + ' ' + (x - 7) + ' ' + (y - 4) + ' L' + (x - 7) + ' ' + (y - h) + ' Z"/>';
-    let s = silhouette(forme, col, 4) +
-        '<rect x="' + (x - t - 3.5) + '" y="' + (y + 5) + '" width="' + (t + 11) + '" height="' + d.ep + '" rx="1.5" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.6"/>';
+    // Profil d'une vraie chaussure : talon arrondi, cou-de-pied en pente douce, bout bombé
+    const forme = '<path d="M' + (x + 7) + ' ' + (y - h) +
+        ' L' + (x + 8) + ' ' + (y + 1) + ' Q' + (x + 9) + ' ' + (y + 6) + ' ' + (x + 4) + ' ' + (y + 6) +
+        ' L' + (x - t) + ' ' + (y + 6) + ' Q' + (x - t - 5) + ' ' + (y + 6) + ' ' + (x - t - 4) + ' ' + (y + 1) +
+        ' Q' + (x - t - 2) + ' ' + (y - 3.5) + ' ' + (x - t + 7) + ' ' + (y - 4.5) +
+        ' Q' + (x - 5) + ' ' + (y - 5) + ' ' + (x - 7) + ' ' + (y - Math.max(h, 6)) + ' Z"/>';
     const sombre = nuance(col === '#FFFFFF' ? '#D0D0D0' : col, 0.3);
-    if (d.lacets) s += '<path d="M' + (x - 9) + ' ' + (y - 2) + ' l3 -2 M' + (x - 5) + ' ' + (y - 3) + ' l3 -2 M' + (x - 1) + ' ' + (y - 4) + ' l3 -2" stroke="' + sombre + '" stroke-width="1.6" stroke-linecap="round"/>';
+    // Semelle qui épouse le bout arrondi (et le talon), plutôt qu'un simple rectangle
+    const ep = d.ep, ys = y + 5;
+    const semelle = '<path d="M' + (x + 9) + ' ' + ys + ' L' + (x - t - 2) + ' ' + ys + ' Q' + (x - t - 6) + ' ' + ys + ' ' + (x - t - 5.5) + ' ' + (ys + ep / 2) +
+        ' Q' + (x - t - 5) + ' ' + (ys + ep) + ' ' + (x - t - 1) + ' ' + (ys + ep) + ' L' + (x + 7) + ' ' + (ys + ep) + ' Q' + (x + 10) + ' ' + (ys + ep) + ' ' + (x + 10) + ' ' + (ys + ep / 2) + ' Z"';
+    let s = silhouette(forme, col, 4) +
+        '<path d="M' + (x - t + 4) + ' ' + (y - 3) + ' Q' + (x - 6) + ' ' + (y - 4) + ' ' + (x - 6) + ' ' + (y - Math.max(h, 6) + 2) + '" fill="none" stroke="#FFF" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>' +
+        semelle.replace('Z"', 'Z" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/>');
+    // Rainures sous la semelle (adhérence)
+    s += '<path d="M' + (x - t + 1) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x - t + 7) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x - 3) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x + 3) + ' ' + (ys + ep - 0.8) + ' h3" stroke="#000" stroke-opacity="0.3" stroke-width="1.1"/>';
+    if (d.sneaker) {
+        // contrefort du talon + bout renforcé + col rembourré
+        s += '<path d="M' + (x + 8) + ' ' + (y - Math.min(h, 4)) + ' Q' + (x + 2) + ' ' + (y - 1) + ' ' + (x + 3) + ' ' + (y + 5) + '" fill="none" stroke="' + sombre + '" stroke-width="1.5"/>' +
+            '<path d="M' + (x - t - 3) + ' ' + (y + 2) + ' Q' + (x - t + 1) + ' ' + (y - 3) + ' ' + (x - t + 6) + ' ' + (y - 3.5) + '" fill="none" stroke="' + sombre + '" stroke-width="1.4"/>' +
+            '<rect x="' + (x - 7.5) + '" y="' + (y - h - 1.5) + '" width="15.5" height="3.5" rx="1.75" fill="' + nuance(col === '#FFFFFF' ? '#E0E0E0' : col, -0.15) + '" stroke="#0A0A0A" stroke-width="1.3"/>';
+    }
+    if (d.toile) {   // baskets en toile : bout en caoutchouc blanc et bande sur la semelle
+        s += '<path d="M' + (x - t - 4) + ' ' + (y + 5) + ' Q' + (x - t - 4) + ' ' + (y - 2.5) + ' ' + (x - t + 4) + ' ' + (y - 4) + ' L' + (x - t + 5) + ' ' + (y + 5) + ' Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.3"/>' +
+            '<path d="M' + (x - t - 2) + ' ' + (ys + ep / 2) + ' H' + (x + 8) + '" stroke="' + (col === '#FFFFFF' ? '#D32F2F' : sombre) + '" stroke-width="1.2"/>';
+    }
+    if (d.vague) s += '<path d="M' + (x - 10) + ' ' + (y + 4) + ' Q' + (x - 4) + ' ' + (y - 4) + ' ' + (x + 6) + ' ' + (y + 1) + '" fill="none" stroke="' + (col === '#FF6B2B' ? '#FFFFFF' : '#FF6B2B') + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M' + (x - t - 2) + ' ' + (ys + 2) + ' Q' + (x - 6) + ' ' + (ys + 4) + ' ' + (x + 8) + ' ' + (ys + 1.5) + '" fill="none" stroke="#000" stroke-opacity="0.2" stroke-width="1.2"/>';
+    if (d.crampons) s += '<path d="M' + (x - t) + ' ' + (ys + ep) + ' v1.6 M' + (x - t + 5) + ' ' + (ys + ep) + ' v1.6 M' + (x - t + 10) + ' ' + (ys + ep) + ' v1.6 M' + (x - 1) + ' ' + (ys + ep) + ' v1.6 M' + (x + 4) + ' ' + (ys + ep) + ' v1.6" stroke="#0A0A0A" stroke-width="2"/>';
+    if (d.mule) s += '<path d="M' + x + ' ' + (y - 5) + ' L' + (x + 7) + ' ' + (y - 5) + ' Q' + (x + 10) + ' ' + (y + 1) + ' ' + (x + 7) + ' ' + (y + 5) + ' L' + x + ' ' + (y + 5) + ' Z" fill="' + c.peau + '" stroke="#0A0A0A" stroke-width="1.6"/>';
+    if (d.lacets) {   // lacets croisés, comme sur une vraie chaussure
+        const lac = col === '#FFFFFF' ? '#9E9E9E' : '#FFFFFF';
+        s += '<path d="M' + (x - 10) + ' ' + (y - 1) + ' l4 -3 M' + (x - 10) + ' ' + (y - 4) + ' l4 3 M' + (x - 5.5) + ' ' + (y - 2.5) + ' l4 -3 M' + (x - 5.5) + ' ' + (y - 5.5) + ' l4 3" stroke="' + lac + '" stroke-width="1.5" stroke-linecap="round"/>' +
+            (h > 8 ? '<path d="M' + (x - 2) + ' ' + (y - 6) + ' l4 -3 M' + (x - 2) + ' ' + (y - 9) + ' l4 3 M' + (x - 2) + ' ' + (y - 11) + ' l4 -3 M' + (x - 2) + ' ' + (y - 14) + ' l4 3" stroke="' + lac + '" stroke-width="1.5" stroke-linecap="round"/>' : '');
+    }
     if (d.rond) s += '<circle cx="' + (x + 2) + '" cy="' + (y - h + 6) + '" r="3" fill="' + sombre + '"/>';
     if (d.bande) s += '<path d="M' + (x - 12) + ' ' + (y + 3) + ' Q' + (x - 2) + ' ' + y + ' ' + (x + 5) + ' ' + (y - 3) + '" fill="none" stroke="' + d.semelle + '" stroke-width="2.2"/>';
     if (d.rayures) s += '<path d="M' + (x - 6) + ' ' + (y + 4) + ' L' + (x - 2) + ' ' + (y - 3) + ' M' + (x - 1) + ' ' + (y + 4) + ' L' + (x + 3) + ' ' + (y - 3) + '" stroke="' + sombre + '" stroke-width="2"/>';

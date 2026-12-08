@@ -101,13 +101,13 @@ const AVATAR_DEFAUT = {
     // Maquillage & détails
     rougeLevres: 'aucun', fard: 'aucun', details: [], tatouages: [],
     // Vêtements
-    tenue: 'tshirt', couleurTenue: '#FF6B2B', tablier: 'aucun', logo: 'aucun',
-    bas: 'jean_droit', couleurBas: '#2B4C7E',
+    tenue: 'tshirt', couleurTenue: '#FF6B2B', motifHaut: 'uni', tablier: 'aucun', logo: 'aucun',
+    bas: 'jean_droit', couleurBas: '#2B4C7E', motifBas: 'uni',
     chaussures: 'sneakers_basses', couleurChaussures: '#FFFFFF',
     // Accessoires
     lunettes: 'aucune', tete: 'aucun', couAcc: 'aucun', sac: 'aucun', bijoux: [], equipement: [],
     // Attitude
-    expression: 'aucune', pose: 'repos',
+    expression: 'aucune', pose: 'repos', geste: 'coucou',
     // Décor
     fond: '#FFD600', decor: 'uni', miroir: false,
     // Réglages fins (curseurs) : 1 = taille normale, 0 = position normale
@@ -146,6 +146,8 @@ AV.migrer = function(source) {
             propre[cle] = c[cle];
         }
     });
+    // Pas encore de geste signature (ancien avatar) : on lui en donne un, propre à cet avatar
+    if (!AV.valeurValide('geste', c.geste) || c.geste === undefined) propre.geste = AV.gesteParDefaut(source);
     propre.version = AV.version;
     return propre;
 };
@@ -191,6 +193,8 @@ AV.geometrie = function(c) {
 // options.vue       : un cadre précis "x y largeur hauteur" (zoom pour les miniatures de l'éditeur)
 // options.miniature : fond neutre, sans décor (pour les vignettes de choix)
 // options.anime     : ajoute les animations (respiration, gestes) — seulement dans l'aperçu
+// options.geste     : 'une' = joue le geste signature une fois (quand on touche l'avatar),
+//                     'fige' = montre le geste figé (vignette) ; avec anime, le geste tourne en boucle
 function dessinerAvatar(config, options) {
     const c = AV.migrer(config);
     const o = options || {};
@@ -199,6 +203,8 @@ function dessinerAvatar(config, options) {
     const ex = D.expression ? D.expression(c) : {};
     const cv = Object.assign({}, c, ex.remplace || {});   // l'expression peut remplacer yeux / bouche
     const id = 'av' + (++AV.uid);                           // identifiants uniques pour ce dessin
+    const geste = o.geste || (o.anime ? 'boucle' : null);   // mode du geste signature
+    P.id = id;                                              // pour retrouver les motifs (dégradés, tissus) de ce dessin
 
     const vue = o.vue || (o.cadrage === 'entier' ? '0 0 200 360' : '25 0 150 175');
 
@@ -213,18 +219,22 @@ function dessinerAvatar(config, options) {
         D.ombre(P) +
         D.jambes(cv, P) + D.bas(cv, P, id) + D.chaussures(cv, P) +
         // Contour des bras SOUS le torse : l'épaule et la manche forment une seule silhouette
-        D.brasContour(cv, P, o.anime) +
+        D.brasContour(cv, P, o.anime, geste) +
         D.cou(cv, P) + D.torse(cv, P) + D.haut(cv, P, id) + (D.logo ? D.logo(cv, P) : '') + D.tablier(cv, P) +
-        D.accessoiresCorps(cv, P) + D.bras(cv, P, o.anime) + D.objetMain(cv, P, o.anime);
+        D.accessoiresCorps(cv, P) + D.bras(cv, P, o.anime, geste) + D.objetMain(cv, P, o.anime, geste);
 
     // Repère de la tête : ancien repère 120×140 agrandi ×1,5, puis réglages fins
     const k = c.tailleTete;
     const transformTete = 'translate(100 84) scale(' + (1.5 * k) + ') translate(-60 -55.3333)';
 
+    // La tête (et les cheveux de derrière) bougent ensemble, autour de la base du cou
+    const cou = [100, P.T - 8];
     let contenu =
-        '<g transform="' + transformTete + '">' + D.cheveuxArriere(cv, id) + '</g>' +
+        AV.appliquerGeste(c, 'tete', '<g transform="' + transformTete + '">' + D.cheveuxArriere(cv, id) + '</g>', cou, geste) +
         corps +
-        '<g transform="' + transformTete + '">' + tete + '</g>';
+        AV.appliquerGeste(c, 'tete', '<g transform="' + transformTete + '">' + tete + '</g>', cou, geste);
+    // Le corps entier : pivot aux pieds (danse, saut, tour sur soi-même)
+    contenu = AV.appliquerGeste(c, 'corps', contenu, [100, P.cheville + 10], geste);
 
     if (c.miroir) contenu = miroir(contenu, 100);
 
@@ -235,7 +245,7 @@ function dessinerAvatar(config, options) {
 
     const fond = o.miniature ? '#FFF7EE' : c.fond;
     return '<svg viewBox="' + vue + '" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs>' + (D.defs ? D.defs(cv, id) : '') + '</defs>' +
+        '<defs>' + (D.defs ? D.defs(cv, id) : '') + (AV.defsMotifs ? AV.defsMotifs(cv, id) : '') + '</defs>' +
         '<rect x="-50" y="-50" width="300" height="460" fill="' + fond + '"/>' +
         (o.miniature ? '' : D.decor(c, o.cadrage)) +
         contenu +
