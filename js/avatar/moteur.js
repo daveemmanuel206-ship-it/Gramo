@@ -180,6 +180,7 @@ AV.geometrie = function(c) {
         hanche: hanche,
         cheville: hanche + L,
         m: corp.m,                         // épaisseur des bras
+        cou: 14 * c.largeurCou,            // demi-largeur du cou
         jambe: H * 0.92,                   // largeur d'une cuisse
         xJambes: [100 - H * 0.5, 100 + H * 0.5],
     };
@@ -211,6 +212,8 @@ function dessinerAvatar(config, options) {
     const corps =
         D.ombre(P) +
         D.jambes(cv, P) + D.bas(cv, P, id) + D.chaussures(cv, P) +
+        // Contour des bras SOUS le torse : l'épaule et la manche forment une seule silhouette
+        D.brasContour(cv, P, o.anime) +
         D.cou(cv, P) + D.torse(cv, P) + D.haut(cv, P, id) + (D.logo ? D.logo(cv, P) : '') + D.tablier(cv, P) +
         D.accessoiresCorps(cv, P) + D.bras(cv, P, o.anime) + D.objetMain(cv, P, o.anime);
 

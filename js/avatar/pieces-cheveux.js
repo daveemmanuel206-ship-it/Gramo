@@ -35,6 +35,29 @@ function meches(xs, largeur, haut, bas, h, stries) {
         return s;
     }).join('');
 }
+// Contour "nuage" : un cercle fait de petites bosses (afro, volume frisé) au lieu d'un rond parfait
+function nuage(cx, cy, R, n, bosse) {
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+        const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+        const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        if (i === 0) { d = 'M' + x.toFixed(1) + ' ' + y.toFixed(1); continue; }
+        const am = a - Math.PI / n;
+        d += ' Q' + (cx + (R + bosse) * Math.cos(am)).toFixed(1) + ' ' + (cy + (R + bosse) * Math.sin(am)).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d + ' Z';
+}
+// Petites boucles de texture (traits courts, discrets)
+function texture(pts) {
+    return '<path d="' + pts.map(function(q) { return 'M' + q[0] + ' ' + q[1] + ' q2 -3 4 0'; }).join(' ') + '" fill="none" stroke="#000" stroke-opacity="0.28" stroke-width="1.4" stroke-linecap="round"/>';
+}
+// Mèches : fines lignes qui suivent la chute des cheveux
+const meche = function(d) { return '<path d="' + d + '" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round"/>'; };
+// Reflet brillant sur le dessus de la tête (cheveux lisses ou courts)
+const REFLETS = {
+    haut: '<path d="M45 31 Q52 26 61 25" fill="none" stroke="#FFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>',
+    bas: '<path d="M46 34 Q53 31 61 30" fill="none" stroke="#FFF" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>',
+};
 const lignes = function(d) { return '<path d="' + d + '" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>'; };
 
 // volume: true → cette coiffure est cachée par un bonnet, un durag, une toque…
@@ -74,8 +97,15 @@ AV.COIFFURES = {
     },
     afro: {
         volume: true,
-        arriere: function(h) { return '<circle cx="60" cy="46" r="38" fill="' + h + '" ' + TRAIT + '/>'; },
-        avant: function(h) { return p('M33 52 Q30 22 60 20 Q90 22 87 52 Q80 36 60 36 Q40 36 33 52 Z', h); },
+        arriere: function(h) {
+            return p(nuage(60, 46, 36, 18, 5), h, TRAIT, ' stroke-linejoin="round"') +
+                texture([[30, 40], [36, 26], [50, 16], [70, 16], [84, 26], [88, 42], [26, 56], [92, 58], [42, 20], [78, 20]]) +
+                '<path d="M38 22 Q48 13 62 12" fill="none" stroke="#FFF" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"/>';
+        },
+        avant: function(h) {
+            return p('M33 52 Q30 22 60 20 Q90 22 87 52 Q84 41 76 38 Q72 41 66 37 Q60 40 54 37 Q48 41 44 38 Q36 41 33 52 Z', h, TRAIT, ' stroke-linejoin="round"') +
+                texture([[44, 28], [56, 25], [68, 27], [78, 32]]);
+        },
     },
     cornrows: { avant: function(h) {
         return p(CALOTTE, h) + lignes('M42 36 Q45 29 49 25 M51 34 Q53 28 55 24 M60 33 L60 23 M69 34 Q67 28 65 24 M78 36 Q75 29 71 25');
@@ -124,20 +154,29 @@ AV.COIFFURES = {
         avant: function(h) { return cercles([[40, 36], [50, 29], [60, 27], [70, 29], [80, 36]], 8, h); },
     },
     long: {
-        arriere: function(h) { return p('M28 50 Q26 106 36 112 L84 112 Q94 106 92 50 Z', h); },
-        avant: function(h) { return p(LONG_AVANT, h); },
+        arriere: function(h) {
+            return p('M28 50 Q24 96 31 113 Q36 108 41 114 Q47 109 52 113 L68 113 Q73 109 79 114 Q84 108 89 113 Q96 96 92 50 Z', h, TRAIT, ' stroke-linejoin="round"') +
+                meche('M33 70 Q31 92 36 108 M87 70 Q89 92 84 108 M40 86 Q39 98 42 110 M80 86 Q81 98 78 110');
+        },
+        avant: function(h) { return p(LONG_AVANT, h) + meche('M44 34 Q38 42 35 54 M74 33 Q82 40 85 52'); },
     },
     lisses: {
-        arriere: function(h) { return p('M29 48 L29 116 L91 116 L91 48 Z', h); },
+        arriere: function(h) {
+            return p('M29 48 Q27 90 30 116 Q35 118 40 115 L80 115 Q85 118 90 116 Q93 90 91 48 Z', h, TRAIT, ' stroke-linejoin="round"') +
+                meche('M34 64 L34 112 M86 64 L86 112 M39 80 L39 112 M81 80 L81 112');
+        },
         avant: function(h) { return p('M32 60 Q30 22 60 22 Q90 22 88 60 Q84 34 60 30 Q36 34 32 60 Z', h); },
     },
     ondules: {
-        arriere: function(h) { return p('M29 48 Q23 70 30 84 Q23 98 32 114 L88 114 Q97 98 90 84 Q97 70 91 48 Z', h); },
+        arriere: function(h) {
+            return p('M29 48 Q23 70 30 84 Q23 98 32 114 Q37 110 42 115 L78 115 Q83 110 88 114 Q97 98 90 84 Q97 70 91 48 Z', h, TRAIT, ' stroke-linejoin="round"') +
+                meche('M33 62 Q29 72 34 84 Q29 96 36 108 M87 62 Q91 72 86 84 Q91 96 84 108');
+        },
         avant: function(h) { return p(LONG_AVANT, h); },
     },
     carre: {
-        arriere: function(h) { return p('M30 50 Q28 84 36 86 L84 86 Q92 84 90 50 Z', h); },
-        avant: function(h) { return p(CARRE_AVANT, h); },
+        arriere: function(h) { return p('M30 50 Q28 84 36 86 L84 86 Q92 84 90 50 Z', h) + meche('M34 62 Q33 74 37 82 M86 62 Q87 74 83 82'); },
+        avant: function(h) { return p(CARRE_AVANT, h) + meche('M46 32 Q38 42 35 56 M72 32 Q82 40 85 54'); },
     },
     carre_plongeant: {
         arriere: function(h) { return p('M30 50 Q28 80 38 82 L84 98 Q93 94 90 50 Z', h); },
@@ -208,8 +247,19 @@ AV.dessin.cheveuxArriere = function(c, id) {
     return coupe.arriere(couleurCheveux(c, id));
 };
 
+// Quel reflet pour quelle coupe (les coupes frisées ou en pointes n'en ont pas : leur texture suffit)
+const REFLET_COUPE = {
+    ras: 'bas', buzz: 'bas', waves: 'bas', degrade_bas: 'haut', degrade_moyen: 'haut', degrade_haut: 'haut', taper: 'haut',
+    courts: 'haut', undercut: 'haut', man_bun: 'haut', flat_top: 'haut', cornrows: 'haut', bantu: 'haut',
+    tresses: 'haut', box_braids: 'haut', knotless: 'haut', vanilles: 'haut', locks: 'haut',
+    long: 'haut', lisses: 'haut', ondules: 'haut', carre: 'haut', carre_plongeant: 'haut', frange: 'haut',
+    queue: 'haut', chignon: 'haut', demi_queue: 'haut', couettes: 'haut', space_buns: 'haut',
+};
+
 AV.dessin.cheveuxAvant = function(c, id) {
     const coupe = AV.COIFFURES[c.coiffure];
     if (!coupe || !coupe.avant || CHAPEAUX_COUVRANTS.includes(c.tete)) return '';
-    return coupe.avant(couleurCheveux(c, id));
+    // Le reflet est caché sous une casquette ou un chapeau
+    const sousChapeau = ['casquette', 'bob', 'chapeau', 'beret'].includes(c.tete);
+    return coupe.avant(couleurCheveux(c, id)) + (sousChapeau ? '' : (REFLETS[REFLET_COUPE[c.coiffure]] || ''));
 };

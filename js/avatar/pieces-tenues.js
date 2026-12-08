@@ -107,30 +107,39 @@ AV.dessin.logo = function(c, P) {
     return fn ? fn(100, P.T + 38) : '';
 };
 
-AV.dessin.haut = function(c, P) {
+AV.dessin.haut = function(c, P, id) {
     const col = c.couleurTenue;
     const T = P.T, E = P.E, W = P.W, H = P.H, hb = P.hanche;
     const def = AV.HAUTS[c.tenue] || {};
     const sombre = nuance(col, 0.25);
     const peau = c.peau;
-    const colRond = '<path d="M88 ' + T + ' Q100 ' + (T + 13) + ' 112 ' + T + ' Z" fill="' + peau + '" stroke="#0A0A0A" stroke-width="2.5"/>';
-    const colV = '<path d="M89 ' + T + ' L100 ' + (T + 20) + ' L111 ' + T + ' Z" fill="' + peau + '" ' + TRAIT_FIN + '/>';
+    const a = P.cou + 1;                 // demi-largeur de l'encolure (suit l'épaisseur du cou)
+    const g = 100 - a, d = 100 + a;
+    const colRond = AV.encolure(c, P, 'rond', 7);
+    const colV = AV.encolure(c, P, 'v', 18);
+    // Pointes de col de chemise, posées de part et d'autre du cou
+    const colChemise = '<path d="M' + (g - 1) + ' ' + (T - 2) + ' L100 ' + (T + 14) + ' L' + (g + 2) + ' ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + ' stroke-linejoin="round"/>' +
+        '<path d="M' + (d + 1) + ' ' + (T - 2) + ' L100 ' + (T + 14) + ' L' + (d - 2) + ' ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + ' stroke-linejoin="round"/>';
+    // Col montant (col roulé, doudoune, veste de cuisine) : aussi large que le cou
+    const colMontant = function(haut, h, rx, trait) { return '<rect x="' + (g - 1) + '" y="' + (T - haut) + '" width="' + (2 * a + 2) + '" height="' + h + '" rx="' + rx + '" fill="' + col + '" ' + trait + '/>'; };
     const bouton = function(y) { return '<circle cx="100" cy="' + y + '" r="2" fill="#0A0A0A"/>'; };
     const bande = function(y, h) { return '<rect x="' + (100 - H - 1) + '" y="' + y + '" width="' + (2 * H + 2) + '" height="' + h + '" fill="' + sombre + '" ' + TRAIT_FIN + '/>'; };
-    const revers = function(fond) {   // revers de veste + chemise visible
-        return '<path d="M90 ' + T + ' L100 ' + (T + 34) + ' L110 ' + T + ' Z" fill="' + (fond || '#FFFFFF') + '" ' + TRAIT_FIN + '/>' +
-            '<path d="M90 ' + T + ' L100 ' + (T + 34) + ' L93 ' + (T + 38) + ' L84 ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
-            '<path d="M110 ' + T + ' L100 ' + (T + 34) + ' L107 ' + (T + 38) + ' L116 ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>';
+    const revers = function(fond) {   // revers de veste + chemise visible (sans trait en haut : le cou reste d'un seul morceau)
+        return '<path d="M' + g + ' ' + (T - 2) + ' L100 ' + (T + 34) + ' L' + d + ' ' + (T - 2) + ' Z" fill="' + (fond || '#FFFFFF') + '"/>' +
+            AV.encolure(c, P, 'v', 9) + colChemise +
+            '<path d="M' + g + ' ' + T + ' L100 ' + (T + 34) + ' L' + (g + 3) + ' ' + (T + 38) + ' L' + (g - 6) + ' ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + ' stroke-linejoin="round"/>' +
+            '<path d="M' + d + ' ' + T + ' L100 ' + (T + 34) + ' L' + (d - 3) + ' ' + (T + 38) + ' L' + (d + 6) + ' ' + (T + 14) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + ' stroke-linejoin="round"/>';
     };
-    let base = silhouette(AV.formeTorse(P, def.allonge || 0), col);
+    let forme = AV.formeTorse(P, def.allonge || 0);
+    let base = '';
     let det = '';
 
     switch (c.tenue) {
         case 'debardeur':
-            base = silhouette('<path d="M' + (100 - E + 12) + ' ' + (T + 4) + ' Q' + (100 - E + 10) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
+            forme = ('<path d="M' + (100 - E + 12) + ' ' + (T + 4) + ' Q' + (100 - E + 10) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
                 ' L' + (100 - H) + ' ' + hb + ' L' + (100 + H) + ' ' + hb + ' L' + (100 + W + 2) + ' ' + (T + 58) +
                 ' Q' + (100 + E - 10) + ' ' + (T + 30) + ' ' + (100 + E - 12) + ' ' + (T + 4) + ' L' + (100 + E - 20) + ' ' + (T + 2) +
-                ' Q100 ' + (T + 26) + ' ' + (100 - E + 20) + ' ' + (T + 2) + ' Z"/>', col);
+                ' Q100 ' + (T + 26) + ' ' + (100 - E + 20) + ' ' + (T + 2) + ' Z"/>');
             break;
         case 'polo':
             det = colRond + '<path d="M88 ' + T + ' L100 ' + (T + 12) + ' L93 ' + (T + 17) + ' Z M112 ' + T + ' L100 ' + (T + 12) + ' L107 ' + (T + 17) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
@@ -138,15 +147,14 @@ AV.dessin.haut = function(c, P) {
             break;
         case 'chemise':
         case 'chemise_oversize':
-            det = '<path d="M89 ' + (T - 1) + ' L100 ' + (T + 14) + ' L91 ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
-                '<path d="M111 ' + (T - 1) + ' L100 ' + (T + 14) + ' L109 ' + (T + 19) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+            det = AV.encolure(c, P, 'v', 14) + colChemise.replace(/#FFFFFF/g, col) +
                 bouton(T + 26) + bouton(T + 42) + bouton(T + 58) + bouton(T + 74);
             break;
         case 'sweat':
             det = colRond + bande(hb - 7, 7);
             break;
         case 'hoodie':
-            det = '<path d="M82 ' + (T + 2) + ' Q100 ' + (T + 26) + ' 118 ' + (T + 2) + ' Q112 ' + (T - 6) + ' 100 ' + (T - 6) + ' Q88 ' + (T - 6) + ' 82 ' + (T + 2) + ' Z" fill="#000" opacity="0.2"/>' +
+            det = '<path d="M82 ' + (T + 2) + ' Q100 ' + (T + 26) + ' 118 ' + (T + 2) + ' Q112 ' + (T - 6) + ' 100 ' + (T - 6) + ' Q88 ' + (T - 6) + ' 82 ' + (T + 2) + ' Z" fill="#000" opacity="0.2"/>' + AV.encolure(c, P, 'rond', 6) +
                 '<path d="M94 ' + (T + 10) + ' L93 ' + (T + 34) + ' M106 ' + (T + 10) + ' L107 ' + (T + 34) + '" ' + TRAIT_FIN + ' stroke-linecap="round"/>' +
                 '<path d="M' + (100 - 22) + ' ' + (T + 60) + ' L' + (100 + 22) + ' ' + (T + 60) + ' L' + (100 + 18) + ' ' + (T + 78) + ' L' + (100 - 18) + ' ' + (T + 78) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>';
             break;
@@ -154,8 +162,8 @@ AV.dessin.haut = function(c, P) {
             det = colRond + bande(hb - 8, 8) + '<path d="M86 ' + (T + 20) + ' L86 ' + (hb - 12) + ' M100 ' + (T + 18) + ' L100 ' + (hb - 12) + ' M114 ' + (T + 20) + ' L114 ' + (hb - 12) + '" stroke="#000" stroke-opacity="0.12" stroke-width="2"/>';
             break;
         case 'col_roule':
-            det = '<rect x="85" y="' + (T - 16) + '" width="30" height="20" rx="6" fill="' + col + '" ' + TRAIT + '/>' +
-                '<path d="M88 ' + (T - 9) + ' H112 M88 ' + (T - 3) + ' H112" stroke="#000" stroke-opacity="0.2" stroke-width="1.5"/>';
+            det = colMontant(16, 20, 6, TRAIT) +
+                '<path d="M' + (g + 2) + ' ' + (T - 9) + ' H' + (d - 2) + ' M' + (g + 2) + ' ' + (T - 3) + ' H' + (d - 2) + '" stroke="#000" stroke-opacity="0.2" stroke-width="1.5"/>';
             break;
         case 'veste_jean':
             det = '<rect x="91" y="' + T + '" width="18" height="' + (hb - T) + '" fill="#FFFFFF" ' + TRAIT_FIN + '/>' + colRond +
@@ -164,7 +172,7 @@ AV.dessin.haut = function(c, P) {
                 '<rect x="' + (100 + E - 26) + '" y="' + (T + 24) + '" width="14" height="10" rx="2" fill="none" stroke="#E0A04A" stroke-width="1.5" stroke-dasharray="2 2"/>';
             break;
         case 'blouson':
-            det = '<path d="M86 ' + T + ' L80 ' + (T + 12) + ' L94 ' + (T + 8) + ' Z M114 ' + T + ' L120 ' + (T + 12) + ' L106 ' + (T + 8) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
+            det = colRond + '<path d="M' + g + ' ' + T + ' L' + (g - 6) + ' ' + (T + 12) + ' L' + (g + 8) + ' ' + (T + 8) + ' Z M' + d + ' ' + T + ' L' + (d + 6) + ' ' + (T + 12) + ' L' + (d - 8) + ' ' + (T + 8) + ' Z" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
                 '<path d="M100 ' + (T + 6) + ' L100 ' + (hb - 2) + '" stroke="#C0C0C0" stroke-width="2.2"/>' + bande(hb - 7, 7);
             break;
         case 'bomber':
@@ -179,7 +187,7 @@ AV.dessin.haut = function(c, P) {
             break;
         case 'doudoune':
             for (let y = T + 16; y < hb; y += 14) det += '<path d="M' + (100 - H - 4) + ' ' + y + ' Q100 ' + (y + 4) + ' ' + (100 + H + 4) + ' ' + y + '" fill="none" stroke="#000" stroke-opacity="0.22" stroke-width="2"/>';
-            det += '<rect x="86" y="' + (T - 10) + '" width="28" height="14" rx="6" fill="' + col + '" ' + TRAIT + '/><path d="M100 ' + (T + 4) + ' L100 ' + (hb + 4) + '" stroke="#C0C0C0" stroke-width="2"/>';
+            det += colMontant(10, 14, 6, TRAIT) + '<path d="M100 ' + (T + 4) + ' L100 ' + (hb + 4) + '" stroke="#C0C0C0" stroke-width="2"/>';
             break;
         case 'manteau':
             det = revers('#FFFFFF') + bouton(T + 48) + bouton(T + 66) + bouton(T + 84) + bouton(T + 102) +
@@ -207,23 +215,24 @@ AV.dessin.haut = function(c, P) {
             break;
         }
         case 'boubou':
-            base = silhouette('<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T + ' L' + (100 + E - 14) + ' ' + T +
-                ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) + ' L' + (100 + H + 18) + ' ' + (hb + 52) + ' L' + (100 - H - 18) + ' ' + (hb + 52) + ' Z"/>', col);
-            det = colV + '<path d="M86 ' + T + ' L100 ' + (T + 36) + ' L114 ' + T + '" fill="none" stroke="#FFD600" stroke-width="3"/>' +
+            forme = ('<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T + ' L' + (100 + E - 14) + ' ' + T +
+                ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) + ' L' + (100 + H + 18) + ' ' + (hb + 52) + ' L' + (100 - H - 18) + ' ' + (hb + 52) + ' Z"/>');
+            det = colV + '<path d="M' + (g - 3) + ' ' + (T + 2) + ' L100 ' + (T + 36) + ' L' + (d + 3) + ' ' + (T + 2) + '" fill="none" stroke="#FFD600" stroke-width="3"/>' +
                 '<path d="M90 ' + (T + 8) + ' L100 ' + (T + 30) + ' L110 ' + (T + 8) + '" fill="none" stroke="' + sombre + '" stroke-width="2" stroke-dasharray="3 2"/>';
             break;
         case 'gilet':
             // chemise blanche dessous, gilet sans manches par-dessus
-            base = silhouette(AV.formeTorse(P), '#FFFFFF') +
-                silhouette('<path d="M' + (100 - E + 10) + ' ' + (T + 2) + ' Q' + (100 - E + 8) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
+            base = silhouette(AV.formeTorse(P), '#FFFFFF');
+            forme = ('<path d="M' + (100 - E + 10) + ' ' + (T + 2) + ' Q' + (100 - E + 8) + ' ' + (T + 30) + ' ' + (100 - W - 2) + ' ' + (T + 58) +
                     ' L' + (100 - H) + ' ' + (hb + 6) + ' L100 ' + (hb - 2) + ' L' + (100 + H) + ' ' + (hb + 6) + ' L' + (100 + W + 2) + ' ' + (T + 58) +
-                    ' Q' + (100 + E - 8) + ' ' + (T + 30) + ' ' + (100 + E - 10) + ' ' + (T + 2) + ' L106 ' + (T + 2) + ' L100 ' + (T + 34) + ' L94 ' + (T + 2) + ' Z"/>', col);
-            det = '<path d="M89 ' + (T - 1) + ' L100 ' + (T + 12) + ' L92 ' + (T + 16) + ' Z M111 ' + (T - 1) + ' L100 ' + (T + 12) + ' L108 ' + (T + 16) + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
+                    ' Q' + (100 + E - 8) + ' ' + (T + 30) + ' ' + (100 + E - 10) + ' ' + (T + 2) + ' L106 ' + (T + 2) + ' L100 ' + (T + 34) + ' L94 ' + (T + 2) + ' Z"/>');
+            det = AV.encolure(c, P, 'v', 12) + colChemise +
                 bouton(T + 44) + bouton(T + 58) + bouton(T + 72);
             break;
         case 'veste':
-            det = '<path d="M90 ' + T + ' L100 ' + hb + ' L110 ' + T + ' Q100 ' + (T + 8) + ' 90 ' + T + ' Z" fill="#FFFFFF" ' + TRAIT_FIN + '/>' +
-                '<path d="M90 ' + T + ' L96 ' + (T + 30) + ' M110 ' + T + ' L104 ' + (T + 30) + '" ' + TRAIT_FIN + '/>';
+            det = '<path d="M' + (g - 2) + ' ' + (T - 2) + ' L100 ' + hb + ' L' + (d + 2) + ' ' + (T - 2) + ' Z" fill="#FFFFFF"/>' +
+                '<path d="M' + (g - 2) + ' ' + T + ' L100 ' + hb + ' L' + (d + 2) + ' ' + T + '" fill="none" ' + TRAIT_FIN + '/>' + colRond +
+                '<path d="M' + (g - 2) + ' ' + T + ' L' + (g + 4) + ' ' + (T + 30) + ' M' + (d + 2) + ' ' + T + ' L' + (d - 4) + ' ' + (T + 30) + '" ' + TRAIT_FIN + '/>';
             break;
         case 'travail':
             det = colRond + '<rect x="' + (100 - E + 10) + '" y="' + (T + 18) + '" width="16" height="13" rx="2" fill="' + sombre + '" ' + TRAIT_FIN + '/>' +
@@ -231,7 +240,7 @@ AV.dessin.haut = function(c, P) {
                 '<rect x="' + (100 - W - 2) + '" y="' + (T + 50) + '" width="' + (2 * W + 4) + '" height="7" fill="#FFEB3B" stroke="#BDBDBD" stroke-width="1"/>';
             break;
         case 'veste_cuisine':
-            det = '<rect x="86" y="' + (T - 6) + '" width="28" height="10" rx="3" fill="' + col + '" ' + TRAIT_FIN + '/>' +
+            det = colMontant(6, 10, 3, TRAIT_FIN) +
                 '<path d="M86 ' + (T + 4) + ' Q104 ' + (T + 30) + ' 106 ' + (hb + 6) + '" fill="none" ' + TRAIT_FIN + '/>';
             [T + 20, T + 38, T + 56, T + 74].forEach(function(y) {
                 det += '<circle cx="' + (100 - 10) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/><circle cx="' + (100 + 14) + '" cy="' + y + '" r="2.4" fill="#1A1A2E"/>';
@@ -240,7 +249,12 @@ AV.dessin.haut = function(c, P) {
         default: // t-shirt
             det = colRond;
     }
-    return base + det;
+    // Volume : ombre douce sur le côté droit et sous le col
+    // (limités à la forme du vêtement grâce à un clipPath)
+    const volume = '<clipPath id="' + id + 'vt">' + forme + '</clipPath><g clip-path="url(#' + id + 'vt)">' +
+        '<ellipse cx="' + (100 + E + 4) + '" cy="' + (T + 80) + '" rx="' + (E * 0.6) + '" ry="140" fill="#000" opacity="0.1"/>' +
+        '<ellipse cx="100" cy="' + (T + 1) + '" rx="' + (a + 8) + '" ry="7" fill="#000" opacity="0.12"/></g>';
+    return base + silhouette(forme, col) + volume + det;
 };
 
 AV.dessin.tablier = function(c, P) {
@@ -303,6 +317,12 @@ AV.dessin.bas = function(c, P, id) {
         remplissage = 'url(#' + id + 'pc)';
     }
     let s = defs + silhouette(formes, remplissage);
+    // Volume : chaque jambe est un peu plus sombre sur son côté droit, et l'entrejambe est ombré
+    s += '<clipPath id="' + id + 'vb">' + formes + '</clipPath><g clip-path="url(#' + id + 'vb)" fill="#000">' +
+        P.xJambes.map(function(x) {
+            return '<rect x="' + (x + largeurHaut * 0.12) + '" y="' + (hb - 4) + '" width="' + (largeurHaut * 0.45) + '" height="' + (fin - hb + 8) + '" opacity="0.09"/>';
+        }).join('') +
+        '<ellipse cx="100" cy="' + (hb + 4) + '" rx="7" ry="10" opacity="0.12"/></g>';
 
     if (b.jean) {
         s += '<path d="M100 ' + ceintureY + ' L100 ' + (hb + 4) + ' M' + (100 - H + 4) + ' ' + (ceintureY + 2) + ' Q' + (100 - H + 12) + ' ' + (ceintureY + 12) + ' ' + (100 - H + 16) + ' ' + ceintureY +
@@ -397,8 +417,9 @@ AV.dessin.accessoiresCorps = function(c, P) {
     if (eq.includes('bretelles')) s += '<path d="M' + (100 - E + 16) + ' ' + T + ' L' + (100 - W + 6) + ' ' + (hb - 14) + ' M' + (100 + E - 16) + ' ' + T + ' L' + (100 + W - 6) + ' ' + (hb - 14) + '" stroke="#B71C1C" stroke-width="5"/>';
     if (eq.includes('ceinture')) s += '<rect x="' + (100 - H - 1) + '" y="' + (hb - 17) + '" width="' + (2 * H + 2) + '" height="6" fill="#3E2723" stroke="#0A0A0A" stroke-width="1.5"/><rect x="95" y="' + (hb - 18) + '" width="10" height="8" rx="1" fill="#FFD600" stroke="#0A0A0A" stroke-width="1.5"/>';
 
-    if (c.bijoux.includes('chaine')) s += '<path d="M88 ' + (T + 1) + ' Q100 ' + (T + 26) + ' 112 ' + (T + 1) + '" fill="none" stroke="#FFD600" stroke-width="2.8" stroke-dasharray="3 1.5"/>';
-    if (c.bijoux.includes('collier')) s += '<path d="M89 ' + (T + 1) + ' Q100 ' + (T + 18) + ' 111 ' + (T + 1) + '" fill="none" stroke="#C0C0C0" stroke-width="1.4"/><circle cx="100" cy="' + (T + 11) + '" r="3" fill="#00E5FF" stroke="#0A0A0A" stroke-width="1.2"/>';
+    const ac = P.cou;
+    if (c.bijoux.includes('chaine')) s += '<path d="M' + (100 - ac + 1) + ' ' + (T - 1) + ' Q100 ' + (T + 26) + ' ' + (100 + ac - 1) + ' ' + (T - 1) + '" fill="none" stroke="#FFD600" stroke-width="2.8" stroke-dasharray="3 1.5"/>';
+    if (c.bijoux.includes('collier')) s += '<path d="M' + (100 - ac + 1) + ' ' + (T - 1) + ' Q100 ' + (T + 18) + ' ' + (100 + ac - 1) + ' ' + (T - 1) + '" fill="none" stroke="#C0C0C0" stroke-width="1.4"/><circle cx="100" cy="' + (T + 11) + '" r="3" fill="#00E5FF" stroke="#0A0A0A" stroke-width="1.2"/>';
 
     switch (c.couAcc) {
         case 'cravate':
@@ -443,10 +464,17 @@ AV.dessin.accessoiresCorps = function(c, P) {
 
 // ═════════════════ DESSINS : LUNETTES (repère tête) ═════════════════
 AV.dessin.lunettes = function(c) {
+    const svg = lunettesSvg(c);
+    // Reflet de lumière sur les verres : c'est lui qui fait "verre" plutôt que "fil de fer"
+    const reflet = ['aucune', 'sport', 'futuristes'].includes(c.lunettes) ? '' :
+        '<path d="M42 58 L46 52.5 M45.5 60 L48.5 56 M66 58 L70 52.5 M69.5 60 L72.5 56" stroke="#FFF" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>';
+    return svg + reflet;
+};
+function lunettesSvg(c) {
     const branches = '<path d="M38 55 L33 53 M82 55 L87 53" stroke="#0A0A0A" stroke-width="2.5" fill="none"/>';
     const pont = '<path d="M57 56 L63 56" stroke="#0A0A0A" stroke-width="2.5"/>';
     const paire = function(forme, attr) { return '<g ' + attr + '>' + forme + miroir(forme, 60) + '</g>'; };
-    const cadre = 'fill="none" stroke="#0A0A0A" stroke-width="2.5"';
+    const cadre = 'fill="#FFF" fill-opacity="0.18" stroke="#0A0A0A" stroke-width="2.5"';
     switch (c.lunettes) {
         case 'rondes':        return paire('<circle cx="48" cy="57" r="9"/>', cadre) + pont + branches;
         case 'carrees':       return paire('<rect x="39.5" y="49.5" width="17" height="15" rx="2.5"/>', cadre) + pont + branches;
@@ -459,7 +487,7 @@ AV.dessin.lunettes = function(c) {
             return paire('<path d="M35 48 Q46 47 57 52 Q56 63 47 63 Q38 62 35 48 Z"/>', 'fill="#ffffff" fill-opacity="0.2" stroke="#0A0A0A" stroke-width="2.8" stroke-linejoin="round"') + pont + branches;
         case 'sans_monture':
             return paire('<ellipse cx="48" cy="57" rx="9.5" ry="7"/>', 'fill="#ffffff" fill-opacity="0.25" stroke="#9E9E9E" stroke-width="1"') + '<path d="M57.5 56 L62.5 56" stroke="#9E9E9E" stroke-width="1.5"/>';
-        case 'epaisses':      return paire('<rect x="38.5" y="50" width="19" height="14" rx="4"/>', 'fill="none" stroke="#0A0A0A" stroke-width="4.5"') + '<path d="M57 56 L63 56" stroke="#0A0A0A" stroke-width="4"/>' + branches;
+        case 'epaisses':      return paire('<rect x="38.5" y="50" width="19" height="14" rx="4"/>', 'fill="#FFF" fill-opacity="0.18" stroke="#0A0A0A" stroke-width="4.5"') + '<path d="M57 56 L63 56" stroke="#0A0A0A" stroke-width="4"/>' + branches;
         case 'soleil':
             return '<g stroke="#0A0A0A" stroke-width="2.5"><rect x="38" y="51" width="19" height="12" rx="5" fill="#0D0D0D"/>' +
                 '<rect x="63" y="51" width="19" height="12" rx="5" fill="#0D0D0D"/><path d="M57 56 L63 56 M38 55 L33 53 M82 55 L87 53" fill="none"/></g>' +
@@ -474,21 +502,32 @@ AV.dessin.lunettes = function(c) {
 
 // ═════════════════ DESSINS : CHAPEAUX (repère tête) ═════════════════
 AV.dessin.chapeau = function(c) {
+    const svg = chapeauSvg(c);
+    // Reflet doux sur le dessus des couvre-chefs en tissu (volume)
+    const tissu = ['casquette', 'bonnet', 'bob', 'chapeau', 'beret', 'foulard', 'durag', 'turban'];
+    return svg + (tissu.includes(c.tete)
+        ? '<path d="M41 33 Q47 25 57 22.5" fill="none" stroke="#FFF" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/>' : '');
+};
+function chapeauSvg(c) {
     const t = c.couleurTenue;
     const fonce = nuance(t, 0.3);
     switch (c.tete) {
         case 'casquette':
             return '<path d="M31 46 Q31 19 60 18 Q89 19 89 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M45 43 Q46 28 60 19 M75 43 Q74 28 60 19" fill="none" stroke="#000" stroke-opacity="0.18" stroke-width="1.5"/>' +
                 '<path d="M27 46 Q60 38 97 46 Q98 53 60 50 Q29 53 27 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M31 48.5 Q60 46 94 48.5" fill="none" stroke="' + fonce + '" stroke-width="2.5" stroke-linecap="round"/>' +
                 '<circle cx="60" cy="31" r="6" fill="#FFD600" ' + TRAIT_FIN + '/>' +
                 '<text x="60" y="34" text-anchor="middle" font-size="8" font-weight="900" fill="#0A0A0A">G</text>';
         case 'bonnet':
             return '<path d="M30 48 Q30 14 60 13 Q90 14 90 48 Z" fill="' + t + '" ' + TRAIT + '/>' +
                 '<rect x="27" y="41" width="66" height="11" rx="5.5" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M35 43 V50 M43 43 V50 M51 43 V50 M59 43 V50 M67 43 V50 M75 43 V50 M83 43 V50" stroke="#000" stroke-opacity="0.18" stroke-width="1.5"/>' +
                 '<circle cx="60" cy="11" r="6" fill="#ffffff" ' + TRAIT_FIN + '/>';
         case 'bob':
             return '<path d="M32 46 Q33 20 60 20 Q87 20 88 46 Z" fill="' + t + '" ' + TRAIT + '/>' +
-                '<path d="M22 48 Q60 38 98 48 Q96 57 60 53 Q24 57 22 48 Z" fill="' + t + '" ' + TRAIT + '/>';
+                '<path d="M22 48 Q60 38 98 48 Q96 57 60 53 Q24 57 22 48 Z" fill="' + t + '" ' + TRAIT + '/>' +
+                '<path d="M28 51 Q60 47 92 51" fill="none" stroke="' + fonce + '" stroke-width="2" stroke-linecap="round"/>';
         case 'chapeau':
             return '<path d="M36 40 Q36 14 60 16 Q84 14 84 40 Z" fill="' + t + '" ' + TRAIT + '/>' +
                 '<rect x="36" y="33" width="48" height="6" fill="' + fonce + '"/><path d="M52 18 Q60 24 68 18" fill="none" stroke="#000" stroke-opacity="0.3" stroke-width="2"/>' +

@@ -69,9 +69,15 @@ AV.dessin.jambes = function(c, P) {
     return svg;
 };
 
+// Le cou : un tube de peau SANS trait en haut ni en bas (seulement sur les côtés),
+// qui descend sous le col ; une ombre douce sous le menton lui donne du relief.
 AV.dessin.cou = function(c, P) {
-    const l = 28 * c.largeurCou;
-    return '<rect x="' + (100 - l / 2) + '" y="112" width="' + l + '" height="' + (P.T - 104) + '" rx="6" fill="' + c.peau + '" ' + TRAIT + '/>' +
+    const a = P.cou, x1 = 100 - a, x2 = 100 + a;
+    const gid = 'ombreCou' + (++AV.uid);   // dégradé : l'ombre s'efface peu à peu, sans bord net
+    return '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>' +
+        '<rect x="' + x1 + '" y="110" width="' + (2 * a) + '" height="' + (P.T - 86) + '" fill="' + c.peau + '"/>' +
+        '<rect x="' + x1 + '" y="124" width="' + (2 * a) + '" height="16" fill="url(#' + gid + ')"/>' +
+        '<path d="M' + x1 + ' 110 L' + x1 + ' ' + (P.T + 2) + ' M' + x2 + ' 110 L' + x2 + ' ' + (P.T + 2) + '" stroke="' + NOIR + '" stroke-width="3" stroke-linecap="round"/>' +
         (c.tatouages.includes('cou')
             ? '<path d="M106 ' + (P.T - 18) + ' l3 -5 l3 5 l-3 5 Z" fill="none" stroke="#1A1A2E" stroke-width="1.5" opacity="0.8"/>' : '');
 };
@@ -95,15 +101,30 @@ function formeTorse(P, allonge) {
 }
 AV.formeTorse = formeTorse;
 
-// Le torse "nu" (visible sous un débardeur ou un décolleté)
+// Le torse "nu" (visible sous un débardeur ou un décolleté).
+// Le haut du contour ne doit pas barrer le cou : on le recouvre de peau entre les deux côtés du cou.
 AV.dessin.torse = function(c, P) {
-    return silhouette(formeTorse(P), c.peau);
+    return silhouette(formeTorse(P), c.peau) +
+        '<rect x="' + (100 - P.cou + 1.5) + '" y="' + (P.T - 4) + '" width="' + (2 * P.cou - 3) + '" height="10" fill="' + c.peau + '"/>';
+};
+
+// Encolure d'un haut : la peau du cou continue SANS trait jusqu'au bord du col,
+// et seul le bord du col est tracé (plus de ligne noire qui coupe le cou en deux).
+// forme : 'rond' ou 'v' ; prof : profondeur du col
+AV.encolure = function(c, P, forme, prof) {
+    const T = P.T, a = P.cou + 1, x1 = 100 - a, x2 = 100 + a;
+    const vers = function(x) {
+        return forme === 'v' ? ' L100 ' + (T + prof) + ' L' + x + ' ' + T : ' Q100 ' + (T + 2 * prof) + ' ' + x + ' ' + T;
+    };
+    return '<path d="M' + (x1 + 2.5) + ' ' + (T - 4) + ' L' + (x2 - 2.5) + ' ' + (T - 4) + ' L' + x2 + ' ' + T + vers(x1) + ' Z" fill="' + c.peau + '"/>' +
+        '<path d="M' + x1 + ' ' + T + vers(x2) + '" fill="none" stroke="' + NOIR + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
 };
 
 // ── Poses : chaque bras = 3 points (épaule, coude, main) ────────
 AV.posePoints = function(c, P) {
     const E = P.E, T = P.T, W = P.W;
-    const epaule = function(s) { return [100 + s * (E - 8), T + 11]; };
+    // Le bord extérieur du bras prolonge exactement la ligne de l'épaule
+    const epaule = function(s) { return [100 + s * (E - P.m / 2 - 1), T + 12]; };
     const repos = function(s) { return [epaule(s), [100 + s * (E + 3), T + 54], [100 + s * (E + 5), T + 96]]; };
     const deux = {
         repos: repos,
@@ -161,35 +182,78 @@ function debutLigne(pts, t) {
     return out;
 }
 
+// Morceau d'une ligne brisée entre les fractions t0 et t1
+function morceauLigne(pts, t0, t1) {
+    const debut = debutLigne(pts, t1);
+    // on retire le début (0 → t0) en recoupant la partie gardée
+    const total = function(l) { let s = 0; for (let i = 1; i < l.length; i++) s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
+    const L = total(pts), Ld = total(debut);
+    if (Ld <= 0) return debut;
+    const k = Math.min(1, (L * t0) / Ld);
+    const inverse = debut.slice().reverse();
+    return debutLigne(inverse, 1 - k).reverse();
+}
+
 function chemin(pts) {
     return 'M' + pts.map(function(p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
 }
+function trait(d, couleur, largeur, extra) {
+    return '<path d="' + d + '" fill="none" stroke="' + couleur + '" stroke-width="' + largeur + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '/>';
+}
 
-// Un bras : contour noir épais → peau → manche (contour + couleur) → main
-function unBras(pts, c, P, cote) {
-    const m = P.m;
+// Jusqu'où va la manche le long du bras (0 = pas de manche)
+function finManche(c) {
     const manche = AV.infoManche ? AV.infoManche(c) : { n: 0 };
+    return { fin: manche.n === 0 ? 0 : manche.n === 1 ? 0.3 : 0.86, couleur: manche.couleur };
+}
+
+// Partie du bras près de l'épaule qui se FOND dans le torse (pas de trait intérieur)
+const RACCORD_EPAULE = 0.24;
+
+// 1) Contour extérieur du bras, dessiné AVANT le torse : le torse le recouvre,
+//    si bien que l'épaule et le bras ne forment qu'une seule silhouette.
+function contourBras(pts, c, P) {
+    const m = P.m, mc = finManche(c);
+    let svg = trait(chemin(pts), NOIR, m + 5);
+    if (mc.fin) svg += trait(chemin(debutLigne(pts, mc.fin)), NOIR, m + 6);
+    return svg;
+}
+
+// 2) Remplissage du bras, dessiné APRÈS le torse.
+//    Un trait fin seulement là où le bras passe devant le corps (après le raccord d'épaule).
+function unBras(pts, c, P, cote) {
+    const m = P.m, mc = finManche(c);
     const gants = c.equipement.includes('gants');
     const d = chemin(pts);
-    let svg = '<path d="' + d + '" fill="none" stroke="' + NOIR + '" stroke-width="' + (m + 5) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="' + d + '" fill="none" stroke="' + c.peau + '" stroke-width="' + m + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    const avant = chemin(morceauLigne(pts, RACCORD_EPAULE, 1));
+    // Ombre douce sur le côté du bras (la lumière vient d'en haut à gauche)
+    const ombre = function(dd, opacite) {
+        return trait(dd, '#000', m * 0.38, ' opacity="' + opacite + '" transform="translate(' + (m * 0.22).toFixed(1) + ' ' + (m * 0.14).toFixed(1) + ')"');
+    };
+    let svg = trait(avant, NOIR, m + 3) + trait(d, c.peau, m) + ombre(d, 0.08);
 
     if (c.tatouages.includes('bras') && cote === 'g') {
         const a = pointLe(pts, 0.62), b = pointLe(pts, 0.8);
         svg += '<path d="M' + a[0] + ' ' + a[1] + ' L' + b[0] + ' ' + b[1] + '" stroke="#1A1A2E" stroke-width="2" stroke-dasharray="3 2" opacity="0.7"/>';
     }
 
-    if (manche.n > 0) {
-        const fin = manche.n === 1 ? 0.3 : 0.86;
-        const dm = chemin(debutLigne(pts, fin));
-        svg += '<path d="' + dm + '" fill="none" stroke="' + NOIR + '" stroke-width="' + (m + 6) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-            '<path d="' + dm + '" fill="none" stroke="' + manche.couleur + '" stroke-width="' + (m + 1) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (mc.fin) {
+        const dm = chemin(debutLigne(pts, mc.fin));
+        svg += trait(chemin(morceauLigne(pts, Math.min(RACCORD_EPAULE, mc.fin - 0.02), mc.fin)), NOIR, m + 5) +
+            trait(dm, mc.couleur, m + 1) + ombre(dm, 0.08);
     }
 
-    const main = pts[pts.length - 1];
+    // Main : un ovale orienté dans le sens de l'avant-bras + un pouce, plutôt qu'un simple rond
+    const main = pts[pts.length - 1], coude = pts[pts.length - 2];
     const r = m * 0.62;
     const teinte = gants ? '#F5F5F5' : c.peau;
-    svg += '<circle cx="' + main[0] + '" cy="' + main[1] + '" r="' + r + '" fill="' + teinte + '" stroke="#0A0A0A" stroke-width="2.5"/>';
+    const ang = Math.atan2(main[1] - coude[1], main[0] - coude[0]);
+    const deg = (ang * 180 / Math.PI - 90).toFixed(1);
+    const s = cote === 'g' ? 1 : -1;   // le pouce est tourné vers le corps
+    const px = main[0] + s * Math.cos(ang - Math.PI / 2) * r * 0.85 + Math.cos(ang) * r * -0.15;
+    const py = main[1] + s * Math.sin(ang - Math.PI / 2) * r * 0.85 + Math.sin(ang) * r * -0.15;
+    svg += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="' + (r * 0.42).toFixed(1) + '" ry="' + (r * 0.6).toFixed(1) + '" fill="' + teinte + '" stroke="#0A0A0A" stroke-width="2" transform="rotate(' + deg + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')"/>' +
+        '<ellipse cx="' + main[0] + '" cy="' + main[1] + '" rx="' + (r * 0.92).toFixed(1) + '" ry="' + (r * 1.08).toFixed(1) + '" fill="' + teinte + '" stroke="#0A0A0A" stroke-width="2.5" transform="rotate(' + deg + ' ' + main[0] + ' ' + main[1] + ')"/>';
 
     // Doigts selon la pose (bras droit seulement)
     if (cote === 'd') {
@@ -252,6 +316,14 @@ AV.dessin.bras = function(c, P, anime) {
     let g = unBras(b.g, c, P, 'g'), d = unBras(b.d, c, P, 'd');
     if (anime) { g = AV.animerCote(c, 'g', g, b.g); d = AV.animerCote(c, 'd', d, b.d); }
     // Bras croisés : le bras gauche passe dessous, le droit dessus (ordre de dessin)
+    return g + d;
+};
+
+// Contour des bras, dessiné sous le torse (voir contourBras)
+AV.dessin.brasContour = function(c, P, anime) {
+    const b = AV.posePoints(c, P);
+    let g = contourBras(b.g, c, P), d = contourBras(b.d, c, P);
+    if (anime) { g = AV.animerCote(c, 'g', g, b.g); d = AV.animerCote(c, 'd', d, b.d); }
     return g + d;
 };
 
