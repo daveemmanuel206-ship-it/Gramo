@@ -518,12 +518,26 @@ body {
     border-color: #1a1a1a;
 }
 
-.btn-primary.auth-google {
-    background-color: #4285F4;
+.auth-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 240px;
+    margin: 0 auto 16px;
+    background-color: #ffffff;
+    color: #3c4043;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.btn-primary.auth-google:hover {
-    background-color: #3367d6;
+.auth-google:hover {
+    background-color: #f7f7f7;
 }
 
 /* ===== HEADER ===== */
@@ -2186,6 +2200,9 @@ footer p {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
+    /* Doit rester visible même par-dessus l'écran de création de compte
+       (.onboarding, z-index 9000) et le splash (9999). */
+    z-index: 10000;
 }
 
 .toast.show {
