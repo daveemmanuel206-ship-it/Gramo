@@ -480,94 +480,119 @@ AV.dessin.bas = function(c, P, id) {
     return s;
 };
 
-// ═════════════════ DESSINS : CHAUSSURES ═════════════════
-// Dessinées pour le pied GAUCHE (pointe vers la gauche) ; le pied droit est leur reflet.
+// ═════════════════ DESSINS : CHAUSSURES (vues DE FACE) ═════════════════
+// Les deux pieds regardent devant eux, comme de vrais pieds ; ils s'ouvrent à peine vers l'extérieur.
+// h = hauteur de la tige au-dessus de la cheville, ep = épaisseur de la semelle, w = demi-largeur au bout.
 AV.CHAUSSURES = {
-    // sneaker : semelle intermédiaire, bout renforcé, contrefort au talon, col rembourré
-    sneakers_basses:    { h: 5, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, sneaker: true },
-    sneakers_montantes: { h: 17, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, rond: true, sneaker: true },
-    sport:              { h: 6, pointe: 17, semelle: '#FF6B2B', ep: 4, bande: true, sneaker: true },
-    running:            { h: 6, pointe: 18, semelle: '#F5F5F5', ep: 5, vague: true, sneaker: true, lacets: true },
-    toile:              { h: 6, pointe: 16, semelle: '#FFFFFF', ep: 3.5, lacets: true, toile: true },
-    plateforme:         { h: 6, pointe: 16, semelle: '#FFFFFF', ep: 8, lacets: true, sneaker: true },
-    retro:              { h: 6, pointe: 15, semelle: '#C69C6D', ep: 3, rayures: true, sneaker: true },
-    rando:              { h: 14, pointe: 17, semelle: '#3E2723', ep: 5, crampons: true, lacets: true, coque: true },
-    mules:              { h: 1, pointe: 15, semelle: '#3E2723', ep: 2.5, mule: true },
-    mocassins:          { h: 3, pointe: 15, semelle: '#3E2723', ep: 1.8, sangle: true },
-    derbies:            { h: 4, pointe: 16, semelle: '#3E2723', ep: 2, lacets: true },
-    richelieus:         { h: 4, pointe: 17, semelle: '#212121', ep: 2, bout: true },
-    bottes:             { h: 36, pointe: 15, semelle: '#212121', ep: 3 },
-    bottines:           { h: 15, pointe: 15, semelle: '#212121', ep: 3, talon: true },
-    chelsea:            { h: 15, pointe: 15, semelle: '#212121', ep: 3, elastique: true },
-    ballerines:         { h: 2, pointe: 14, semelle: '#212121', ep: 1.5, noeud: true },
-    travail:            { h: 12, pointe: 17, semelle: '#212121', ep: 4.5, coque: true, lacets: true },
-    cuisine:            { h: 6, pointe: 16, semelle: '#212121', ep: 4.5, trous: true },
+    sneakers_basses:    { h: 5, w: 10.5, semelle: '#FFFFFF', ep: 3.5, lacets: 3, sneaker: true },
+    sneakers_montantes: { h: 17, w: 10.5, semelle: '#FFFFFF', ep: 3.5, lacets: 6, sneaker: true },
+    sport:              { h: 6, w: 10.5, semelle: '#FF6B2B', ep: 4, lacets: 3, sneaker: true, accent: true },
+    running:            { h: 6, w: 10.5, semelle: '#F5F5F5', ep: 5, lacets: 3, sneaker: true, accent: true, vague: true },
+    toile:              { h: 6, w: 10, semelle: '#FFFFFF', ep: 3.5, lacets: 3, toile: true },
+    plateforme:         { h: 6, w: 10.5, semelle: '#FFFFFF', ep: 8, lacets: 3, sneaker: true },
+    retro:              { h: 6, w: 10.5, semelle: '#C69C6D', ep: 3, lacets: 3, sneaker: true, rayures: true },
+    rando:              { h: 14, w: 11, semelle: '#3E2723', ep: 5, lacets: 5, crampons: true, coque: true, rembourre: true },
+    mules:              { h: -1.5, w: 10, semelle: '#3E2723', ep: 2.5, ouverte: true },
+    mocassins:          { h: 3, w: 10, semelle: '#3E2723', ep: 1.8, mocassin: true, brillant: true },
+    derbies:            { h: 4, w: 10, semelle: '#3E2723', ep: 2, lacets: 2, brillant: true },
+    richelieus:         { h: 4, w: 10, semelle: '#212121', ep: 2, lacets: 2, bout: true, brillant: true },
+    bottes:             { h: 36, w: 10.5, semelle: '#212121', ep: 3, tige: true },
+    bottines:           { h: 15, w: 10.5, semelle: '#212121', ep: 3, tige: true, zip: true },
+    chelsea:            { h: 15, w: 10.5, semelle: '#212121', ep: 3, tige: true, elastique: true },
+    ballerines:         { h: 1, w: 9.5, semelle: '#212121', ep: 1.5, ouverte: true, noeud: true },
+    travail:            { h: 12, w: 11.5, semelle: '#212121', ep: 4.5, lacets: 4, coque: true },
+    cuisine:            { h: 6, w: 11, semelle: '#212121', ep: 4.5, trous: true },
     sandales:           { pied: 'sandales' }, claquettes: { pied: 'claquettes' }, tongs: { pied: 'tongs' }, escarpins: { pied: 'escarpins' },
 };
 
-function chaussureGauche(c, x, y) {
+// Pied nu vu de face (repère local : (0, 0) = bas de la cheville). Le gros orteil est côté intérieur (+x).
+function piedNu(peau) {
+    return '<path d="M-6.5 -4 L-6.5 -1 C-7.5 0 -9.5 1 -9.5 4.5 Q-9.5 7.5 -7 7.5 L7 7.5 Q9.5 7.5 9.5 4.5 C9.5 1 7.5 0 6.5 -1 L6.5 -4 Z" fill="' + peau + '" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M-5.5 5.3 V7.4 M-3 5 V7.4 M-0.5 4.8 V7.4 M2.6 4.6 V7.4" stroke="' + nuance(peau, 0.35) + '" stroke-width="1" stroke-linecap="round"/>';
+}
+
+// Une chaussure GAUCHE vue de face, dans son repère local ; la droite sera son reflet
+function chaussureFace(c) {
     const d = AV.CHAUSSURES[c.chaussures];
-    const col = c.couleurChaussures;
-    const peau = c.peau;
-
-    if (d.pied) {
-        const pied = '<path d="M' + (x + 6) + ' ' + (y - 2) + ' L' + (x + 6) + ' ' + (y + 6) + ' L' + (x - 15) + ' ' + (y + 6) + ' Q' + (x - 19) + ' ' + (y + 5) + ' ' + (x - 16) + ' ' + (y + 1) + ' Q' + (x - 10) + ' ' + (y - 3) + ' ' + (x - 6) + ' ' + (y - 2) + ' Z" fill="' + peau + '" ' + TRAIT_FIN + '/>';
-        if (d.pied === 'escarpins') {
-            return '<path d="M' + (x + 7) + ' ' + (y - 3) + ' L' + (x + 7) + ' ' + (y + 10) + ' L' + (x + 4) + ' ' + (y + 10) + ' L' + (x + 4) + ' ' + (y + 4) + ' L' + (x - 19) + ' ' + (y + 6) +
-                ' Q' + (x - 12) + ' ' + (y - 1) + ' ' + (x - 6) + ' ' + (y - 2) + ' Z" fill="' + col + '" ' + TRAIT_FIN + ' stroke-linejoin="round"/>';
-        }
-        const semelle = '<rect x="' + (x - 18) + '" y="' + (y + 6) + '" width="26" height="' + (d.pied === 'tongs' ? 2 : 3.5) + '" rx="1.5" fill="' + col + '" stroke="#0A0A0A" stroke-width="1.5"/>';
-        if (d.pied === 'claquettes') return pied + semelle + '<rect x="' + (x - 13) + '" y="' + (y - 1) + '" width="16" height="7" rx="2" fill="' + col + '" ' + TRAIT_FIN + '/>';
-        if (d.pied === 'tongs') return pied + semelle + '<path d="M' + (x - 10) + ' ' + (y + 5) + ' L' + (x - 6) + ' ' + y + ' L' + (x + 2) + ' ' + (y + 4) + '" fill="none" stroke="' + col + '" stroke-width="2.2"/>';
-        return pied + semelle + '<path d="M' + (x - 13) + ' ' + (y + 5) + ' L' + (x - 9) + ' ' + y + ' M' + (x - 5) + ' ' + (y + 5) + ' L' + (x - 3) + ' ' + y + ' M' + (x + 6) + ' ' + y + ' L' + (x - 2) + ' ' + y + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>';
-    }
-
-    const h = d.h, t = d.pointe;
-    // Profil d'une vraie chaussure : talon arrondi, cou-de-pied en pente douce, bout bombé
-    const forme = '<path d="M' + (x + 7) + ' ' + (y - h) +
-        ' L' + (x + 8) + ' ' + (y + 1) + ' Q' + (x + 9) + ' ' + (y + 6) + ' ' + (x + 4) + ' ' + (y + 6) +
-        ' L' + (x - t) + ' ' + (y + 6) + ' Q' + (x - t - 5) + ' ' + (y + 6) + ' ' + (x - t - 4) + ' ' + (y + 1) +
-        ' Q' + (x - t - 2) + ' ' + (y - 3.5) + ' ' + (x - t + 7) + ' ' + (y - 4.5) +
-        ' Q' + (x - 5) + ' ' + (y - 5) + ' ' + (x - 7) + ' ' + (y - Math.max(h, 6)) + ' Z"/>';
+    const col = c.couleurChaussures, peau = c.peau;
     const sombre = nuance(col === '#FFFFFF' ? '#D0D0D0' : col, 0.3);
-    // Semelle qui épouse le bout arrondi (et le talon), plutôt qu'un simple rectangle
-    const ep = d.ep, ys = y + 5;
-    const semelle = '<path d="M' + (x + 9) + ' ' + ys + ' L' + (x - t - 2) + ' ' + ys + ' Q' + (x - t - 6) + ' ' + ys + ' ' + (x - t - 5.5) + ' ' + (ys + ep / 2) +
-        ' Q' + (x - t - 5) + ' ' + (ys + ep) + ' ' + (x - t - 1) + ' ' + (ys + ep) + ' L' + (x + 7) + ' ' + (ys + ep) + ' Q' + (x + 10) + ' ' + (ys + ep) + ' ' + (x + 10) + ' ' + (ys + ep / 2) + ' Z"';
-    let s = silhouette(forme, col, 4) +
-        '<path d="M' + (x - t + 4) + ' ' + (y - 3) + ' Q' + (x - 6) + ' ' + (y - 4) + ' ' + (x - 6) + ' ' + (y - Math.max(h, 6) + 2) + '" fill="none" stroke="#FFF" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>' +
-        semelle.replace('Z"', 'Z" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.6" stroke-linejoin="round"/>');
-    // Rainures sous la semelle (adhérence)
-    s += '<path d="M' + (x - t + 1) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x - t + 7) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x - 3) + ' ' + (ys + ep - 0.8) + ' h3 M' + (x + 3) + ' ' + (ys + ep - 0.8) + ' h3" stroke="#000" stroke-opacity="0.3" stroke-width="1.1"/>';
-    if (d.sneaker) {
-        // contrefort du talon + bout renforcé + col rembourré
-        s += '<path d="M' + (x + 8) + ' ' + (y - Math.min(h, 4)) + ' Q' + (x + 2) + ' ' + (y - 1) + ' ' + (x + 3) + ' ' + (y + 5) + '" fill="none" stroke="' + sombre + '" stroke-width="1.5"/>' +
-            '<path d="M' + (x - t - 3) + ' ' + (y + 2) + ' Q' + (x - t + 1) + ' ' + (y - 3) + ' ' + (x - t + 6) + ' ' + (y - 3.5) + '" fill="none" stroke="' + sombre + '" stroke-width="1.4"/>' +
-            '<rect x="' + (x - 7.5) + '" y="' + (y - h - 1.5) + '" width="15.5" height="3.5" rx="1.75" fill="' + nuance(col === '#FFFFFF' ? '#E0E0E0' : col, -0.15) + '" stroke="#0A0A0A" stroke-width="1.3"/>';
+    const clair = col === '#FFFFFF' ? '#FFFFFF' : nuance(col, -0.25);
+    const T = 'stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"';
+
+    // ── Pieds visibles : sandales, claquettes, tongs, escarpins ──
+    if (d.pied) {
+        const semelle = '<path d="M-10.3 7 H10.3 V9 Q10.3 10 9 10 H-9 Q-10.3 10 -10.3 9 Z" fill="' + col + '" ' + T + '/>';
+        if (d.pied === 'escarpins') {   // bout pointu, le dessus du pied reste visible
+            return '<path d="M-6 -4 L-6 0 L6 0 L6 -4 Z" fill="' + peau + '" stroke="#0A0A0A" stroke-width="1.8"/>' +
+                '<path d="M-6.5 -0.5 Q-9.5 4 -1.5 10 L1.5 10 Q9.5 4 6.5 -0.5 Q0 2.5 -6.5 -0.5 Z" fill="' + col + '" ' + T + '/>' +
+                '<path d="M-5 1.5 Q-6 4 -2 7.5" fill="none" stroke="#FFF" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>';
+        }
+        let sangles = '';
+        if (d.pied === 'claquettes') sangles = '<path d="M-9.8 0.5 Q0 -2.5 9.8 0.5 L9.8 4.2 Q0 1.6 -9.8 4.2 Z" fill="' + col + '" ' + T + '/><path d="M-6 1.5 Q0 0 6 1.5" fill="none" stroke="#FFF" stroke-opacity="0.35" stroke-width="1.2"/>';
+        else if (d.pied === 'tongs') sangles = '<path d="M-8.5 1 L2.2 5.6 L8.5 1" fill="none" stroke="#0A0A0A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8.5 1 L2.2 5.6 L8.5 1" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+        else sangles = ['M-9.5 2 Q0 -0.5 9.5 2', 'M-6.8 -2.6 Q0 -1 6.8 -2.6'].map(function(p) {
+            return '<path d="' + p + '" fill="none" stroke="#0A0A0A" stroke-width="4.4" stroke-linecap="round"/><path d="' + p + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round"/>';
+        }).join('');
+        return piedNu(peau) + semelle + sangles;
     }
-    if (d.toile) {   // baskets en toile : bout en caoutchouc blanc et bande sur la semelle
-        s += '<path d="M' + (x - t - 4) + ' ' + (y + 5) + ' Q' + (x - t - 4) + ' ' + (y - 2.5) + ' ' + (x - t + 4) + ' ' + (y - 4) + ' L' + (x - t + 5) + ' ' + (y + 5) + ' Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.3"/>' +
-            '<path d="M' + (x - t - 2) + ' ' + (ys + ep / 2) + ' H' + (x + 8) + '" stroke="' + (col === '#FFFFFF' ? '#D32F2F' : sombre) + '" stroke-width="1.2"/>';
+
+    const w = d.w, a = d.tige ? 8.5 : 7, ep = d.ep;
+    const top = Math.max(d.h, -1.5);
+    const bas = '';
+    // Corps de la chaussure : tige (ou col) → elle s'élargit au-dessus du pied → bout arrondi
+    const col_ = d.tige ? ' Q0 ' + (-top + 1.2) + ' ' + a + ' ' + (-top) : ' Q0 ' + (-top + 3.5) + ' ' + a + ' ' + (-top);
+    const corps = '<path d="M' + (-a) + ' ' + (-top) + col_ +
+        ' L' + a + ' -1 C' + (a + 1.5) + ' 0 ' + w + ' 1 ' + w + ' 4 Q' + w + ' 8 ' + (w - 3) + ' 8 L' + (-(w - 3)) + ' 8 Q' + (-w) + ' 8 ' + (-w) + ' 4 C' + (-w) + ' 1 ' + (-a - 1.5) + ' 0 ' + (-a) + ' -1 Z"';
+    let s = '';
+    if (d.ouverte) s += piedNu(peau);   // mules, ballerines : le dessus du pied se voit
+    s += corps + ' fill="' + col + '" ' + T + '/>';
+    // Relief : ombre en bas du bout, reflet en haut à gauche
+    s += '<path d="M' + (-w + 1.2) + ' 5.6 Q0 8.6 ' + (w - 1.2) + ' 5.6" fill="none" stroke="#000" stroke-opacity="0.18" stroke-width="2"/>' +
+        '<path d="M' + (-w + 2.5) + ' 3.5 Q' + (-w + 3) + ' 1 ' + (-a + 1) + ' 0.2" fill="none" stroke="#FFF" stroke-opacity="' + (d.brillant ? 0.6 : 0.35) + '" stroke-width="1.4" stroke-linecap="round"/>';
+
+    if (d.sneaker || d.rembourre) {   // col rembourré autour de la cheville
+        s += '<path d="M' + (-a) + ' ' + (-top) + col_ + '" fill="none" stroke="' + clair + '" stroke-width="2.4"/>' +
+            '<path d="M' + (-a) + ' ' + (-top) + col_ + '" fill="none" stroke="#0A0A0A" stroke-width="1"/>';
     }
-    if (d.vague) s += '<path d="M' + (x - 10) + ' ' + (y + 4) + ' Q' + (x - 4) + ' ' + (y - 4) + ' ' + (x + 6) + ' ' + (y + 1) + '" fill="none" stroke="' + (col === '#FF6B2B' ? '#FFFFFF' : '#FF6B2B') + '" stroke-width="2.2" stroke-linecap="round"/>' +
-        '<path d="M' + (x - t - 2) + ' ' + (ys + 2) + ' Q' + (x - 6) + ' ' + (ys + 4) + ' ' + (x + 8) + ' ' + (ys + 1.5) + '" fill="none" stroke="#000" stroke-opacity="0.2" stroke-width="1.2"/>';
-    if (d.crampons) s += '<path d="M' + (x - t) + ' ' + (ys + ep) + ' v1.6 M' + (x - t + 5) + ' ' + (ys + ep) + ' v1.6 M' + (x - t + 10) + ' ' + (ys + ep) + ' v1.6 M' + (x - 1) + ' ' + (ys + ep) + ' v1.6 M' + (x + 4) + ' ' + (ys + ep) + ' v1.6" stroke="#0A0A0A" stroke-width="2"/>';
-    if (d.mule) s += '<path d="M' + x + ' ' + (y - 5) + ' L' + (x + 7) + ' ' + (y - 5) + ' Q' + (x + 10) + ' ' + (y + 1) + ' ' + (x + 7) + ' ' + (y + 5) + ' L' + x + ' ' + (y + 5) + ' Z" fill="' + c.peau + '" stroke="#0A0A0A" stroke-width="1.6"/>';
-    if (d.lacets) {   // lacets croisés, comme sur une vraie chaussure
+    if (d.sneaker) s += '<path d="M' + (-w + 1.2) + ' 4.6 Q0 1 ' + (w - 1.2) + ' 4.6" fill="none" stroke="' + sombre + '" stroke-width="1.3"/>';   // bout renforcé
+    if (d.accent) s += [-1, 1].map(function(k) {   // empiècements colorés sur les côtés
+        return '<path d="M' + (k * (w - 0.8)) + ' 4 Q' + (k * (a + 0.5)) + ' 1 ' + (k * (a - 0.5)) + ' -2.5" fill="none" stroke="' + (col === '#FF6B2B' ? '#FFFFFF' : '#FF6B2B') + '" stroke-width="1.8" stroke-linecap="round"/>';
+    }).join('');
+    if (d.rayures) s += [-1, 1].map(function(k) {
+        return '<path d="M' + (k * (w - 1)) + ' 3 L' + (k * (a - 1)) + ' -1.5 M' + (k * (w - 2.5)) + ' 4.5 L' + (k * (a - 2.5)) + ' -0.5" stroke="' + sombre + '" stroke-width="1.4"/>';
+    }).join('');
+    if (d.toile) {   // baskets en toile : bout en caoutchouc blanc
+        s += '<path d="M' + (-w) + ' 4.5 Q' + (-w) + ' 1.6 ' + (-w + 3) + ' 1.3 Q0 0.2 ' + (w - 3) + ' 1.3 Q' + w + ' 1.6 ' + w + ' 4.5 L' + w + ' 7 L' + (-w) + ' 7 Z" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.3"/>';
+    }
+    if (d.bout) s += '<path d="M' + (-w + 1) + ' 3.6 Q0 0.4 ' + (w - 1) + ' 3.6" fill="none" stroke="' + sombre + '" stroke-width="1.2"/>' +
+        '<path d="M-4 3.2 h0.1 M-2 2.6 h0.1 M0 2.4 h0.1 M2 2.6 h0.1 M4 3.2 h0.1" stroke="' + sombre + '" stroke-width="1.2" stroke-linecap="round"/>';
+    if (d.coque) s += '<path d="M' + (-w + 1.5) + ' 5 Q0 1.6 ' + (w - 1.5) + ' 5" fill="none" stroke="' + sombre + '" stroke-width="1.6"/>';
+    if (d.mocassin) s += '<path d="M-4.6 -1 Q-5 4.6 0 4.9 Q5 4.6 4.6 -1" fill="none" stroke="' + sombre + '" stroke-width="1.3" stroke-dasharray="1.6 1"/><path d="M-4.6 0.6 H4.6" stroke="' + sombre + '" stroke-width="1.6"/>';
+    if (d.lacets) {   // languette + lacets croisés au milieu
         const lac = col === '#FFFFFF' ? '#9E9E9E' : '#FFFFFF';
-        s += '<path d="M' + (x - 10) + ' ' + (y - 1) + ' l4 -3 M' + (x - 10) + ' ' + (y - 4) + ' l4 3 M' + (x - 5.5) + ' ' + (y - 2.5) + ' l4 -3 M' + (x - 5.5) + ' ' + (y - 5.5) + ' l4 3" stroke="' + lac + '" stroke-width="1.5" stroke-linecap="round"/>' +
-            (h > 8 ? '<path d="M' + (x - 2) + ' ' + (y - 6) + ' l4 -3 M' + (x - 2) + ' ' + (y - 9) + ' l4 3 M' + (x - 2) + ' ' + (y - 11) + ' l4 -3 M' + (x - 2) + ' ' + (y - 14) + ' l4 3" stroke="' + lac + '" stroke-width="1.5" stroke-linecap="round"/>' : '');
+        const haut = -top + 1.5, basL = 3;
+        s += '<rect x="-3.4" y="' + (haut - 1) + '" width="6.8" height="' + (basL - haut + 2) + '" rx="2" fill="' + clair + '" stroke="#0A0A0A" stroke-width="1.1"/>';
+        let l = '';
+        for (let i = 0; i < d.lacets; i++) {
+            const y = basL - i * ((basL - haut) / Math.max(1, d.lacets - 1 || 1));
+            l += 'M-3 ' + y.toFixed(1) + ' l6 -2.2 M-3 ' + (y - 2.2).toFixed(1) + ' l6 2.2 ';
+        }
+        s += '<path d="' + l + '" stroke="' + lac + '" stroke-width="1.2" stroke-linecap="round"/>';
     }
-    if (d.rond) s += '<circle cx="' + (x + 2) + '" cy="' + (y - h + 6) + '" r="3" fill="' + sombre + '"/>';
-    if (d.bande) s += '<path d="M' + (x - 12) + ' ' + (y + 3) + ' Q' + (x - 2) + ' ' + y + ' ' + (x + 5) + ' ' + (y - 3) + '" fill="none" stroke="' + d.semelle + '" stroke-width="2.2"/>';
-    if (d.rayures) s += '<path d="M' + (x - 6) + ' ' + (y + 4) + ' L' + (x - 2) + ' ' + (y - 3) + ' M' + (x - 1) + ' ' + (y + 4) + ' L' + (x + 3) + ' ' + (y - 3) + '" stroke="' + sombre + '" stroke-width="2"/>';
-    if (d.sangle) s += '<path d="M' + (x - 11) + ' ' + (y - 1) + ' L' + (x - 3) + ' ' + (y - 3) + '" stroke="' + sombre + '" stroke-width="2"/>';
-    if (d.bout || d.coque) s += '<path d="M' + (x - t + 1) + ' ' + (y - 2) + ' Q' + (x - t + 3) + ' ' + (y + 3) + ' ' + (x - t + 5) + ' ' + (y + 6) + '" fill="none" stroke="' + sombre + '" stroke-width="1.6"/>';
-    if (d.talon) s += '<rect x="' + (x + 2) + '" y="' + (y + 5) + '" width="6" height="' + (d.ep + 2) + '" fill="' + d.semelle + '" stroke="#0A0A0A" stroke-width="1.4"/>';
-    if (d.elastique) s += '<path d="M' + (x - 2) + ' ' + (y - h + 2) + ' L' + (x - 2) + ' ' + (y - 3) + ' L' + (x + 4) + ' ' + (y - 3) + ' L' + (x + 4) + ' ' + (y - h + 2) + ' Z" fill="' + sombre + '"/>';
-    if (d.noeud) s += '<circle cx="' + (x - 9) + '" cy="' + (y - 2) + '" r="1.8" fill="' + sombre + '"/>';
-    if (d.trous) s += '<circle cx="' + (x - 10) + '" cy="' + y + '" r="1.2" fill="' + sombre + '"/><circle cx="' + (x - 5) + '" cy="' + (y - 1) + '" r="1.2" fill="' + sombre + '"/><circle cx="' + x + '" cy="' + (y - 1) + '" r="1.2" fill="' + sombre + '"/>';
-    return s;
+    if (d.tige) s += '<path d="M' + (-a + 1) + ' ' + (-top + 3) + ' Q0 ' + (-top + 4.2) + ' ' + (a - 1) + ' ' + (-top + 3) + '" fill="none" stroke="' + sombre + '" stroke-width="1.2"/>';
+    if (d.zip) s += '<path d="M' + (a - 1.5) + ' ' + (-top + 3) + ' L' + (a - 1.5) + ' -1" stroke="#C0C0C0" stroke-width="1.4"/>';
+    if (d.elastique) s += [-1, 1].map(function(k) { return '<path d="M' + (k * a) + ' ' + (-top + 2) + ' L' + (k * (a - 3)) + ' -1.5 L' + (k * a) + ' -1.5 Z" fill="' + sombre + '"/>'; }).join('');
+    if (d.trous) s += '<path d="M-5 1.5 h0.1 M-1.7 0.8 h0.1 M1.7 0.8 h0.1 M5 1.5 h0.1 M-3.4 4 h0.1 M0 3.6 h0.1 M3.4 4 h0.1" stroke="' + sombre + '" stroke-width="1.8" stroke-linecap="round"/>';
+    if (d.noeud) s += '<path d="M0 1 L-3 -0.5 L-3 2.5 Z M0 1 L3 -0.5 L3 2.5 Z" fill="' + sombre + '" stroke="#0A0A0A" stroke-width="0.8"/>';
+
+    // Semelle qui dépasse un peu, avec ses rainures
+    const ys = 7, yb = 7 + ep;
+    s += '<path d="M' + (-w - 0.8) + ' ' + ys + ' H' + (w + 0.8) + ' V' + (yb - 1.4) + ' Q' + (w + 0.8) + ' ' + yb + ' ' + (w - 1) + ' ' + yb + ' H' + (-w + 1) + ' Q' + (-w - 0.8) + ' ' + yb + ' ' + (-w - 0.8) + ' ' + (yb - 1.4) + ' Z" fill="' + d.semelle + '" ' + T + '/>';
+    if (ep >= 3.5) s += '<path d="M' + (-w + 0.5) + ' ' + (ys + ep * 0.45) + ' H' + (w - 0.5) + '" stroke="#000" stroke-opacity="0.18" stroke-width="1"/>';
+    if (d.vague) s += '<path d="M' + (-w) + ' ' + (ys + 2.6) + ' Q' + (-w / 2) + ' ' + (ys + 1) + ' 0 ' + (ys + 2.6) + ' Q' + (w / 2) + ' ' + (ys + 4.2) + ' ' + w + ' ' + (ys + 2.6) + '" fill="none" stroke="#FF6B2B" stroke-width="1.2"/>';
+    if (d.toile) s += '<path d="M' + (-w) + ' ' + (ys + ep / 2) + ' H' + w + '" stroke="' + (col === '#FFFFFF' ? '#D32F2F' : sombre) + '" stroke-width="1.1"/>';
+    if (d.crampons) { let cr = ''; for (let x = -w + 1; x <= w - 1; x += 3.3) cr += 'M' + x.toFixed(1) + ' ' + yb + ' v1.6 '; s += '<path d="' + cr + '" stroke="#0A0A0A" stroke-width="1.8"/>'; }
+    return bas + s;
 }
 
 AV.dessin.chaussures = function(c, P) {
@@ -576,10 +601,15 @@ AV.dessin.chaussures = function(c, P) {
     let chaussettes = '';
     if (c.equipement.includes('chaussettes') && AV.basCourt(c) && !d.pied) {
         P.xJambes.forEach(function(x) {
-            chaussettes += '<rect x="' + (x - 7.5) + '" y="' + (y - (d.h || 4) - 16) + '" width="15" height="17" rx="3" fill="#FFFFFF" ' + TRAIT_FIN + '/>';
+            chaussettes += '<rect x="' + (x - 7.5) + '" y="' + (y - Math.max(d.h || 4, 4) - 16) + '" width="15" height="17" rx="3" fill="#FFFFFF" ' + TRAIT_FIN + '/>';
         });
     }
-    return chaussettes + chaussureGauche(c, P.xJambes[0], y) + miroir(chaussureGauche(c, P.xJambes[1], y), P.xJambes[1]);
+    // Pointes très légèrement tournées vers l'extérieur (4°), comme quand on se tient debout
+    const s = chaussureFace(c);
+    const xg = P.xJambes[0], xd = P.xJambes[1];
+    return chaussettes +
+        '<g transform="translate(' + xg + ' ' + y + ') rotate(4)">' + s + '</g>' +
+        '<g transform="translate(' + xd + ' ' + y + ') scale(-1 1) rotate(4)">' + s + '</g>';
 };
 
 // ═════════════════ DESSINS : ACCESSOIRES DU CORPS ═════════════════

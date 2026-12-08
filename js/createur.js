@@ -5,12 +5,16 @@
 // SAUVEGARDE
 // ══════════════════════════════
 function chargerAvatar() {
-    try {
-        // AV.migrer transforme aussi un avatar de l'ancienne version en version 2
-        return AV.migrer(JSON.parse(localStorage.getItem('gramoAvatarPerso')));
-    } catch (e) {
-        return AV.migrer({});
+    let brut = null;
+    try { brut = JSON.parse(localStorage.getItem('gramoAvatarPerso')); } catch (e) { brut = null; }
+    // AV.migrer transforme aussi un avatar de l'ancienne version en version 2
+    const av = AV.migrer(brut || {});
+    // Pas encore de geste enregistré : on en tire un VRAIMENT au hasard, pour que chaque joueur ait le sien
+    if (!brut || !brut.geste) {
+        av.geste = AV.gesteHasard();
+        if (brut) { try { localStorage.setItem('gramoAvatarPerso', JSON.stringify(av)); } catch (e) { /* stockage bloqué */ } }
     }
+    return av;
 }
 
 // Lecture / écriture protégées : si le stockage est bloqué (navigation privée stricte),
@@ -349,7 +353,8 @@ document.getElementById('onboardingLaterBtn').addEventListener('click', fermerCr
 // AFFICHAGE DU PROFIL SUR LE SITE
 // ══════════════════════════════
 function applyUserProfile(pseudo) {
-    const svg = dessinerAvatar(avatarPerso);   // cadrage "portrait" par défaut
+    // L'avatar est "vivant" : il cligne des yeux et fait son geste de temps en temps
+    const svg = dessinerAvatar(avatarPerso, { geste: anime ? 'vie' : null });   // cadrage "portrait" par défaut
     document.getElementById('heroAvatar').innerHTML = svg;
     document.getElementById('profilAvatar').innerHTML = svg;
     document.getElementById('profilName').textContent = pseudo;
@@ -364,6 +369,12 @@ function applyUserProfile(pseudo) {
     const el = document.getElementById(id);
     el.addEventListener('click', function() {
         el.innerHTML = dessinerAvatar(avatarPerso, { geste: 'une' });
+        // Une fois le geste fini, l'avatar reprend sa vie tranquille
+        clearTimeout(el._gesteFini);
+        const G = AV.GESTES[avatarPerso.geste];
+        el._gesteFini = setTimeout(function() {
+            el.innerHTML = dessinerAvatar(avatarPerso, { geste: anime ? 'vie' : null });
+        }, ((G ? G.dur : 2) + 0.3) * 1000);
     });
 });
 

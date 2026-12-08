@@ -194,6 +194,7 @@ AV.geometrie = function(c) {
 // options.miniature : fond neutre, sans décor (pour les vignettes de choix)
 // options.anime     : ajoute les animations (respiration, gestes) — seulement dans l'aperçu
 // options.geste     : 'une' = joue le geste signature une fois (quand on touche l'avatar),
+//                     'vie' = le geste de temps en temps + clignements (profil),
 //                     'fige' = montre le geste figé (vignette) ; avec anime, le geste tourne en boucle
 function dessinerAvatar(config, options) {
     const c = AV.migrer(config);
@@ -211,8 +212,10 @@ function dessinerAvatar(config, options) {
     // Mâchoire, menton et taille de tête : déformations douces de la tête entière
     const tete =
         D.oreilles(cv) + D.visage(cv) + D.details(cv, 'peau') +
-        D.cheveuxAvant(cv, id) + D.sourcils(cv, ex) + D.yeux(cv, id) + D.nez(cv) +
-        D.details(cv, 'dessus') + D.barbe(cv) + D.bouche(cv) + (ex.extras || '') +
+        D.cheveuxAvant(cv, id) + AV.appliquerGeste(c, 'sourcils', D.sourcils(cv, ex), [0, 0], geste) +
+        AV.animerYeux(cv, D.yeux(cv, id), id, geste) + D.nez(cv) +
+        D.details(cv, 'dessus') + D.barbe(cv) +
+        AV.animerBouche(cv, D.bouche(cv), function(forme) { return D.bouche(Object.assign({}, cv, { bouche: forme })); }, geste) + (ex.extras || '') +
         D.lunettes(cv) + D.chapeau(cv) + D.bijouxTete(cv);
 
     const corps =
