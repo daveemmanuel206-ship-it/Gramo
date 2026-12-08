@@ -101,7 +101,7 @@ const AVATAR_DEFAUT = {
     // Maquillage & détails
     rougeLevres: 'aucun', fard: 'aucun', details: [], tatouages: [],
     // Vêtements
-    tenue: 'tshirt', couleurTenue: '#FF6B2B', tablier: 'aucun',
+    tenue: 'tshirt', couleurTenue: '#FF6B2B', tablier: 'aucun', logo: 'aucun',
     bas: 'jean_droit', couleurBas: '#2B4C7E',
     chaussures: 'sneakers_basses', couleurChaussures: '#FFFFFF',
     // Accessoires
@@ -211,7 +211,7 @@ function dessinerAvatar(config, options) {
     const corps =
         D.ombre(P) +
         D.jambes(cv, P) + D.bas(cv, P, id) + D.chaussures(cv, P) +
-        D.cou(cv, P) + D.torse(cv, P) + D.haut(cv, P, id) + D.tablier(cv, P) +
+        D.cou(cv, P) + D.torse(cv, P) + D.haut(cv, P, id) + D.logo(cv, P) + D.tablier(cv, P) +
         D.accessoiresCorps(cv, P) + D.bras(cv, P, o.anime) + D.objetMain(cv, P, o.anime);
 
     // Repère de la tête : ancien repère 120×140 agrandi ×1,5, puis réglages fins

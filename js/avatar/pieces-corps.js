@@ -45,11 +45,15 @@ AV.dessin.ombre = function(P) {
     return '<ellipse cx="100" cy="' + (P.cheville + 12) + '" rx="' + (P.H + 18) + '" ry="5" fill="#000" opacity="0.15"/>';
 };
 
-// Une jambe = un trapèze arrondi (large à la cuisse, fin à la cheville)
+// Une jambe = un galbe fluide (large à la cuisse, fin à la cheville),
+// avec un renflement doux au niveau du mollet plutôt que des bords droits.
 function formeJambe(cx, haut, bas, largeHaut, largeBas) {
     const a = largeHaut / 2, b = largeBas / 2;
+    const mi = (haut + bas) / 2;
     return '<path d="M' + (cx - a) + ' ' + haut + ' L' + (cx + a) + ' ' + haut +
-        ' L' + (cx + b) + ' ' + bas + ' Q' + cx + ' ' + (bas + b) + ' ' + (cx - b) + ' ' + bas + ' Z"/>';
+        ' Q' + (cx + a + 6) + ' ' + mi + ' ' + (cx + b) + ' ' + bas +
+        ' Q' + cx + ' ' + (bas + b) + ' ' + (cx - b) + ' ' + bas +
+        ' Q' + (cx - a - 6) + ' ' + mi + ' ' + (cx - a) + ' ' + haut + ' Z"/>';
 }
 AV.formeJambe = formeJambe;
 
@@ -72,15 +76,22 @@ AV.dessin.cou = function(c, P) {
             ? '<path d="M106 ' + (P.T - 18) + ' l3 -5 l3 5 l-3 5 Z" fill="none" stroke="#1A1A2E" stroke-width="1.5" opacity="0.8"/>' : '');
 };
 
-// Forme du torse : épaules arrondies → taille → hanches
+// Forme du torse : épaules arrondies → taille → hanches, en une courbe continue
+// (plus de coins francs à la taille/aux hanches, pour une silhouette fluide,
+// façon Bitmoji/Memoji, plutôt qu'un hexagone anguleux).
 function formeTorse(P, allonge) {
     const E = P.E, W = P.W, H = P.H, T = P.T;
     const bas = P.hanche + (allonge || 0);
     const Hb = H + (allonge ? allonge * 0.12 : 0);
+    const taille = T + 58;
+    const mi = taille + (bas - taille) * 0.5;
     return '<path d="M' + (100 - E) + ' ' + (T + 13) + ' Q' + (100 - E) + ' ' + T + ' ' + (100 - E + 14) + ' ' + T +
         ' L' + (100 + E - 14) + ' ' + T + ' Q' + (100 + E) + ' ' + T + ' ' + (100 + E) + ' ' + (T + 13) +
-        ' L' + (100 + W + 2) + ' ' + (T + 58) + ' L' + (100 + Hb) + ' ' + bas +
-        ' L' + (100 - Hb) + ' ' + bas + ' L' + (100 - W - 2) + ' ' + (T + 58) + ' Z"/>';
+        ' Q' + (100 + W + 16) + ' ' + (taille - 12) + ' ' + (100 + W + 2) + ' ' + taille +
+        ' Q' + (100 + Hb + 12) + ' ' + mi + ' ' + (100 + Hb) + ' ' + bas +
+        ' Q100 ' + (bas + 11) + ' ' + (100 - Hb) + ' ' + bas +
+        ' Q' + (100 - Hb - 12) + ' ' + mi + ' ' + (100 - W - 2) + ' ' + taille +
+        ' Q' + (100 - W - 16) + ' ' + (taille - 12) + ' ' + (100 - E) + ' ' + (T + 13) + ' Z"/>';
 }
 AV.formeTorse = formeTorse;
 

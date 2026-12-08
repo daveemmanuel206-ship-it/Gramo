@@ -5,6 +5,9 @@
 AV.groupe({ cle: 'tenue', onglet: 'hauts', label: 'Haut', type: 'style',
     choix: liste('tshirt=T-shirt|polo=Polo|debardeur=Débardeur|chemise=Chemise|chemise_oversize=Chemise oversize|sweat=Sweat-shirt|hoodie=Hoodie|pull=Pull|col_roule=Col roulé|veste_jean=Veste en jean|blouson=Blouson|bomber=Bomber|veste_cuir=Veste en cuir|doudoune=Doudoune|manteau=Manteau|blazer=Blazer|costume=Costume|maillot=Maillot de sport|wax=Pagne wax|boubou=Boubou|gilet=Gilet professionnel|veste=Veste ouverte|travail=Tenue de travail|veste_cuisine=Veste de cuisine') });
 AV.groupe({ cle: 'couleurTenue', onglet: 'hauts', label: 'Couleur du haut (et du chapeau)', type: 'couleur', perso: true, choix: PALETTE_VETEMENTS });
+// Marques streetwear inventées pour GRAMO (aucune marque réelle, pour ne prendre aucun risque de contrefaçon).
+AV.groupe({ cle: 'logo', onglet: 'hauts', label: 'Logo streetwear', type: 'style',
+    choix: liste('aucun=Aucun|gramo_originals=GRAMO Originals|abj_crew=ABJ Crew|wax_republic=Wax Republic') });
 AV.groupe({ cle: 'tablier', onglet: 'hauts', label: 'Tablier', type: 'style', choix: liste('aucun=Aucun|blanc=Blanc|noir=Noir|rouge=Rouge|brun=Brun|raye=Rayé|court_noir=Tablier court') });
 
 AV.groupe({ cle: 'bas', onglet: 'bas', label: 'Bas', type: 'style',
@@ -70,6 +73,38 @@ AV.HAUTS = {
 AV.infoManche = function(c) {
     const h = AV.HAUTS[c.tenue] || { manche: 1 };
     return { n: h.manche, couleur: h.couleurManche || c.couleurTenue };
+};
+
+// ── Logos streetwear (marques inventées, badge brodé sur la poitrine) ──
+AV.LOGOS = {
+    gramo_originals: function(x, y) {
+        return '<g transform="translate(' + x + ' ' + y + ')">' +
+            '<circle r="13" fill="#FF6B2B" stroke="#0A0A0A" stroke-width="2"/>' +
+            '<path d="M5 -9 L0 -1 L4.5 -1 L-2 9 L1 -2 L-3.5 -2 Z" fill="#FFD600" stroke="#0A0A0A" stroke-width="1"/>' +
+            '</g>';
+    },
+    abj_crew: function(x, y) {
+        return '<g transform="translate(' + x + ' ' + y + ')">' +
+            '<path d="M0 -13 L12 0 L0 13 L-12 0 Z" fill="#1A1A2E" stroke="#0A0A0A" stroke-width="2"/>' +
+            '<text x="0" y="4" font-size="8" font-weight="900" font-family="Poppins, sans-serif" text-anchor="middle" fill="#FFD600">ABJ</text>' +
+            '</g>';
+    },
+    wax_republic: function(x, y) {
+        const pts = [0, 72, 144, 216, 288].map(function(a) {
+            const r = a * Math.PI / 180;
+            return '<circle cx="' + (8 * Math.cos(r)).toFixed(1) + '" cy="' + (8 * Math.sin(r)).toFixed(1) + '" r="2.4" fill="#FFD600"/>';
+        }).join('');
+        return '<g transform="translate(' + x + ' ' + y + ')">' +
+            '<circle r="12" fill="#7B1E2B" stroke="#0A0A0A" stroke-width="2"/>' + pts + '<circle r="3" fill="#FFD600"/>' +
+            '</g>';
+    },
+};
+
+// Badge centré sur la poitrine, dessiné par-dessus le haut (mais sous le tablier, s'il y en a un).
+AV.dessin.logo = function(c, P) {
+    if (!c.logo || c.logo === 'aucun') return '';
+    const fn = AV.LOGOS[c.logo];
+    return fn ? fn(100, P.T + 38) : '';
 };
 
 AV.dessin.haut = function(c, P) {

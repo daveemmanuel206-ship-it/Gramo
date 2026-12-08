@@ -4,11 +4,11 @@
 // + son id dans un des groupes ci-dessous.
 
 AV.groupe({ id: 'coiffureCourte', cle: 'coiffure', onglet: 'cheveux', label: 'Coupes courtes', type: 'style',
-    choix: liste('chauve=Chauve|ras=Ras|buzz=Buzz cut|degrade_bas=Dégradé bas|degrade_moyen=Dégradé moyen|degrade_haut=Dégradé haut|taper=Taper fade|waves=Waves|courts=Cheveux courts|frise=Frisé court|boucles=Bouclés|crete=Crête|undercut=Undercut|man_bun=Chignon homme|afro=Afro|cornrows=Cornrows') });
+    choix: liste('chauve=Chauve|ras=Ras|buzz=Buzz cut|degrade_bas=Dégradé bas|degrade_moyen=Dégradé moyen|degrade_haut=Dégradé haut|taper=Taper fade|waves=Waves|courts=Cheveux courts|frise=Frisé court|boucles=Bouclés|crete=Crête|undercut=Undercut|man_bun=Chignon homme|afro=Afro|cornrows=Cornrows|spikes=Hérisson|flat_top=Flat top') });
 AV.groupe({ id: 'coiffureTresse', cle: 'coiffure', onglet: 'cheveux', label: 'Tresses et locks', type: 'style',
     choix: liste('tresses=Tresses africaines|box_braids=Box braids|knotless=Knotless braids|vanilles=Vanilles|locks=Locks / Dreadlocks|twist_out=Twist-out|bantu=Bantu knots') });
 AV.groupe({ id: 'coiffureLongue', cle: 'coiffure', onglet: 'cheveux', label: 'Longues et mi-longues', type: 'style',
-    choix: liste('long=Cheveux longs|lisses=Lisses|ondules=Ondulés|carre=Carré|carre_plongeant=Carré plongeant|frange=Frange|queue=Queue-de-cheval|chignon=Chignon|demi_queue=Demi-queue') });
+    choix: liste('long=Cheveux longs|lisses=Lisses|ondules=Ondulés|carre=Carré|carre_plongeant=Carré plongeant|frange=Frange|queue=Queue-de-cheval|chignon=Chignon|demi_queue=Demi-queue|couettes=Couettes|space_buns=Space buns|boucles_longues=Boucles longues') });
 AV.groupe({ cle: 'cheveux', onglet: 'cheveux', label: 'Couleur', type: 'couleur', perso: true, choix: PALETTE_CHEVEUX });
 AV.groupe({ cle: 'meches', onglet: 'cheveux', label: 'Deuxième couleur (mèches)', type: 'couleur', perso: true,
     choix: [{ id: 'aucune', nom: 'Aucune' }].concat(PALETTE_CHEVEUX) });
@@ -80,6 +80,19 @@ AV.COIFFURES = {
     cornrows: { avant: function(h) {
         return p(CALOTTE, h) + lignes('M42 36 Q45 29 49 25 M51 34 Q53 28 55 24 M60 33 L60 23 M69 34 Q67 28 65 24 M78 36 Q75 29 71 25');
     } },
+    // Mèches en pointes façon hérisson, dressées sur le dessus de la tête.
+    spikes: {
+        volume: true,
+        avant: function(h) {
+            return p('M34 46 L38 20 L44 34 L50 13 L56 32 L60 9 L64 32 L70 13 L76 34 L82 20 L86 46 Q73 36 60 36 Q47 36 34 46 Z', h, TRAIT_FIN);
+        },
+    },
+    // Dessus plat et net, façon old-school / flat top.
+    flat_top: {
+        avant: function(h) {
+            return p('M35 46 Q33 20 35 13 L85 13 Q87 20 85 46 Q74 35 60 35 Q46 35 35 46 Z', h, TRAIT_FIN);
+        },
+    },
     tresses: {
         arriere: function(h) {
             return [29, 91].map(function(x) {
@@ -146,6 +159,30 @@ AV.COIFFURES = {
     demi_queue: {
         arriere: function(h) { return p('M28 50 Q26 106 36 112 L84 112 Q94 106 92 50 Z', h) + '<circle cx="60" cy="18" r="8" fill="' + h + '" ' + TRAIT + '/>'; },
         avant: function(h) { return p(LONG_AVANT, h); },
+    },
+    // Deux couettes hautes, chacune nouée avec une mèche qui retombe.
+    couettes: {
+        arriere: function(h) {
+            return [-1, 1].map(function(s) {
+                const x = 60 + s * 34;
+                return '<ellipse cx="' + x + '" cy="38" rx="9" ry="13" fill="' + h + '" ' + TRAIT_FIN + '/>' +
+                    '<rect x="' + (x - 3) + '" y="30" width="6" height="7" rx="3" fill="#000" opacity="0.15"/>' +
+                    '<path d="M' + x + ' 48 Q' + (x + s * 5) + ' 62 ' + x + ' 76" fill="none" stroke="' + h + '" stroke-width="7" stroke-linecap="round"/>';
+            }).join('');
+        },
+        avant: function(h) { return p(CALOTTE, h); },
+    },
+    // Deux chignons ronds, hauts et symétriques (space buns).
+    space_buns: {
+        volume: true,
+        arriere: function(h) { return cercles([[41, 19], [79, 19]], 11, h); },
+        avant: function(h) { return p(CALOTTE, h); },
+    },
+    // Boucles longues et volumineuses, qui tombent de chaque côté.
+    boucles_longues: {
+        volume: true,
+        arriere: function(h) { return cercles([[26, 54], [24, 70], [27, 86], [33, 100], [42, 110], [60, 114], [78, 110], [87, 100], [93, 86], [96, 70], [94, 54]], 11, h); },
+        avant: function(h) { return cercles([[38, 40], [47, 33], [57, 30], [67, 31], [76, 35], [83, 42]], 7, h); },
     },
 };
 
