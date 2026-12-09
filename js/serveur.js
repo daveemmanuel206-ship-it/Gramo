@@ -37,6 +37,7 @@ function messageErreur(err) {
     if (/valid email|invalid format/i.test(m)) return 'Adresse email invalide.';
     if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton email avec le code reçu.';
     if (/expired|invalid.*(otp|token)|token.*invalid/i.test(m)) return 'Code incorrect ou expiré.';
+    if (/email rate limit/i.test(m)) return 'Trop d’emails envoyés pour le moment : réessaie dans une heure.';
     if (/rate limit|security purposes/i.test(m)) return 'Trop d’essais : attends une minute avant de redemander un code.';
     if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
     return m || 'Erreur inconnue.';
