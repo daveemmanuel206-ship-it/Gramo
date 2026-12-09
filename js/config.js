@@ -7,6 +7,6 @@
 // Laisse vide : l'appli marche comme avant, tout reste sur le téléphone.
 // ══════════════════════════════════════════════════════════════
 const GRAMO_SUPABASE = {
-    url: '',     // ex : 'https://abcdefgh.supabase.co'
-    cle: '',     // ex : 'eyJhbGciOi...' ou 'sb_publishable_...'
+    url: 'https://ineacixdpycedqajijkn.supabase.co',     // ex : 'https://abcdefgh.supabase.co'
+    cle: 'sb_publishable_sA5s9f0DPDDjKmdpnOf74w_e6qPzWyC',     // ex : 'eyJhbGciOi...' ou 'sb_publishable_...'
 };
