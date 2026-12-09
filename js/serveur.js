@@ -35,7 +35,9 @@ function messageErreur(err) {
     if (/already registered|already been registered/i.test(m)) return 'Cet email a déjà un compte : connecte-toi.';
     if (/Password should be/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
     if (/valid email|invalid format/i.test(m)) return 'Adresse email invalide.';
-    if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton email (regarde ta boîte mail).';
+    if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton email avec le code reçu.';
+    if (/expired|invalid.*(otp|token)|token.*invalid/i.test(m)) return 'Code incorrect ou expiré.';
+    if (/rate limit|security purposes/i.test(m)) return 'Trop d’essais : attends une minute avant de redemander un code.';
     if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
     return m || 'Erreur inconnue.';
 }
@@ -48,6 +50,19 @@ SERVEUR.inscrire = async function(email, motDePasse, pseudo, avatar) {
     // Avatar à envoyer dès que la session existe (tout de suite, ou après confirmation de l'email)
     try { localStorage.setItem('gramoAvatarAEnvoyer', '1'); } catch (e) {}
     return { confirmer: !r.data.session };
+};
+
+// Code à 6 chiffres reçu par email (vérification de l'inscription)
+SERVEUR.verifierCode = async function(email, code) {
+    await SERVEUR.pret;
+    const r = await SERVEUR.client.auth.verifyOtp({ email: email, token: code, type: 'signup' });
+    if (r.error) throw r.error;
+};
+
+SERVEUR.renvoyerCode = async function(email) {
+    await SERVEUR.pret;
+    const r = await SERVEUR.client.auth.resend({ type: 'signup', email: email });
+    if (r.error) throw r.error;
 };
 
 SERVEUR.connecter = async function(email, motDePasse) {

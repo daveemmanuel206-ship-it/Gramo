@@ -319,6 +319,8 @@ function ouvrirCreateur() {
     createAccountBtn.textContent = inscrit ? 'Enregistrer' : 'Créer mon compte';
     usernameInput.value = lirePseudo() || '';
     onboardingErreur.textContent = '';
+    createAccountBtn.style.display = '';
+    if (!document.getElementById('emailInput') && !document.getElementById('telephoneInput')) renderAuthChamps('email');
     afficherChampsConnexion();
     renderEditeur();
     onboarding.classList.remove('hide');
@@ -347,6 +349,59 @@ function afficherChampsConnexion() {
     });
 }
 
+// Étape « code de vérification » : remplace les champs email / mot de passe
+function afficherEtapeCode(email) {
+    document.getElementById('authMethodes').style.display = 'none';
+    document.getElementById('connexionBtn').style.display = 'none';
+    createAccountBtn.style.display = 'none';
+    document.getElementById('authChamps').innerHTML =
+        '<p class="auth-code-texte">📧 On a envoyé un code à 6 chiffres à <b>' + echapperTexte(email) + '</b>. Tape-le ici :</p>' +
+        '<input type="text" class="onboarding-champ" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.4em;text-align:center;font-size:1.3rem">' +
+        '<button type="button" class="btn-primary" id="validerCodeBtn">Valider le code</button>' +
+        '<button type="button" class="btn-ghost" id="renvoyerCodeBtn" style="font-size:.85rem;padding:6px 12px">Je n’ai rien reçu : renvoyer le code</button>';
+    document.getElementById('authChamps').dataset.email = email;
+    document.getElementById('codeInput').focus();
+}
+
+function echapperTexte(t) {
+    return String(t).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+
+function quitterEtapeCode() {
+    createAccountBtn.style.display = '';
+    renderAuthChamps('email');
+}
+
+document.getElementById('authChamps').addEventListener('click', async function(e) {
+    const email = this.dataset.email;
+    if (e.target.id === 'validerCodeBtn') {
+        const code = document.getElementById('codeInput').value.replace(/\D/g, '');
+        if (code.length !== 6) { onboardingErreur.textContent = 'Le code fait 6 chiffres.'; return; }
+        e.target.disabled = true;
+        try {
+            await SERVEUR.verifierCode(email, code);
+            onboardingErreur.textContent = '';
+            quitterEtapeCode();
+            fermerCreateur();
+            showToast('🎉 Compte vérifié ! Bienvenue dans le Dream Loop, ' + (lirePseudo() || '') + ' !');
+        } catch (err) {
+            onboardingErreur.textContent = SERVEUR.messageErreur(err);
+        }
+        e.target.disabled = false;
+    }
+    if (e.target.id === 'renvoyerCodeBtn') {
+        e.target.disabled = true;
+        try {
+            await SERVEUR.renvoyerCode(email);
+            onboardingErreur.textContent = '';
+            showToast('📧 Nouveau code envoyé');
+        } catch (err) {
+            onboardingErreur.textContent = SERVEUR.messageErreur(err);
+        }
+        setTimeout(function() { e.target.disabled = false; }, 30000);   // évite d'en redemander en boucle
+    }
+});
+
 document.getElementById('connexionBtn').addEventListener('click', async function() {
     const id = lireIdentifiants();
     if (!id) return;
@@ -357,7 +412,13 @@ document.getElementById('connexionBtn').addEventListener('click', async function
         fermerCreateur();
         showToast('👋 Content de te revoir !');
     } catch (err) {
-        onboardingErreur.textContent = SERVEUR.messageErreur(err);
+        if (/Email not confirmed/i.test(err.message || '')) {
+            // Compte créé mais jamais vérifié : on renvoie un code
+            try { await SERVEUR.renvoyerCode(id.email); } catch (e2) {}
+            afficherEtapeCode(id.email);
+        } else {
+            onboardingErreur.textContent = SERVEUR.messageErreur(err);
+        }
     }
     this.disabled = false;
 });
@@ -397,9 +458,9 @@ createAccountBtn.addEventListener('click', async function() {
     if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo, avatar: avatarPerso });
 
     applyUserProfile(pseudo);
+    if (confirmer) { afficherEtapeCode(document.getElementById('emailInput').value.trim()); return; }
     fermerCreateur();
-    if (confirmer) showToast('📧 Compte créé ! Clique sur le lien reçu par email pour l’activer.');
-    else showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
+    showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
 });
 
 document.getElementById('onboardingLaterBtn').addEventListener('click', fermerCreateur);
@@ -414,6 +475,8 @@ function applyUserProfile(pseudo) {
     document.getElementById('profilAvatar').innerHTML = svg;
     document.getElementById('profilName').textContent = pseudo;
     document.getElementById('joinBtn').textContent = estInscrit() ? 'Mon profil' : 'Rejoindre';
+    // Déjà inscrit : plus besoin du bloc « Rejoins le Dream Loop » en bas de l'accueil
+    document.querySelector('section.cta').style.display = estInscrit() ? 'none' : '';
 
     pseudoActuel = pseudo;   // joueur.js
     renderJoueur();          // met à jour le niveau et prévient le classement
