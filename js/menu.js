@@ -74,11 +74,10 @@ function htmlPlat(plat) {
             '<p class="plat-desc">' + (plat.desc || '') + '</p>' +
             '<p>' + prix + (plat.kermones ? ' · <span class="plat-kermones">+' + plat.kermones + ' K</span>' : '') + '</p>' +
         '</div>' +
-        '<div class="plat-img">' + htmlImage(plat) +
-            '<div class="plat-qte">' +
-                (qte ? '<button type="button" class="moins" aria-label="Retirer">−</button><span>' + qte + '</span>' : '') +
-                '<button type="button" class="plus" aria-label="Ajouter">+</button>' +
-            '</div>' +
+        '<div class="plat-img">' + htmlImage(plat) + '</div>' +
+        '<div class="plat-qte">' +
+            (qte ? '<button type="button" class="moins" aria-label="Retirer">−</button><span>' + qte + '</span>' : '') +
+            '<button type="button" class="plus" aria-label="Ajouter">+</button>' +
         '</div>' +
     '</div>';
 }

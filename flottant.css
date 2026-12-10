@@ -327,3 +327,81 @@ footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
     transition: transform 0.2s ease;
 }
 .pied-haut:hover { transform: translateY(-3px); }
+
+/* ══════════════════════════════════════════════════════════════
+   EFFETS 3D : les cartes de plats ont de la profondeur.
+   - le plat, le texte et le bouton + sont à des hauteurs différentes
+   - la carte penche vers le doigt / la souris / l'inclinaison du téléphone
+   - le carrousel tourne en arc, la liste « se redresse » en arrivant
+   Valeurs (--rx, --ry, --px, --py, --gx, --gy) données par js/flottant.js
+   ══════════════════════════════════════════════════════════════ */
+
+.plat {
+    --rx: 0deg; --ry: 0deg;              /* défilement */
+    --px: 0deg; --py: 0deg;              /* doigt ou souris */
+    --lift: 0px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(800px) translateY(var(--lift))
+               rotateX(calc(var(--rx) + var(--px) + var(--tel-x, 0deg)))
+               rotateY(calc(var(--ry) + var(--py) + var(--tel-y, 0deg)));
+    transition: transform 0.5s cubic-bezier(.2, .8, .2, 1), border-color 0.2s ease, box-shadow 0.3s ease;
+}
+.plat:hover,
+.carrousel .plat:hover {
+    --lift: -4px;
+    transform: perspective(800px) translateY(var(--lift))
+               rotateX(calc(var(--rx) + var(--px) + var(--tel-x, 0deg)))
+               rotateY(calc(var(--ry) + var(--py) + var(--tel-y, 0deg)));
+}
+.plat.incline { transition: transform 0.12s ease-out, border-color 0.2s ease; box-shadow: 0 18px 34px rgba(90, 45, 10, 0.18); }
+
+/* Étages de profondeur : le plat sort le plus, puis le bouton, puis le texte */
+.plat-img { transform-style: preserve-3d; }
+.plat-img img,
+.plat-img .plat-emoji { translate: 0 var(--flot, 0px) 28px; }
+.plat-info { transform: translateZ(16px); }
+.liste-plats .plat-qte { right: 8px; bottom: 8px; transform: translateZ(30px); }
+.carrousel .plat-qte { transform: translateX(-50%) translateZ(30px); }
+
+/* Reflet de lumière qui suit le doigt */
+.plat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    transform: translateZ(1px);
+}
+.plat.incline::after { opacity: 1; }
+
+/* Boutons en relief : ils s'enfoncent quand on appuie */
+.plat-qte button { box-shadow: 0 3px 0 #000, 0 5px 10px rgba(0, 0, 0, 0.25); transition: transform 0.1s ease, box-shadow 0.1s ease; }
+.plat-qte .moins { box-shadow: 0 3px 0 #cfc6bd, 0 5px 10px rgba(0, 0, 0, 0.12); }
+.plat-qte button:active { transform: translateY(3px); box-shadow: 0 0 0 #000, 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+.cart-box .btn-primary { box-shadow: 0 4px 0 #c94c1c; transition: transform 0.1s ease, box-shadow 0.1s ease; }
+.cart-box .btn-primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 #c94c1c; }
+.pied-haut { box-shadow: 0 4px 0 #c94c1c; }
+.pied-haut:active { transform: translateY(4px); box-shadow: 0 0 0 #c94c1c; }
+
+/* La bulle de la barre d'onglets fait une petite pirouette 3D en arrivant */
+@media (max-width: 900px) {
+    .barre-onglets { perspective: 400px; }
+    .barre-onglets a.actif span { animation: onglet-3d 0.6s ease; }
+    @keyframes onglet-3d {
+        0%   { transform: rotateY(0) translateY(0); }
+        45%  { transform: rotateY(180deg) translateY(-7px) scale(1.2); }
+        100% { transform: rotateY(360deg) translateY(0); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plat, .plat:hover { transform: none; transition: none; }
+    .plat-img img, .plat-img .plat-emoji { translate: none; }
+    .plat::after { display: none; }
+    .barre-onglets a.actif span { animation: none; }
+}
