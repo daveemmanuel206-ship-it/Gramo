@@ -486,3 +486,23 @@ footer.pied .pied-sante {
 .onboarding[data-etape^="avatar"] #authChamps,
 .onboarding[data-etape^="avatar"] #connexionBtn { display: none !important; }
 .onboarding[data-etape="avatar-nouveau"] #usernameInput { display: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   FLUIDITÉ SUR TÉLÉPHONE
+   ══════════════════════════════════════════════════════════════ */
+/* Les plats hors de l'écran arrêtent de flotter (le téléphone ne les recalcule plus) */
+.plat:not(.visible) .plat-img img,
+.plat:not(.visible) .plat-img .plat-emoji,
+.plat:not(.visible) .plat-img::after { animation-play-state: paused; }
+
+/* L'ombre au sol : un dégradé au lieu d'un flou (même rendu, beaucoup moins de calcul) */
+.plat-img::after {
+    filter: none;
+    background: radial-gradient(closest-side, rgba(90, 45, 10, 0.26), rgba(90, 45, 10, 0));
+}
+
+@media (max-width: 900px) {
+    /* Le flou derrière la barre du haut et la barre d'onglets coûte cher à chaque défilement ;
+       leur fond est déjà presque opaque, on ne voit pas la différence */
+    header, .barre-onglets { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}

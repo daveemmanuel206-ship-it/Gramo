@@ -11,13 +11,19 @@
     function mettreAJour() {
         attente = false;
         const h = window.innerHeight, w = window.innerWidth;
-        document.querySelectorAll('.plat-img img, .plat-img .plat-emoji').forEach(function(el) {
+        // 1) on MESURE tous les plats, 2) puis on les MODIFIE : mélanger les deux
+        //    forcerait le téléphone à recalculer la page à chaque plat (très lent)
+        const aFaire = [];
+        document.querySelectorAll('.plat.visible .plat-img img, .plat.visible .plat-img .plat-emoji').forEach(function(el) {
             const r = el.getBoundingClientRect();
             if (r.bottom < -60 || r.top > h + 60 || r.width === 0) return;   // hors écran : on ne calcule pas
             const dy = (r.top + r.height / 2 - h / 2) / h;    // -0,5 (en haut) … +0,5 (en bas)
             const dx = (r.left + r.width / 2 - w / 2) / w;    // -0,5 (à gauche) … +0,5 (à droite)
-            el.style.setProperty('--flot', (dy * -26).toFixed(1) + 'px');
-            el.style.setProperty('--tourne', (dx * 12 - dy * 5).toFixed(1) + 'deg');
+            aFaire.push([el, (dy * -26).toFixed(1) + 'px', (dx * 12 - dy * 5).toFixed(1) + 'deg']);
+        });
+        aFaire.forEach(function(a) {
+            a[0].style.setProperty('--flot', a[1]);
+            a[0].style.setProperty('--tourne', a[2]);
         });
     }
 
@@ -114,22 +120,24 @@
     function placerCartes() {
         attente = false;
         const h = window.innerHeight;
+        const aFaire = [];   // d'abord mesurer, ensuite modifier (voir plus haut)
         document.querySelectorAll('.carrousel').forEach(function(car) {
             const c = car.getBoundingClientRect();
             if (c.bottom < 0 || c.top > h) return;
             const centre = c.left + c.width / 2;
-            car.querySelectorAll('.plat').forEach(function(p) {
+            car.querySelectorAll('.plat.visible').forEach(function(p) {
                 const r = p.getBoundingClientRect();
                 const d = borne((r.left + r.width / 2 - centre) / c.width, -1, 1);   // -1 à gauche, +1 à droite
-                p.style.setProperty('--ry', (d * -24).toFixed(1) + 'deg');
+                aFaire.push([p, '--ry', (d * -24).toFixed(1) + 'deg']);
             });
         });
-        document.querySelectorAll('.liste-plats .plat').forEach(function(p) {
+        document.querySelectorAll('.liste-plats .plat.visible').forEach(function(p) {
             const r = p.getBoundingClientRect();
             if (r.bottom < 0 || r.top > h) return;
             const bas = (r.top / h - 0.68) / 0.32;                 // 0 au-dessus des 2/3 de l'écran, 1 tout en bas
-            p.style.setProperty('--rx', (borne(bas, 0, 1) * 26).toFixed(1) + 'deg');
+            aFaire.push([p, '--rx', (borne(bas, 0, 1) * 26).toFixed(1) + 'deg']);
         });
+        aFaire.forEach(function(a) { a[0].style.setProperty(a[1], a[2]); });
     }
     function demander() { if (!attente) { attente = true; requestAnimationFrame(placerCartes); } }
     document.addEventListener('scroll', demander, { passive: true, capture: true });
@@ -170,8 +178,10 @@
     // ---- 3. Gyroscope : on penche le téléphone, tout l'écran suit ----
     // La position de départ = la façon dont tu tiens le téléphone (calibrage),
     // puis on compare chaque mouvement à cette position.
-    let base = null, gyroAttente = false, dernier = null;
-    const racine = document.documentElement.style;
+    let base = null, gyroAttente = false, dernier = null, ancien = '';
+    // On ne touche que le menu et le splash : changer une variable sur toute la page
+    // obligerait le téléphone à recalculer TOUT le style, 60 fois par seconde
+    const zones = ['menu', 'splash'].map(function(id) { return document.getElementById(id); }).filter(Boolean);
 
     function appliquerGyro() {
         gyroAttente = false;
@@ -182,14 +192,22 @@
         base.gamma += (e.gamma - base.gamma) * 0.003;
         const avant = borne((e.beta - base.beta) / 25, -1, 1);    // pencher vers toi / vers l'avant
         const cote = borne((e.gamma - base.gamma) / 25, -1, 1);   // pencher à gauche / à droite
-        racine.setProperty('--tel-x', (avant * -16).toFixed(1) + 'deg');   // cartes qui basculent
-        racine.setProperty('--tel-y', (cote * 20).toFixed(1) + 'deg');
-        racine.setProperty('--tel-dx', (cote * 14).toFixed(1) + 'px');     // plats et stickers qui glissent
-        racine.setProperty('--tel-dy', (avant * 10).toFixed(1) + 'px');
+        // Arrondi au demi-degré : les tout petits tremblements de la main ne redessinent rien
+        const ax = Math.round(avant * 20) / 20, cy = Math.round(cote * 20) / 20;
+        const cle = ax + '|' + cy;
+        if (cle === ancien) return;
+        ancien = cle;
+        zones.forEach(function(z) {
+            if (z.offsetParent === null && z.id !== 'splash') return;   // écran caché : inutile
+            z.style.setProperty('--tel-x', (ax * -16).toFixed(1) + 'deg');   // cartes qui basculent
+            z.style.setProperty('--tel-y', (cy * 20).toFixed(1) + 'deg');
+            z.style.setProperty('--tel-dx', (cy * 14).toFixed(1) + 'px');    // plats et stickers qui glissent
+            z.style.setProperty('--tel-dy', (ax * 10).toFixed(1) + 'px');
+        });
     }
 
     function surInclinaison(e) {
-        if (e.beta == null || e.gamma == null) return;
+        if (e.beta == null || e.gamma == null || document.hidden) return;
         dernier = e;
         if (!gyroAttente) { gyroAttente = true; requestAnimationFrame(appliquerGyro); }
     }
@@ -229,4 +247,20 @@
             }, 120);
         });
     });
+})();
+
+// ══════════════════════════════════════════════════════════════
+// Économie : seuls les plats visibles à l'écran sont animés.
+// Les autres (plus haut, plus bas, ou cachés dans le carrousel) dorment.
+// ══════════════════════════════════════════════════════════════
+(function() {
+    // Vieux navigateur sans IntersectionObserver : on considère tout visible
+    const io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entrees) {
+        entrees.forEach(function(e) { e.target.classList.toggle('visible', e.isIntersecting); });
+        window.dispatchEvent(new Event('resize'));   // recalcule l'effet de défilement des plats réveillés
+    }, { rootMargin: '120px' }) : { observe: function(p) { p.classList.add('visible'); } };
+    function suivre() { document.querySelectorAll('.plat:not([data-suivi])').forEach(function(p) { p.dataset.suivi = '1'; io.observe(p); }); }
+    suivre();
+    // Le menu redessine ses cartes (filtre, ajout au panier…) : on suit les nouvelles
+    new MutationObserver(suivre).observe(document.getElementById('menu') || document.body, { childList: true, subtree: true });
 })();
