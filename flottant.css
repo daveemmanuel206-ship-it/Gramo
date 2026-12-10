@@ -506,3 +506,15 @@ footer.pied .pied-sante {
        leur fond est déjà presque opaque, on ne voit pas la différence */
     header, .barre-onglets { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   BARRE D'ONGLETS : glisser le doigt pour changer d'onglet
+   (la bulle suit le doigt sans retard, puis se cale en douceur)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    .barre-onglets { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .barre-onglets.glisse::before { transition: none; transform: scale(1.06); }
+    .barre-onglets.glisse a.actif { color: inherit; }
+    .barre-onglets a.survol { color: #fff; }
+    .barre-onglets a.survol span { transform: translateY(-4px) scale(1.15); transition: transform 0.15s ease; }
+}

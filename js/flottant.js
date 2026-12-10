@@ -89,6 +89,68 @@
 
     new MutationObserver(placerBulle).observe(barre, { attributes: true, subtree: true, attributeFilter: ['class'] });
     placerBulle();
+
+    // ---- Glisser le doigt sur la barre : la bulle suit, on lâche = on entre dans l'onglet ----
+    // (le simple toucher d'un onglet marche toujours comme avant)
+    let depart = null, glisse = false, dernierIndex = -1;
+    // Les onglets sont des liens : sans ça, le navigateur essaie de « déplacer le lien »
+    // et annule le glissement
+    liens.forEach(function(a) { a.setAttribute('draggable', 'false'); });
+    barre.addEventListener('dragstart', function(e) { e.preventDefault(); });
+
+    function positionDoigt(x) {
+        const r = barre.getBoundingClientRect();
+        const largeur = (r.width - 12) / liens.length;                // 6 px de marge de chaque côté
+        const pos = (x - r.left - 6) / largeur - 0.5;                 // 0 = centre du 1er onglet
+        return Math.max(0, Math.min(liens.length - 1, pos));
+    }
+
+    barre.addEventListener('pointerdown', function(e) {
+        depart = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        glisse = false;
+    });
+
+    barre.addEventListener('pointermove', function(e) {
+        if (!depart || e.pointerId !== depart.id) return;
+        if (!glisse) {
+            if (Math.abs(e.clientX - depart.x) < 10) return;           // petit tremblement = simple toucher
+            glisse = true;
+            barre.classList.add('glisse');
+            barre.classList.remove('sans-actif');
+            try { barre.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        const pos = positionDoigt(e.clientX);
+        barre.style.setProperty('--i', pos.toFixed(3));                // la bulle colle au doigt
+        const i = Math.round(pos);
+        liens.forEach(function(a, k) { a.classList.toggle('survol', k === i); });
+        if (i !== dernierIndex) {
+            if (dernierIndex !== -1 && navigator.vibrate) navigator.vibrate(8);   // petit « clic » en passant un onglet
+            dernierIndex = i;
+        }
+    });
+
+    function finGlisse(e, valider) {
+        if (!depart || (e && e.pointerId !== depart.id)) return;
+        const etaitGlisse = glisse;
+        depart = null; glisse = false; dernierIndex = -1;
+        if (!etaitGlisse) return;
+        barre.classList.remove('glisse');
+        liens.forEach(function(a) { a.classList.remove('survol'); });
+        const i = valider ? Math.round(positionDoigt(e.clientX)) : -1;
+        if (i >= 0 && !liens[i].classList.contains('actif')) {
+            barre.style.setProperty('--i', i);
+            location.hash = liens[i].getAttribute('href');
+        } else {
+            placerBulle();
+        }
+        // Le doigt levé déclencherait aussi un « clic » sur l'onglet de départ : on l'annule
+        //    (seulement pendant un court instant, pour ne jamais bloquer le prochain vrai toucher)
+        function annuler(ev) { ev.preventDefault(); ev.stopPropagation(); }
+        barre.addEventListener('click', annuler, { capture: true, once: true });
+        setTimeout(function() { barre.removeEventListener('click', annuler, { capture: true }); }, 350);
+    }
+    barre.addEventListener('pointerup', function(e) { finGlisse(e, true); });
+    barre.addEventListener('pointercancel', function(e) { finGlisse(e, false); });
 })();
 
 // ══════════════════════════════════════════════════════════════
