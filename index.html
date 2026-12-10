@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=16">
-    <link rel="stylesheet" href="flottant.css?v=1">
+    <link rel="stylesheet" href="flottant.css?v=3">
 
     <!-- PWA : installation avec icône sur l'écran -->
     <link rel="manifest" href="manifest.json">
@@ -311,11 +311,12 @@
         <!-- Les rubriques sont construites par js/menu.js à partir de js/menu-data.js -->
         <div class="menu-sections" id="menuSections"></div>
 
-        <div class="cart-box" id="cartBox">
-            <p class="menu-total">
-                🛒 <span id="cartCount">0</span> article(s) · <span id="cartTotal">0 F</span> · <span id="cartKermones">0</span> Kermones
-            </p>
-            <button class="btn-primary" id="orderBtn" disabled>Voir le panier →</button>
+        <!-- Panier en pastille sombre qui flotte en bas (style dans flottant.css) -->
+        <div class="cart-box vide" id="cartBox">
+            <span class="cart-nombre" id="cartCount">0</span>
+            <p class="menu-total"><b>Panier</b><small><span id="cartTotal">0 F</span> · +<span id="cartKermones">0</span> K</small></p>
+            <div class="cart-minis" id="cartMinis" aria-hidden="true"></div>
+            <button class="btn-primary" id="orderBtn" disabled aria-label="Voir le panier">Voir <span class="cart-fleches" aria-hidden="true">›››</span></button>
         </div>
     </section>
     </div>
@@ -536,7 +537,7 @@
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=9"></script>
     <script src="js/panier.js?v=2"></script>
-    <script src="js/flottant.js?v=1"></script>
+    <script src="js/flottant.js?v=3"></script>
     <script src="js/profil.js?v=2"></script>
 </body>
 </html>

@@ -140,3 +140,125 @@
 @media (prefers-reduced-motion: reduce) {
     .plat-img img, .plat-img .plat-emoji, .plat-img::after { animation: none; transition: none; translate: none; rotate: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   BAS DE L'APPLI : panier en pastille sombre + barre d'onglets flottante
+   ══════════════════════════════════════════════════════════════ */
+
+/* ---------- Le panier : pastille sombre qui flotte ---------- */
+.cart-box {                                /* flottant.css est chargé après style.css : il l'emporte */
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    max-width: 520px;
+    padding: 8px 8px 8px 10px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    color: #fff;
+    text-align: left;
+    box-shadow: 0 14px 30px rgba(26, 26, 26, 0.35);
+    transition: transform 0.45s cubic-bezier(.34, 1.56, .64, 1), opacity 0.3s ease;
+}
+
+/* Panier vide : la pastille se cache sous l'écran */
+.cart-box.vide { transform: translateY(140%); opacity: 0; pointer-events: none; }
+.cart-box.saute { animation: cart-saute 0.45s ease; }
+@keyframes cart-saute { 40% { transform: translateY(-6px) scale(1.03); } }
+
+.cart-nombre {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ff6b35;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.cart-box .menu-total { display: flex; flex-direction: column; line-height: 1.15; color: #fff; font-size: 14px; min-width: 0; }
+.cart-box .menu-total b { font-size: 15px; }
+.cart-box .menu-total small { font-size: 12px; color: #cfc6bd; white-space: nowrap; }
+.cart-box .menu-total span { color: inherit; font-weight: 700; }
+
+/* Mini-plats du panier, en pile de ronds qui se chevauchent */
+.cart-minis { display: flex; margin-left: auto; padding-left: 8px; }
+.cart-minis span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: #fff7ee;
+    border: 2px solid #1a1a1a;
+    font-size: 18px;
+    overflow: hidden;
+    animation: mini-arrive 0.4s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.cart-minis img { width: 30px; height: 30px; object-fit: contain; }
+@keyframes mini-arrive { from { transform: scale(0) rotate(-30deg); } }
+
+.cart-box .btn-primary {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+}
+.cart-fleches { display: inline-block; letter-spacing: -2px; animation: fleches 1.4s ease-in-out infinite; }
+@keyframes fleches { 50% { transform: translateX(3px); } }
+
+/* ---------- Barre d'onglets : flottante, avec une bulle qui glisse ---------- */
+@media (max-width: 900px) {
+    .barre-onglets {
+        left: 10px;
+        right: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        padding: 6px;
+        border: none;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 10px 30px rgba(26, 26, 26, 0.16);
+        --i: 0;
+    }
+
+    /* La bulle orange se place sous l'onglet actif et glisse d'un onglet à l'autre */
+    .barre-onglets::before {
+        content: '';
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: calc(6px + var(--i) * (100% - 12px) / 5);
+        width: calc((100% - 12px) / 5);
+        border-radius: 20px;
+        background: #ff6b35;
+        box-shadow: 0 6px 14px rgba(255, 107, 53, 0.35);
+        transition: left 0.45s cubic-bezier(.34, 1.4, .64, 1);
+    }
+    .barre-onglets.sans-actif::before { opacity: 0; }   /* --i est donné par js/flottant.js */
+
+    .barre-onglets a { z-index: 1; padding: 6px 0; transition: color 0.25s ease; }
+    .barre-onglets a.actif { color: #fff; }
+    .barre-onglets a.actif span { transform: none; animation: onglet-saut 0.5s ease; }
+    @keyframes onglet-saut {
+        0%   { transform: translateY(0) scale(1); }
+        40%  { transform: translateY(-7px) scale(1.2) rotate(-8deg); }
+        70%  { transform: translateY(1px) scale(0.95); }
+        100% { transform: translateY(0) scale(1); }
+    }
+    .barre-onglets a.actif .compte-panier { background: #1a1a1a; }
+
+    body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .cart-box { bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cart-box, .barre-onglets::before { transition: none; }
+    .cart-fleches, .cart-minis span, .barre-onglets a.actif span, .cart-box.saute { animation: none; }
+}

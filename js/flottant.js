@@ -35,3 +35,52 @@
     document.addEventListener('click', function() { setTimeout(demander, 50); });   // menu redessiné après un ajout
     demander();
 })();
+
+// ══════════════════════════════════════════════════════════════
+// Pastille du panier (en bas du menu) : mini-plats, cachée si vide,
+// petit saut quand on ajoute un plat. Écoute « panier:maj » (menu.js).
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const boite = document.getElementById('cartBox');
+    const minis = document.getElementById('cartMinis');
+    if (!boite || !minis) return;
+    let avant = -1;
+
+    function majPastille() {
+        const ids = Object.keys(panier);
+        const nombre = ids.reduce(function(t, id) { return t + panier[id]; }, 0);
+        boite.classList.toggle('vide', nombre === 0);
+        minis.innerHTML = ids.slice(-3).map(function(id) {
+            const plat = trouverPlat(id);
+            return '<span>' + (plat ? htmlImage(plat) : '🍽️') + '</span>';
+        }).join('');
+        if (avant >= 0 && nombre > avant) {
+            boite.classList.remove('saute');
+            void boite.offsetWidth;          // relance l'animation
+            boite.classList.add('saute');
+        }
+        avant = nombre;
+    }
+
+    document.addEventListener('panier:maj', majPastille);
+    majPastille();
+})();
+
+// ══════════════════════════════════════════════════════════════
+// Barre d'onglets : la bulle orange glisse sous l'onglet actif.
+// navigation.js met la classe « actif » ; on donne sa place (--i) à la bulle.
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const barre = document.querySelector('.barre-onglets');
+    if (!barre) return;
+    const liens = Array.prototype.slice.call(barre.querySelectorAll('a'));
+
+    function placerBulle() {
+        const i = liens.findIndex(function(a) { return a.classList.contains('actif'); });
+        barre.style.setProperty('--i', Math.max(i, 0));
+        barre.classList.toggle('sans-actif', i < 0);
+    }
+
+    new MutationObserver(placerBulle).observe(barre, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    placerBulle();
+})();
