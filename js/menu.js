@@ -86,7 +86,7 @@ function htmlPlat(plat) {
 function titreRubrique(r) {
     if (r.id !== 'saison') return r.titre;
     const s = SAISONS[SAISON_ACTUELLE];
-    return s.emoji + ' ' + s.titre;
+    return s.titre;   // sans emoji à côté du nom
 }
 
 function afficherMenu() {

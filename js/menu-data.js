@@ -89,11 +89,11 @@ const MENU = {
 
 // Ordre et titres des rubriques affichées
 const RUBRIQUES = [
-    { id: 'promotions', titre: '🔥 Promotions' },
-    { id: 'combos',     titre: '🍱 Menus combo' },
-    { id: 'saison',     titre: '⭐ Best of' },      // le titre complet vient de SAISONS
-    { id: 'plats',      titre: '🍽️ Plats' },
-    { id: 'boissons',   titre: '🥤 Boissons' },
-    { id: 'desserts',   titre: '🍰 Desserts' },
-    { id: 'alcool',     titre: '🍺 Alcool' },
+    { id: 'promotions', titre: 'Promotions' },
+    { id: 'combos',     titre: 'Menus combo' },
+    { id: 'saison',     titre: 'Best of' },      // le titre complet vient de SAISONS
+    { id: 'plats',      titre: 'Plats' },
+    { id: 'boissons',   titre: 'Boissons' },
+    { id: 'desserts',   titre: 'Desserts' },
+    { id: 'alcool',     titre: 'Alcool' },
 ];
