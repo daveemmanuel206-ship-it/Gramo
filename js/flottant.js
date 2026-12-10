@@ -167,19 +167,39 @@
     document.addEventListener('pointercancel', relacher);   // le doigt fait défiler : on relâche
     document.addEventListener('mouseleave', relacher);
 
-    // ---- 3. Gyroscope : on penche le téléphone, les cartes suivent un peu ----
-    // (marche sur Android ; sur iPhone il faudrait une autorisation, on s'en passe)
-    let gyro = false;
-    window.addEventListener('deviceorientation', function(e) {
+    // ---- 3. Gyroscope : on penche le téléphone, tout l'écran suit ----
+    // La position de départ = la façon dont tu tiens le téléphone (calibrage),
+    // puis on compare chaque mouvement à cette position.
+    let base = null, gyroAttente = false, dernier = null;
+    const racine = document.documentElement.style;
+
+    function appliquerGyro() {
+        gyroAttente = false;
+        const e = dernier;
+        if (!base) base = { beta: e.beta, gamma: e.gamma };
+        // La position « neutre » suit très lentement : si tu changes de posture, ça se recentre
+        base.beta += (e.beta - base.beta) * 0.003;
+        base.gamma += (e.gamma - base.gamma) * 0.003;
+        const avant = borne((e.beta - base.beta) / 25, -1, 1);    // pencher vers toi / vers l'avant
+        const cote = borne((e.gamma - base.gamma) / 25, -1, 1);   // pencher à gauche / à droite
+        racine.setProperty('--tel-x', (avant * -16).toFixed(1) + 'deg');   // cartes qui basculent
+        racine.setProperty('--tel-y', (cote * 20).toFixed(1) + 'deg');
+        racine.setProperty('--tel-dx', (cote * 14).toFixed(1) + 'px');     // plats et stickers qui glissent
+        racine.setProperty('--tel-dy', (avant * 10).toFixed(1) + 'px');
+    }
+
+    function surInclinaison(e) {
         if (e.beta == null || e.gamma == null) return;
-        if (gyro) return;
-        gyro = true;
-        requestAnimationFrame(function() {
-            gyro = false;
-            const avant = borne((e.beta - 45) / 45, -1, 1);    // téléphone tenu à ~45° = position neutre
-            const cote = borne(e.gamma / 45, -1, 1);
-            document.documentElement.style.setProperty('--tel-x', (avant * -6).toFixed(1) + 'deg');
-            document.documentElement.style.setProperty('--tel-y', (cote * 8).toFixed(1) + 'deg');
+        dernier = e;
+        if (!gyroAttente) { gyroAttente = true; requestAnimationFrame(appliquerGyro); }
+    }
+    window.addEventListener('deviceorientation', surInclinaison, { passive: true });
+
+    // iPhone : le gyroscope demande une autorisation, au premier toucher de l'écran
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        document.addEventListener('click', function demanderGyro() {
+            DeviceOrientationEvent.requestPermission().catch(function() {});
+            document.removeEventListener('click', demanderGyro);
         });
-    }, { passive: true });
+    }
 })();

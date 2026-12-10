@@ -359,7 +359,7 @@ footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
 /* Étages de profondeur : le plat sort le plus, puis le bouton, puis le texte */
 .plat-img { transform-style: preserve-3d; }
 .plat-img img,
-.plat-img .plat-emoji { translate: 0 var(--flot, 0px) 28px; }
+.plat-img .plat-emoji { translate: var(--tel-dx, 0px) calc(var(--flot, 0px) + var(--tel-dy, 0px)) 28px; }
 .plat-info { transform: translateZ(16px); }
 .liste-plats .plat-qte { right: 8px; bottom: 8px; transform: translateZ(30px); }
 .carrousel .plat-qte { transform: translateX(-50%) translateZ(30px); }
@@ -405,3 +405,8 @@ footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
     .plat::after { display: none; }
     .barre-onglets a.actif span { animation: none; }
 }
+
+/* Gyroscope : les stickers de l'accueil glissent aussi quand on penche le téléphone */
+.float-emoji { translate: calc(var(--tel-dx, 0px) * 1.6) calc(var(--tel-dy, 0px) * 1.6); transition: translate 0.4s ease-out; }
+.float-emoji:nth-child(even) { translate: calc(var(--tel-dx, 0px) * -1) calc(var(--tel-dy, 0px) * -1); }
+@media (prefers-reduced-motion: reduce) { .float-emoji { translate: none; } }
