@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=16">
-    <link rel="stylesheet" href="flottant.css?v=7">
+    <link rel="stylesheet" href="flottant.css?v=9">
 
     <!-- PWA : installation avec icône sur l'écran -->
     <link rel="manifest" href="manifest.json">
@@ -287,46 +287,69 @@
         <p>Rejoins le Dream Loop et transforme chaque repas en progression.</p>
         <button class="btn-primary" id="ctaJoinBtn">Rejoindre GRAMO</button>
     </section>
-    <!-- Pied de page. ⚠️ Adresse, téléphone et horaires = EXEMPLES à remplacer par les vrais. -->
+    <!-- Pied de page (structure inspirée des grands sites de restauration, aux couleurs GRAMO).
+         ⚠️ Adresse, téléphone et horaires = EXEMPLES à remplacer par les vrais. -->
     <footer class="pied">
-        <div class="pied-grille">
+        <div class="pied-haut-zone">
             <div class="pied-marque">
                 <div class="logo">Gramo</div>
                 <p>Street food ivoirienne gamifiée. Mange bon, monte de niveau.</p>
-                <div class="pied-reseaux">
-                    <a href="#" data-bientot aria-label="Instagram">📸</a>
-                    <a href="#" data-bientot aria-label="TikTok">🎵</a>
-                    <a href="#" data-bientot aria-label="WhatsApp">💬</a>
-                    <a href="#" data-bientot aria-label="Facebook">👍</a>
-                </div>
+                <address>📍 Rue des Jardins, Cocody Deux-Plateaux, Abidjan<br>📞 <a href="tel:+2250700000000">+225 07 00 00 00 00</a><br>🕚 Tous les jours, 11 h – 23 h</address>
             </div>
-            <div class="pied-bloc">
-                <h4>Nous trouver</h4>
-                <address>
-                    📍 Rue des Jardins, Cocody Deux-Plateaux<br>Abidjan, Côte d’Ivoire<br>
-                    📞 <a href="tel:+2250700000000">+225 07 00 00 00 00</a><br>
-                    🕚 Tous les jours, 11 h – 23 h
-                </address>
-            </div>
-            <div class="pied-bloc">
-                <h4>Raccourcis</h4>
-                <a href="#/menu">Le menu</a>
-                <a href="#/panier">Mon panier</a>
-                <a href="#/jeux">Les jeux</a>
-                <a href="#/profil">Mon profil</a>
-            </div>
-            <div class="pied-bloc">
-                <h4>Aide</h4>
-                <a href="#" data-bientot>Nous contacter</a>
-                <a href="#" data-bientot>Mentions légales</a>
-                <a href="#" data-bientot>Confidentialité</a>
-                <a href="#" data-bientot>Conditions de vente</a>
-            </div>
+            <nav class="pied-colonnes" aria-label="Liens du pied de page">
+            <details class="pied-col" open>
+                <summary>GRAMO</summary>
+                <ul>
+                    <li><a href="#/accueil" data-ancre="concept">Notre concept</a></li>
+                    <li><a href="#/accueil" data-ancre="commander">Nos food trucks</a></li>
+                    <li><a href="#" data-bientot>Nos engagements</a></li>
+                    <li><a href="#" data-bientot>Espace presse</a></li>
+                </ul>
+            </details>
+            <details class="pied-col" open>
+                <summary>Nos services</summary>
+                <ul>
+                    <li><a href="#/menu">Le menu</a></li>
+                    <li><a href="#/panier">Livraison et à emporter</a></li>
+                    <li><a href="#/jeux" data-ancre="fidelite">Le programme Kermones</a></li>
+                    <li><a href="#/jeux">Les jeux et défis</a></li>
+                </ul>
+            </details>
+            <details class="pied-col" open>
+                <summary>Rejoindre l’équipe</summary>
+                <ul>
+                    <li><a href="#" data-bientot>Devenir livreur</a></li>
+                    <li><a href="#" data-bientot>Travailler en cuisine</a></li>
+                    <li><a href="#" data-bientot>Ouvrir un truck GRAMO</a></li>
+                </ul>
+            </details>
+            <details class="pied-col" open>
+                <summary>Aide</summary>
+                <ul>
+                    <li><a href="#" data-bientot>Questions fréquentes</a></li>
+                    <li><a href="#" data-bientot>Nous contacter</a></li>
+                    <li><a href="#" data-bientot>Donner mon avis</a></li>
+                    <li><a href="#" data-bientot>Allergènes</a></li>
+                </ul>
+            </details>
+            </nav>
         </div>
-        <div class="pied-bas">
-            <p>© 2026 GRAMO — Abidjan</p>
-            <button type="button" class="pied-haut" id="retourHaut">↑ Retour en haut</button>
+        <div class="pied-reseaux">
+            <a href="#" data-bientot aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z"/></svg></a>
+            <a href="#" data-bientot aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="#" data-bientot aria-label="Tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3c.4 2.3 1.9 3.8 4 4v3.3c-1.5 0-2.9-.4-4-1.2V15a6 6 0 1 1-6-6h.5v3.4A2.7 2.7 0 1 0 12.7 15V3z"/></svg></a>
+            <a href="#" data-bientot aria-label="Whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1-1.2 1.7.8-.4 1.6c-3.4.2-7-3.4-6.8-6.8l1.6-.4.8 1.7z" fill="currentColor" stroke="none"/></svg></a>
         </div>
+        <div class="pied-appli">
+            <img src="images/icon-192.png" alt="" width="48" height="48">
+            <div class="pied-appli-texte"><b>Télécharge l’appli GRAMO</b><span>Commande en deux touches, gagne des Kermones et relève les défis, partout à Abidjan.</span></div>
+            <a href="#" class="pied-store" data-bientot><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l10 9-10 9z" fill="#34a853"/><path d="M4 3l13 7.4L14 12z" fill="#4285f4"/><path d="M4 21l13-7.4L14 12z" fill="#ea4335"/><path d="M17 10.4l3 1.6-3 1.6-3-1.6z" fill="#fbbc04"/></svg><span><small>Bientôt sur</small>Google Play</span></a>
+        </div>
+        <div class="pied-legal">
+            <div class="pied-legal-liens"><a href="#" data-bientot>Mentions légales</a><a href="#" data-bientot>Confidentialité</a><a href="#" data-bientot>Gérer les cookies</a><a href="#" data-bientot>Conditions de vente</a><a href="#" data-bientot>Plan du site</a></div>
+            <div class="pied-legal-droite"><span>© 2026 GRAMO — Abidjan</span><button type="button" class="pied-haut" id="retourHaut">↑ Retour en haut</button></div>
+        </div>
+        <p class="pied-sante">Pour ta santé, bois de l’eau, mange des fruits et légumes et bouge chaque jour.</p>
     </footer>
     </div>
 
@@ -574,7 +597,7 @@
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=9"></script>
     <script src="js/panier.js?v=2"></script>
-    <script src="js/flottant.js?v=7"></script>
+    <script src="js/flottant.js?v=8"></script>
     <script src="js/profil.js?v=2"></script>
 </body>
 </html>

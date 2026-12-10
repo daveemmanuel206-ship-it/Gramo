@@ -203,3 +203,30 @@
         });
     }
 })();
+
+// ══════════════════════════════════════════════════════════════
+// Pied de page : colonnes repliables sur téléphone, liens vers une partie d'écran
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const colonnes = document.querySelectorAll('.pied-col');
+    const petit = window.matchMedia('(max-width: 760px)');
+
+    // Téléphone : tout est replié au départ ; ordinateur : tout est ouvert et ne se replie pas
+    function adapter() { colonnes.forEach(function(d) { d.open = !petit.matches; }); }
+    adapter();
+    if (petit.addEventListener) petit.addEventListener('change', adapter);
+    colonnes.forEach(function(d) {
+        d.querySelector('summary').addEventListener('click', function(e) { if (!petit.matches) e.preventDefault(); });
+    });
+
+    // « Nos food trucks », « Le programme Kermones »… : on change d'écran puis on descend à la bonne partie
+    document.querySelectorAll('.pied [data-ancre]').forEach(function(a) {
+        a.addEventListener('click', function() {
+            const cible = a.dataset.ancre;
+            setTimeout(function() {
+                const el = document.getElementById(cible);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        });
+    });
+})();

@@ -264,56 +264,90 @@
 }
 
 /* ══════════════════════════════════════════════════════════════
-   PIED DE PAGE : adresse, raccourcis, aide, retour en haut
+   PIED DE PAGE : colonnes de liens, réseaux, appli, ligne légale
+   Sur téléphone, chaque colonne s'ouvre au toucher (accordéon).
    ══════════════════════════════════════════════════════════════ */
 footer.pied {
     margin-top: 40px;
-    padding: 36px 22px 22px;
+    padding: 40px 22px 0;
     text-align: left;
     background: #1a1a1a;
     color: #e9e1d8;
     border-radius: 32px 32px 0 0;
     box-shadow: none;
 }
-.pied-grille {
-    max-width: 1040px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1.4fr 1.3fr 1fr 1fr;
-    gap: 26px;
-}
-@media (max-width: 760px) { .pied-grille { grid-template-columns: 1fr 1fr; } .pied-marque, .pied-grille > .pied-bloc:nth-child(2) { grid-column: 1 / -1; } }
+footer.pied > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
 
+.pied-haut-zone { display: grid; grid-template-columns: 1.1fr 3fr; gap: 34px; }
 footer.pied .logo { color: #ff6b35; margin-bottom: 8px; }
 footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
-.pied h4 { color: #fff; font-size: 14px; margin-bottom: 10px; }
-.pied-bloc { display: flex; flex-direction: column; gap: 7px; }
-.pied a { color: #e9e1d8; text-decoration: none; font-size: 13.5px; width: fit-content; transition: color 0.2s ease, transform 0.2s ease; }
-.pied a:hover { color: #ff6b35; transform: translateX(3px); }
-.pied address { font-style: normal; font-size: 13.5px; line-height: 1.75; color: #e9e1d8; }
+.pied address { margin-top: 14px; font-style: normal; font-size: 13px; line-height: 1.8; color: #e9e1d8; }
+.pied a { color: #e9e1d8; text-decoration: none; font-size: 13.5px; transition: color 0.2s ease; }
+.pied a:hover { color: #ff6b35; }
 
-.pied-reseaux { display: flex; gap: 8px; margin-top: 14px; }
+.pied-colonnes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.pied-col summary {
+    list-style: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 12px;
+    cursor: default;
+}
+.pied-col summary::-webkit-details-marker { display: none; }
+.pied-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+/* Réseaux sociaux : icônes fines */
+.pied-reseaux { display: flex; gap: 10px; padding: 26px 0 22px; }
 .pied-reseaux a {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: #2b2622;
-    font-size: 17px;
+    border: 1px solid #3a332d;
+    color: #e9e1d8;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.pied-reseaux a:hover { background: #ff6b35; transform: translateY(-3px); }
+.pied-reseaux svg { width: 19px; height: 19px; fill: currentColor; }
+.pied-reseaux a:hover { background: #ff6b35; border-color: #ff6b35; color: #fff; transform: translateY(-3px); }
 
-.pied-bas {
-    max-width: 1040px;
-    margin: 26px auto 0;
-    padding-top: 16px;
-    border-top: 1px solid #2f2a26;
+/* Bandeau « Télécharge l'appli » */
+.pied-appli {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
+    padding: 18px 0;
+    border-top: 1px solid #2f2a26;
+    border-bottom: 1px solid #2f2a26;
 }
+.pied-appli img { width: 48px; height: 48px; border-radius: 12px; flex: 0 0 auto; }
+.pied-appli-texte { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.pied-appli-texte b { color: #fff; font-size: 15px; }
+.pied-appli-texte span { color: #b9afa5; font-size: 12.5px; }
+.pied .pied-store {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: #000;
+    border: 1px solid #4a423b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.05;
+}
+.pied-store svg { width: 22px; height: 22px; }
+.pied-store span { display: flex; flex-direction: column; }
+.pied-store small { font-size: 9px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #cfc6bd; }
+
+/* Ligne légale */
+.pied-legal { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 16px 0; }
+.pied-legal-liens { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pied .pied-legal-liens a { font-size: 12px; color: #b9afa5; }
+.pied-legal-droite { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #b9afa5; }
 .pied-haut {
     border: none;
     border-radius: 999px;
@@ -324,9 +358,41 @@ footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
-    transition: transform 0.2s ease;
 }
-.pied-haut:hover { transform: translateY(-3px); }
+
+/* Message santé, tout en bas */
+footer.pied .pied-sante {
+    max-width: none;
+    margin: 0 -22px;
+    padding: 12px 22px;
+    background: #110f0d;
+    text-align: center;
+    font-size: 12px;
+    color: #9c9187;
+}
+
+/* ---------- Téléphone : colonnes en accordéon, tout empilé ---------- */
+@media (max-width: 760px) {
+    .pied-haut-zone { grid-template-columns: 1fr; gap: 22px; }
+    .pied-colonnes { grid-template-columns: 1fr; gap: 0; }
+    .pied-col { border-bottom: 1px solid #2f2a26; }
+    .pied-col summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0;
+        padding: 14px 0;
+        cursor: pointer;
+    }
+    .pied-col summary::after { content: '+'; font-size: 20px; color: #ff6b35; transition: transform 0.25s ease; }
+    .pied-col[open] summary::after { transform: rotate(45deg); }
+    .pied-col ul { padding-bottom: 14px; }
+    .pied-appli { flex-wrap: wrap; }
+    .pied-appli-texte { flex: 1 1 calc(100% - 62px); }
+    .pied .pied-store { margin-left: 62px; }
+    .pied-legal { flex-direction: column; align-items: flex-start; }
+    .pied-legal-droite { width: 100%; justify-content: space-between; }
+}
 
 /* ══════════════════════════════════════════════════════════════
    EFFETS 3D : les cartes de plats ont de la profondeur.
