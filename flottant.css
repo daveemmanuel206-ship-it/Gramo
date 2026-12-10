@@ -476,3 +476,13 @@ footer.pied .pied-sante {
 .float-emoji { translate: calc(var(--tel-dx, 0px) * 1.6) calc(var(--tel-dy, 0px) * 1.6); transition: translate 0.4s ease-out; }
 .float-emoji:nth-child(even) { translate: calc(var(--tel-dx, 0px) * -1) calc(var(--tel-dy, 0px) * -1); }
 @media (prefers-reduced-motion: reduce) { .float-emoji { translate: none; } }
+
+/* ══════════════════════════════════════════════════════════════
+   INSCRIPTION EN 2 ÉTAPES : d'abord le compte, ensuite l'avatar
+   ══════════════════════════════════════════════════════════════ */
+.onboarding[data-etape="compte"] .createur { display: none; }
+.onboarding[data-etape="compte"] .onboarding-box { max-width: 440px; }
+.onboarding[data-etape^="avatar"] #authMethodes,
+.onboarding[data-etape^="avatar"] #authChamps,
+.onboarding[data-etape^="avatar"] #connexionBtn { display: none !important; }
+.onboarding[data-etape="avatar-nouveau"] #usernameInput { display: none; }

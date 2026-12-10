@@ -311,19 +311,44 @@ document.getElementById('avatarRandomBtn').addEventListener('click', function() 
     });
 });
 
+// Deux étapes dans la même fenêtre :
+//   « compte » : pseudo + email / mot de passe (s'inscrire ou se connecter)
+//   « avatar » : l'éditeur du personnage, une fois le compte fait
 function ouvrirCreateur() {
     brouillon = copie(avatarPerso);
     historique.vider();
-    const inscrit = estInscrit();
-    document.getElementById('onboardingTitre').textContent = inscrit ? 'Modifie ton avatar' : 'Crée ton avatar GRAMO';
-    createAccountBtn.textContent = inscrit ? 'Enregistrer' : 'Créer mon compte';
     usernameInput.value = lirePseudo() || '';
     onboardingErreur.textContent = '';
     createAccountBtn.style.display = '';
+    // Pas encore de compte (ou compte en ligne pas connecté) : on commence par le compte
+    const besoinCompte = !estInscrit() || (SERVEUR.actif && !SERVEUR.connecte());
+    if (besoinCompte) etapeCompte(); else etapeAvatar(false);
+    onboarding.classList.remove('hide');
+}
+
+function etapeCompte() {
+    onboarding.dataset.etape = 'compte';
+    document.getElementById('onboardingTitre').textContent = 'Bienvenue sur GRAMO 👋';
+    document.getElementById('onboardingIntro').textContent = 'Crée ton compte ou connecte-toi. Ensuite, tu composeras ton avatar.';
+    createAccountBtn.textContent = 'Créer mon compte';
+    createAccountBtn.style.display = '';
     if (!document.getElementById('emailInput') && !document.getElementById('telephoneInput')) renderAuthChamps('email');
     afficherChampsConnexion();
+}
+
+// nouveau = true juste après l'inscription (le pseudo est déjà choisi, on ne le redemande pas)
+function etapeAvatar(nouveau) {
+    onboarding.dataset.etape = nouveau ? 'avatar-nouveau' : 'avatar';
+    document.getElementById('onboardingTitre').textContent = nouveau ? 'Crée ton avatar GRAMO' : 'Modifie ton avatar';
+    document.getElementById('onboardingIntro').textContent = nouveau
+        ? 'Dernière étape : compose un perso à ton image.'
+        : 'Change ton perso ou ton pseudo quand tu veux.';
+    createAccountBtn.textContent = nouveau ? 'C’est mon avatar !' : 'Enregistrer';
+    createAccountBtn.style.display = '';
+    onboardingErreur.textContent = '';
     renderEditeur();
-    onboarding.classList.remove('hide');
+    const box = onboarding.querySelector('.onboarding-box');
+    if (box) box.scrollTop = 0;
 }
 
 function fermerCreateur() {
@@ -382,8 +407,8 @@ document.getElementById('authChamps').addEventListener('click', async function(e
             await SERVEUR.verifierCode(email, code);
             onboardingErreur.textContent = '';
             quitterEtapeCode();
-            fermerCreateur();
-            showToast('🎉 Compte vérifié ! Bienvenue dans le Dream Loop, ' + (lirePseudo() || '') + ' !');
+            etapeAvatar(true);
+            showToast('🎉 Compte vérifié ! Maintenant, crée ton avatar.');
         } catch (err) {
             onboardingErreur.textContent = SERVEUR.messageErreur(err);
         }
@@ -424,13 +449,34 @@ document.getElementById('connexionBtn').addEventListener('click', async function
 });
 
 createAccountBtn.addEventListener('click', async function() {
+    if (onboarding.dataset.etape === 'compte') return validerCompte();
+    // Étape avatar : on enregistre le perso
+    const pseudo = onboarding.dataset.etape === 'avatar' ? usernameInput.value.trim() : (lirePseudo() || usernameInput.value.trim());
+    if (pseudo.length < 2) {
+        onboardingErreur.textContent = 'Choisis un pseudo d’au moins 2 caractères.';
+        usernameInput.focus();
+        return;
+    }
+    const nouveau = onboarding.dataset.etape === 'avatar-nouveau';
+    avatarPerso = AV.migrer(brouillon);
+    try {
+        localStorage.setItem('gramoAvatarPerso', JSON.stringify(avatarPerso));
+        localStorage.setItem('gramoUsername', pseudo);
+    } catch (e) { /* pas de sauvegarde possible */ }
+    if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo, avatar: avatarPerso });
+    applyUserProfile(pseudo);
+    fermerCreateur();
+    showToast(nouveau ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
+});
+
+// Étape compte : pseudo + inscription en ligne, puis (après le code) l'avatar
+async function validerCompte() {
     const pseudo = usernameInput.value.trim();
     if (pseudo.length < 2) {
         onboardingErreur.textContent = 'Choisis un pseudo d’au moins 2 caractères.';
         usernameInput.focus();
         return;
     }
-    const nouveauCompte = !estInscrit();
     let confirmer = false;
 
     // Vrai compte en ligne (si Supabase est configuré et qu'on n'est pas déjà connecté)
@@ -449,19 +495,12 @@ createAccountBtn.addEventListener('click', async function() {
         createAccountBtn.disabled = false;
     }
 
-    avatarPerso = AV.migrer(brouillon);
-    try {
-        localStorage.setItem('gramoAvatarPerso', JSON.stringify(avatarPerso));
-        localStorage.setItem('gramoUsername', pseudo);
-    } catch (e) { /* pas de sauvegarde possible, le compte vit le temps de la visite */ }
-
-    if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo, avatar: avatarPerso });
-
+    try { localStorage.setItem('gramoUsername', pseudo); } catch (e) { /* pas de sauvegarde possible */ }
+    if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo });
     applyUserProfile(pseudo);
     if (confirmer) { afficherEtapeCode(document.getElementById('emailInput').value.trim()); return; }
-    fermerCreateur();
-    showToast(nouveauCompte ? '🎉 Bienvenue dans le Dream Loop, ' + pseudo + ' !' : '✅ Avatar mis à jour');
-});
+    etapeAvatar(true);
+}
 
 document.getElementById('onboardingLaterBtn').addEventListener('click', fermerCreateur);
 
