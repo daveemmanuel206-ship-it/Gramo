@@ -518,3 +518,22 @@ footer.pied .pied-sante {
     .barre-onglets a.survol { color: #fff; }
     .barre-onglets a.survol span { transform: translateY(-4px) scale(1.15); transition: transform 0.15s ease; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   ICÔNES FINES (même trait partout : barre du bas, connexion, adresse)
+   ══════════════════════════════════════════════════════════════ */
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex: 0 0 auto; }
+
+/* Barre du bas */
+.barre-onglets a span { display: grid; place-items: center; }
+.barre-onglets a span .ico { width: 23px; height: 23px; }
+.barre-onglets a.actif span .ico { stroke-width: 2.1; }
+
+/* Onglets de connexion */
+.auth-methode { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.auth-methode .ico { width: 16px; height: 16px; }
+
+/* Adresse du pied de page */
+.pied address { display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+.pied address span { display: flex; align-items: flex-start; gap: 9px; }
+.pied address .ico { width: 17px; height: 17px; margin-top: 1px; color: #ff6b35; }

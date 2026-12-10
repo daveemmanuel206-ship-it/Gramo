@@ -359,7 +359,7 @@ function fermerCreateur() {
 function lireIdentifiants() {
     const email = document.getElementById('emailInput');
     const mdp = document.getElementById('passwordInput');
-    if (!email) { onboardingErreur.textContent = 'Pour l’instant, les comptes se créent avec l’onglet 📧 Email.'; return null; }
+    if (!email) { onboardingErreur.textContent = 'Pour l’instant, les comptes se créent avec l’onglet Email.'; return null; }
     const id = { email: email.value.trim(), mdp: mdp.value };
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.email)) { onboardingErreur.textContent = 'Adresse email invalide.'; email.focus(); return null; }
     if (id.mdp.length < 6) { onboardingErreur.textContent = 'Mot de passe : 6 caractères minimum.'; mdp.focus(); return null; }

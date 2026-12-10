@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=16">
-    <link rel="stylesheet" href="flottant.css?v=12">
+    <link rel="stylesheet" href="flottant.css?v=13">
 
     <!-- PWA : installation avec icône sur l'écran -->
     <link rel="manifest" href="manifest.json">
@@ -63,9 +63,9 @@
 
             <!-- Email : vrai compte sur Supabase dès que js/config.js est rempli. Téléphone et Google : maquette. -->
             <div class="auth-methodes" id="authMethodes" role="tablist" aria-label="Méthode de connexion">
-                <button type="button" class="auth-methode actif" data-methode="email" role="tab" aria-selected="true">📧 Email</button>
-                <button type="button" class="auth-methode" data-methode="telephone" role="tab" aria-selected="false">📱 Téléphone</button>
-                <button type="button" class="auth-methode" data-methode="google" role="tab" aria-selected="false">🔵 Google</button>
+                <button type="button" class="auth-methode actif" data-methode="email" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Email</button>
+                <button type="button" class="auth-methode" data-methode="telephone" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>Téléphone</button>
+                <button type="button" class="auth-methode" data-methode="google" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M12.5 12H20"/></svg>Google</button>
             </div>
             <div id="authChamps"></div>
             <button type="button" class="btn-ghost" id="connexionBtn" style="font-size:.85rem;padding:6px 12px;margin-top:6px">J’ai déjà un compte : me connecter</button>
@@ -294,7 +294,7 @@
             <div class="pied-marque">
                 <div class="logo">Gramo</div>
                 <p>Street food ivoirienne gamifiée. Mange bon, monte de niveau.</p>
-                <address>📍 Rue des Jardins, Cocody Deux-Plateaux, Abidjan<br>📞 <a href="tel:+2250700000000">+225 07 00 00 00 00</a><br>🕚 Tous les jours, 11 h – 23 h</address>
+                <address><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.4a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.5"/></svg>Rue des Jardins, Cocody Deux-Plateaux, Abidjan</span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.8 4.6-2.3 1.5a11 11 0 0 0 5.9 5.9l1.5-2.3L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a href="tel:+2250700000000">+225 07 00 00 00 00</a></span><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>Tous les jours, 11 h – 23 h</span></address>
             </div>
             <nav class="pied-colonnes" aria-label="Liens du pied de page">
             <details class="pied-col" open>
@@ -561,11 +561,11 @@
 
     <!-- Barre d'onglets du bas (téléphone) -->
     <nav class="barre-onglets" aria-label="Navigation">
-        <a href="#/accueil" data-ecran="accueil"><span aria-hidden="true">🏠</span>Accueil</a>
-        <a href="#/menu" data-ecran="menu"><span aria-hidden="true">🍽️</span>Menu</a>
-        <a href="#/panier" data-ecran="panier" class="onglet-panier"><span aria-hidden="true">🛒</span><b class="compte-panier" data-compte-panier hidden>0</b>Panier</a>
-        <a href="#/jeux" data-ecran="jeux"><span aria-hidden="true">🎮</span>Jeux</a>
-        <a href="#/profil" data-ecran="profil"><span aria-hidden="true">👤</span>Profil</a>
+        <a href="#/accueil" data-ecran="accueil"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>Accueil</a>
+        <a href="#/menu" data-ecran="menu"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M2 19h20"/><path d="M12 6V4.5"/><path d="M10.5 4.5h3"/></svg></span>Menu</a>
+        <a href="#/panier" data-ecran="panier" class="onglet-panier"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.5h11.2L21 7H6.1"/></svg></span><b class="compte-panier" data-compte-panier hidden>0</b>Panier</a>
+        <a href="#/jeux" data-ecran="jeux"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="18" cy="13.8" r=".9" fill="currentColor" stroke="none"/></svg></span>Jeux</a>
+        <a href="#/profil" data-ecran="profil"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Profil</a>
     </nav>
 
     <div class="toast" id="toast">Bienvenue dans le Dream Loop GRAMO !</div>
@@ -585,7 +585,7 @@
     <script src="js/avatar/pieces-tenues.js?v=5"></script>
     <script src="js/config.js?v=1"></script>
     <script src="js/serveur.js?v=3"></script>
-    <script src="js/createur.js?v=17"></script>
+    <script src="js/createur.js?v=18"></script>
     <script src="js/accueil.js"></script>
     <script src="js/menu-data.js?v=9"></script>
     <script src="js/menu.js?v=12"></script>
