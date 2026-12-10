@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=16">
-    <link rel="stylesheet" href="flottant.css?v=3">
+    <link rel="stylesheet" href="flottant.css?v=4">
 
     <!-- PWA : installation avec icône sur l'écran -->
     <link rel="manifest" href="manifest.json">
@@ -287,9 +287,46 @@
         <p>Rejoins le Dream Loop et transforme chaque repas en progression.</p>
         <button class="btn-primary" id="ctaJoinBtn">Rejoindre GRAMO</button>
     </section>
-    <footer>
-        <div class="logo">Gramo</div>
-        <p>© 2026 GRAMO — Street food gamifié, Abidjan.</p>
+    <!-- Pied de page. ⚠️ Adresse, téléphone et horaires = EXEMPLES à remplacer par les vrais. -->
+    <footer class="pied">
+        <div class="pied-grille">
+            <div class="pied-marque">
+                <div class="logo">Gramo</div>
+                <p>Street food ivoirienne gamifiée. Mange bon, monte de niveau.</p>
+                <div class="pied-reseaux">
+                    <a href="#" data-bientot aria-label="Instagram">📸</a>
+                    <a href="#" data-bientot aria-label="TikTok">🎵</a>
+                    <a href="#" data-bientot aria-label="WhatsApp">💬</a>
+                    <a href="#" data-bientot aria-label="Facebook">👍</a>
+                </div>
+            </div>
+            <div class="pied-bloc">
+                <h4>Nous trouver</h4>
+                <address>
+                    📍 Rue des Jardins, Cocody Deux-Plateaux<br>Abidjan, Côte d’Ivoire<br>
+                    📞 <a href="tel:+2250700000000">+225 07 00 00 00 00</a><br>
+                    🕚 Tous les jours, 11 h – 23 h
+                </address>
+            </div>
+            <div class="pied-bloc">
+                <h4>Raccourcis</h4>
+                <a href="#/menu">Le menu</a>
+                <a href="#/panier">Mon panier</a>
+                <a href="#/jeux">Les jeux</a>
+                <a href="#/profil">Mon profil</a>
+            </div>
+            <div class="pied-bloc">
+                <h4>Aide</h4>
+                <a href="#" data-bientot>Nous contacter</a>
+                <a href="#" data-bientot>Mentions légales</a>
+                <a href="#" data-bientot>Confidentialité</a>
+                <a href="#" data-bientot>Conditions de vente</a>
+            </div>
+        </div>
+        <div class="pied-bas">
+            <p>© 2026 GRAMO — Abidjan</p>
+            <button type="button" class="pied-haut" id="retourHaut">↑ Retour en haut</button>
+        </div>
     </footer>
     </div>
 
@@ -537,7 +574,7 @@
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=9"></script>
     <script src="js/panier.js?v=2"></script>
-    <script src="js/flottant.js?v=3"></script>
+    <script src="js/flottant.js?v=4"></script>
     <script src="js/profil.js?v=2"></script>
 </body>
 </html>

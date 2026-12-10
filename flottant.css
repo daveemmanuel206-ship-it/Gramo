@@ -262,3 +262,68 @@
     .cart-box, .barre-onglets::before { transition: none; }
     .cart-fleches, .cart-minis span, .barre-onglets a.actif span, .cart-box.saute { animation: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   PIED DE PAGE : adresse, raccourcis, aide, retour en haut
+   ══════════════════════════════════════════════════════════════ */
+footer.pied {
+    margin-top: 40px;
+    padding: 36px 22px 22px;
+    text-align: left;
+    background: #1a1a1a;
+    color: #e9e1d8;
+    border-radius: 32px 32px 0 0;
+    box-shadow: none;
+}
+.pied-grille {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.4fr 1.3fr 1fr 1fr;
+    gap: 26px;
+}
+@media (max-width: 760px) { .pied-grille { grid-template-columns: 1fr 1fr; } .pied-marque, .pied-grille > .pied-bloc:nth-child(2) { grid-column: 1 / -1; } }
+
+footer.pied .logo { color: #ff6b35; margin-bottom: 8px; }
+footer.pied p { color: #b9afa5; font-size: 13px; line-height: 1.5; }
+.pied h4 { color: #fff; font-size: 14px; margin-bottom: 10px; }
+.pied-bloc { display: flex; flex-direction: column; gap: 7px; }
+.pied a { color: #e9e1d8; text-decoration: none; font-size: 13.5px; width: fit-content; transition: color 0.2s ease, transform 0.2s ease; }
+.pied a:hover { color: #ff6b35; transform: translateX(3px); }
+.pied address { font-style: normal; font-size: 13.5px; line-height: 1.75; color: #e9e1d8; }
+
+.pied-reseaux { display: flex; gap: 8px; margin-top: 14px; }
+.pied-reseaux a {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2b2622;
+    font-size: 17px;
+}
+.pied-reseaux a:hover { background: #ff6b35; transform: translateY(-3px); }
+
+.pied-bas {
+    max-width: 1040px;
+    margin: 26px auto 0;
+    padding-top: 16px;
+    border-top: 1px solid #2f2a26;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.pied-haut {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 16px;
+    background: #ff6b35;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.pied-haut:hover { transform: translateY(-3px); }

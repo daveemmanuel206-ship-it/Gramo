@@ -84,3 +84,17 @@
     new MutationObserver(placerBulle).observe(barre, { attributes: true, subtree: true, attributeFilter: ['class'] });
     placerBulle();
 })();
+
+// ══════════════════════════════════════════════════════════════
+// Pied de page : « Retour en haut » et liens pas encore prêts
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const haut = document.getElementById('retourHaut');
+    if (haut) haut.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.querySelectorAll('.pied [data-bientot]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+            e.preventDefault();
+            showToast('Bientôt disponible 🙂');
+        });
+    });
+})();
