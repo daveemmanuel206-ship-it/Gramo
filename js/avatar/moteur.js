@@ -249,8 +249,8 @@ function dessinerAvatar(config, options) {
     const fond = o.miniature ? '#FFF7EE' : c.fond;
     return '<svg viewBox="' + vue + '" xmlns="http://www.w3.org/2000/svg">' +
         '<defs>' + (D.defs ? D.defs(cv, id) : '') + (AV.defsMotifs ? AV.defsMotifs(cv, id) : '') + '</defs>' +
-        '<rect x="-50" y="-50" width="300" height="460" fill="' + fond + '"/>' +
-        (o.miniature ? '' : D.decor(c, o.cadrage)) +
+        (o.sansFond ? '' : '<rect x="-50" y="-50" width="300" height="460" fill="' + fond + '"/>') +   // sansFond : avatar détouré (chat)
+        (o.miniature || o.sansFond ? '' : D.decor(c, o.cadrage)) +
         contenu +
     '</svg>';
 }

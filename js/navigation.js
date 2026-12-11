@@ -2,8 +2,10 @@
 // L'adresse change (#/menu, #/panier…) : le bouton « retour » du téléphone et du navigateur fonctionne,
 // et on peut partager un lien direct vers un écran.
 
-const ECRANS = ['accueil', 'menu', 'panier', 'jeux', 'profil'];
-const TITRES = { accueil: 'GRAMO', menu: 'Menu · GRAMO', panier: 'Panier · GRAMO', jeux: 'Jeux · GRAMO', profil: 'Profil · GRAMO' };
+const ECRANS = ['accueil', 'menu', 'panier', 'jeux', 'profil', 'abonnements', 'chat', 'truck'];
+// Écrans sans onglet : on allume l'onglet « parent » dans la barre du bas
+const PARENT = { abonnements: 'profil', truck: 'jeux' };
+const TITRES = { accueil: 'GRAMO', menu: 'Menu · GRAMO', panier: 'Panier · GRAMO', jeux: 'Jeux · GRAMO', profil: 'Profil · GRAMO', abonnements: 'Les Pass · GRAMO', chat: 'Le Maquis · GRAMO', truck: 'Mon Food Truck · GRAMO' };
 let ecranActuel = null;
 let cibleApresRoute = null;   // élément vers lequel défiler après le changement d'écran
 
@@ -13,7 +15,7 @@ function montrerEcran(nom) {
     // Onglet actif dans la barre du bas ET dans le menu du haut
     document.querySelectorAll('[data-ecran]').forEach(function(lien) {
         if (lien.classList.contains('ecran')) return;
-        const actif = lien.dataset.ecran === nom;
+        const actif = lien.dataset.ecran === (PARENT[nom] || nom);
         lien.classList.toggle('actif', actif);
         if (actif) lien.setAttribute('aria-current', 'page'); else lien.removeAttribute('aria-current');
     });
