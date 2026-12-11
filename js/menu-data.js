@@ -22,10 +22,10 @@ const EMOJI_CATEGORIE = { plats: '🍽️', boissons: '🥤', desserts: '🍰', 
 
 const MENU = {
     combos: [
-        { id: 'combo-solo',   nom: 'Combo Solo',   desc: 'Alloco Signature + Bissap + Beignets', prix: 3000, kermones: 30, image: 'images/sticker-frites.png', badge: 'Populaire' },
-        { id: 'combo-duo',    nom: 'Combo Duo',    desc: '2 Attiéké Royal + 2 boissons', prix: 6500, kermones: 60, image: 'images/sticker-poisson.png', promo: 10 },
-        { id: 'combo-street', nom: 'Combo Street', desc: 'Burger + frites + cola', prix: 4000, kermones: 40, image: 'images/burger.gif' },
-        { id: 'combo-famille',nom: 'Combo Famille',desc: '4 plats au choix + 4 boissons + 2 desserts', prix: 14000, kermones: 140, image: null, badge: 'Nouveau' },
+        { id: 'combo-solo',   nom: 'Combo Solo',   desc: 'Alloco Signature + Bissap + Beignets', prix: 3000, kermones: 30, image: ['images/sticker-frites.png', 'images/sticker-bissap.png', 'images/sticker-beignets.png'], badge: 'Populaire' },
+        { id: 'combo-duo',    nom: 'Combo Duo',    desc: '2 Attiéké Royal + 2 boissons', prix: 6500, kermones: 60, image: ['images/sticker-poisson.png', 'images/cola.gif'], promo: 10 },
+        { id: 'combo-street', nom: 'Combo Street', desc: 'Burger + frites + cola', prix: 4000, kermones: 40, image: ['images/burger.gif', 'images/sticker-frites.png', 'images/cola.gif'] },
+        { id: 'combo-famille',nom: 'Combo Famille',desc: '4 plats au choix + 4 boissons + 2 desserts', prix: 14000, kermones: 140, image: ['images/pizzaslice.gif', 'images/hotdog.gif', 'images/strawberryshortcake.gif'], badge: 'Nouveau' },
         { id: 'combo-vide-1', nom: null },
     ],
 
@@ -58,7 +58,7 @@ const MENU = {
         { id: 'jus-baobab',  nom: 'Jus de bouye',       desc: 'Pain de singe (baobab)', prix: 700, kermones: 7, image: null },
         { id: 'jus-passion', nom: 'Jus de passion',     desc: 'Fruit de la passion pressé', prix: 700, kermones: 7, image: null, promo: 20 },
         { id: 'cola',        nom: 'Cola',               desc: 'Canette 33 cl', prix: 500, kermones: 5, image: 'images/cola.gif' },
-        { id: 'canette',     nom: 'Soda',               desc: 'Orange ou citron, 33 cl', prix: 500, kermones: 5, image: 'images/sticker-can.png' },
+        { id: 'canette',     nom: 'Soda',               desc: 'Orange ou citron, 33 cl', prix: 500, kermones: 5, image: null },
         { id: 'bubble-tea',  nom: 'Bubble tea',         desc: 'Thé au lait, perles de tapioca', prix: 2000, kermones: 14, image: null },
         { id: 'cafe-touba',  nom: 'Café Touba',         desc: 'Café épicé au poivre de Guinée', prix: 300, kermones: 4, image: null },
         { id: 'eau',         nom: 'Eau minérale',       desc: '50 cl', prix: 300, kermones: 2, image: null },

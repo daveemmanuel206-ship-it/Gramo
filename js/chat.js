@@ -314,7 +314,7 @@
         ecran.innerHTML =
             '<div class="maquis">' +
                 '<aside class="mq-liste">' +
-                    '<div class="mq-liste-tete"><h1>Le Maquis</h1><button type="button" class="mq-ajouter" data-action="ajouter">＋ Ajouter</button></div>' +
+                    '<div class="mq-liste-tete"><button type="button" class="retour-page rond" data-retour="accueil" aria-label="Retour">‹</button><h1>Le Maquis</h1><button type="button" class="mq-ajouter" data-action="ajouter">＋ Ajouter</button></div>' +
                     '<p class="mq-demo" hidden></p>' +
                     '<div class="mq-humeurs" aria-label="Amis en ligne"></div>' +
                     '<div class="mq-demandes"></div>' +

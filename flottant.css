@@ -777,3 +777,11 @@ body.fiche-ouverte .barre-onglets { z-index: 9450; }
     .fiche-fil span, .fiche-fil > .ico { display: revert; }
     .fiche-fil b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45vw; }
 }
+
+/* Menus combo : 2 ou 3 images assemblées en éventail
+   (translate / rotate séparés : l'animation de flottement du menu garde son « transform ») */
+.plat-trio { position: relative; display: block; width: 100%; height: 100%; min-height: 90px; }
+.plat-trio img { position: absolute; top: 50%; left: 50%; width: 52%; height: auto; max-height: 80%; object-fit: contain; translate: -50% -50%; filter: drop-shadow(0 6px 8px rgba(0,0,0,.2)); }
+.plat-trio.n2 img { left: calc(50% + (var(--i) * 2 - 1) * 15%); rotate: calc((var(--i) * 2 - 1) * 8deg); }
+.plat-trio.n3 img { width: 42%; left: calc(50% + (var(--i) - 1) * 26%); rotate: calc((var(--i) - 1) * 10deg); }
+.plat-trio.n3 img:nth-child(2) { z-index: 1; width: 48%; top: 46%; }

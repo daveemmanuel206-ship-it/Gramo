@@ -12,7 +12,7 @@
 const PASS = [
     {
         id: 'campus', nom: 'Pass Campus', prix: 15000, valeur: 36000, couleur: ['#ff6b35', '#ffb347'],
-        stickers: ['images/sticker-frites.png', 'images/sticker-bissap.png', 'images/sticker-drapeau.png'],
+        stickers: ['images/sticker-frites.png', 'images/sticker-bissap.png'],
         etiquette: 'Étudiants',
         accroche: 'Un repas chaud chaque jour de cours, pour le prix d’un ticket de bus.',
         histoire: 'Entre deux amphis, pas le temps de cuisiner et pas envie de se ruiner. Avec le Pass Campus, tu passes au truck GRAMO devant l’université, tu montres ton appli et tu repars avec ton plat du jour et ton bissap. Garba, alloco ou riz gras : 20 repas par mois, et ton budget respire.',
@@ -21,7 +21,7 @@ const PASS = [
     },
     {
         id: 'matin', nom: 'Pass Café-Matin', prix: 6000, valeur: 16000, couleur: ['#7b4a2d', '#c98b5a'],
-        stickers: ['images/sticker-beignets.png', 'images/donut.gif'],
+        stickers: ['images/donut.gif'],
         etiquette: 'Lève-tôt',
         accroche: 'Le café Touba et les beignets chauds, tous les matins de la semaine.',
         histoire: 'Le premier cours est à 7 h 30 et tu n’as rien avalé ? Le Pass Café-Matin t’attend : un café Touba épicé et deux gbofloto tout chauds, du lundi au vendredi. Le meilleur moyen de commencer la journée du bon pied.',
@@ -39,7 +39,7 @@ const PASS = [
     },
     {
         id: 'weekend', nom: 'Pass Week-end', prix: 8000, valeur: 18000, couleur: ['#2962ff', '#6a8dff'],
-        stickers: ['images/burger.gif', 'images/hotdog.gif', 'images/cola.gif'],
+        stickers: ['images/burger.gif', 'images/cola.gif'],
         etiquette: 'Entre potes',
         accroche: 'Chaque week-end, le combo street food et le dessert.',
         histoire: 'Le samedi, c’est sacré : on se retrouve, on rigole, on mange bien. Avec le Pass Week-end, un Combo Street et un dessert t’attendent chaque week-end du mois. Viens avec tes potes, ils voudront le leur.',
@@ -48,7 +48,7 @@ const PASS = [
     },
     {
         id: 'famille', nom: 'Pass Famille', prix: 35000, valeur: 56000, couleur: ['#00a86b', '#4cd39b'],
-        stickers: ['images/sticker-poisson2.png', 'images/pizzaslice.gif', 'images/strawberryshortcake.gif'],
+        stickers: ['images/pizzaslice.gif', 'images/strawberryshortcake.gif'],
         etiquette: 'Toute la famille',
         accroche: 'Le repas du dimanche, sans cuisiner, quatre fois par mois.',
         histoire: 'Le dimanche, tout le monde se retrouve à la maison. Le Pass Famille, c’est un Combo Famille par semaine : quatre plats au choix pour que chacun mange ce qu’il aime, quatre boissons et deux desserts à partager. Les parents se reposent, les enfants se régalent.',
@@ -57,7 +57,7 @@ const PASS = [
     },
     {
         id: 'vip', nom: 'GRAMO VIP', prix: 10000, valeur: null, couleur: ['#b8860b', '#ffd600'],
-        stickers: ['images/sticker-elephant.png', 'images/sticker-drapeau.png'],
+        stickers: ['images/sticker-elephant.png'],
         etiquette: 'Les fidèles',
         accroche: 'Moins cher, plus vite, et des surprises tous les mois.',
         histoire: 'Tu commandes souvent ? Deviens VIP. Tu as -10 % sur toute la carte, tes livraisons offertes, un dessert chaque semaine et deux fois plus de Kermones. Et quand GRAMO lance un nouveau plat, tu le goûtes avant tout le monde.',
@@ -66,7 +66,7 @@ const PASS = [
     },
     {
         id: 'gamer', nom: 'Pass Gamer', prix: 2000, valeur: null, couleur: ['#7c3aed', '#ff4e8b'],
-        stickers: ['images/sticker-can.png', 'images/donut.gif'],
+        stickers: ['images/sticker-can.png'],
         etiquette: 'Joueurs',
         accroche: 'Plus de jeux, plus de tours, plus de Kermones.',
         histoire: 'Pour ceux qui veulent grimper au classement. Le Pass Gamer te donne deux tours de roue en plus chaque jour, des Kermones doublées dans les mini-jeux, un badge exclusif à côté de ton pseudo et l’accès aux nouveaux jeux avant tout le monde.',
@@ -109,11 +109,12 @@ function calculRentabilite() {
     ecran.innerHTML =
         '<div class="abo-fond" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>' +
         '<div class="abo-page">' +
+            '<button type="button" class="retour-page" data-retour="profil" aria-label="Retour">‹ Retour</button>' +
             // En-tête : grande image + titre + texte
             '<div class="abo-hero apparait">' +
                 '<img class="abo-hero-fond" src="images/hero-fond.jpg" alt="">' +
-                '<img class="hero-st h1" src="images/sticker-poisson.png" alt=""><img class="hero-st h2" src="images/sticker-bissap.png" alt="">' +
-                '<img class="hero-st h3" src="images/sticker-beignets.png" alt=""><img class="hero-st h4" src="images/sticker-frites.png" alt="">' +
+                '<img class="hero-st h1" src="images/sticker-poisson2.png" alt=""><img class="hero-st h2" src="images/sticker-drapeau.png" alt="">' +
+                '<img class="hero-st h3" src="images/sticker-beignets.png" alt=""><img class="hero-st h4" src="images/hotdog.gif" alt="">' +
             '</div>' +
             '<div class="abo-intro">' +
                 '<div><h1 class="revele">' + mots('Bienvenue dans les Pass GRAMO') + '</h1><span class="abo-trait"></span></div>' +

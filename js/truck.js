@@ -318,8 +318,8 @@
     }
 
     // ═════════════ ÉCRANS ═════════════
-    function entete() {
-        return '<div class="tk-haut"><a class="tk-quitter" href="#/jeux" aria-label="Retour aux jeux">‹</a>' +
+    function entete(versTruck) {
+        return '<div class="tk-haut">' + (versTruck ? '<button type="button" class="tk-quitter" data-action="accueil" aria-label="Retour à mon truck">‹</button>' : '<a class="tk-quitter" href="#/jeux" aria-label="Retour aux jeux">‹</a>') +
             '<span class="tk-titre"><b>Mon Food Truck</b><small>' + quartier().deco + ' ' + quartier().nom + '</small></span>' +
             '<span class="tk-porte"><b class="tk-argent">' + F(S.argent) + '</b><small>⭐ ' + S.etoiles + '</small></span></div>';
     }
@@ -375,7 +375,7 @@
 
     function rendreBoutique() {
         const prochain = TRUCKS[S.truck + 1];
-        let h = '<div class="tk">' + entete() + '<div class="tk-panneau tk-boutique"><h2>🛠 Boutique</h2>';
+        let h = '<div class="tk">' + entete(S.jours > 0) + '<div class="tk-panneau tk-boutique"><h2>🛠 Boutique</h2>';
         h += '<h3>Ton truck</h3>';
         h += prochain ? carte('truck', '🚚', prochain.nom, 'File de ' + prochain.file + ' clients · prix ×' + prochain.mult, prochain.cout, '<span class="tk-apercu">' + svgTruck(S.truck + 1) + '</span>')
                       : '<p class="tk-max">Tu as le méga truck néon. Respect 😎</p>';
@@ -401,7 +401,7 @@
     }
 
     function rendreQuartiers() {
-        let h = '<div class="tk">' + entete() + '<div class="tk-panneau tk-boutique"><h2>🗺 Quartiers d’Abidjan</h2><p class="tk-info">Gagne des étoiles pendant tes services pour débloquer de nouveaux quartiers, où les clients paient plus.</p><div class="tk-quartiers">';
+        let h = '<div class="tk">' + entete(S.jours > 0) + '<div class="tk-panneau tk-boutique"><h2>🗺 Quartiers d’Abidjan</h2><p class="tk-info">Gagne des étoiles pendant tes services pour débloquer de nouveaux quartiers, où les clients paient plus.</p><div class="tk-quartiers">';
         QUARTIERS.forEach(function(q) {
             const ouvert = S.etoiles >= q.rep, actif = q.id === S.quartier;
             h += '<button type="button" class="tk-quartier' + (actif ? ' actif' : '') + (ouvert ? '' : ' ferme') + '" data-quartier="' + q.id + '" style="--c1:' + q.ciel[0] + ';--c2:' + q.ciel[1] + '"' + (ouvert ? '' : ' disabled') + '>' +
@@ -412,7 +412,7 @@
     }
 
     function rendreAide() {
-        ecran.innerHTML = '<div class="tk">' + entete() + '<div class="tk-panneau tk-boutique"><h2>❓ Comment jouer</h2><ol class="tk-regles">' +
+        ecran.innerHTML = '<div class="tk">' + entete(S.jours > 0) + '<div class="tk-panneau tk-boutique"><h2>❓ Comment jouer</h2><ol class="tk-regles">' +
             '<li><b>Les clients arrivent</b> avec leur commande dans une bulle. La barre sous la bulle, c’est leur patience.</li>' +
             '<li><b>Touche un plat</b> en bas pour le préparer. Quand il est prêt, il part tout seul chez le client qui l’attend.</li>' +
             '<li><b>Sers vite :</b> plus il reste de patience, plus le pourboire est gros. Enchaîne les clients pour le 🔥 combo.</li>' +

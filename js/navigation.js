@@ -81,3 +81,13 @@ function majCompteurPanier(n) {
 
 window.addEventListener('hashchange', route);
 route();
+
+// Boutons « ‹ Retour » des pages sans onglet : on revient à l'écran d'avant,
+// ou à l'écran indiqué (data-retour) si on est arrivé directement par un lien
+let ecransVisites = 1;   // le premier écran est déjà affiché quand ce code s'exécute
+document.addEventListener('ecran:affiche', function() { ecransVisites++; });
+document.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-retour]');
+    if (!b) return;
+    if (ecransVisites > 1) history.back(); else allerA(b.dataset.retour);
+});
