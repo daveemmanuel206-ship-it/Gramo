@@ -45,7 +45,9 @@
             '<div class="fiche-boite">' +
                 '<nav class="fiche-fil" aria-label="Fil d’Ariane">' +
                     '<button type="button" class="fiche-retour" data-fiche="fermer" aria-label="Retour au menu">' + RETOUR + '</button>' +
-                    '<span>Menu</span>' + FLECHE + '<span>' + nomRubrique(plat.cat) + '</span>' + FLECHE + '<b>' + plat.nom + '</b>' +
+                    '<button type="button" class="fiche-lien" data-fiche="menu">Menu</button>' + FLECHE +
+                    '<button type="button" class="fiche-lien" data-fiche="rubrique" data-rubrique="' + plat.cat + '">' + nomRubrique(plat.cat) + '</button>' + FLECHE +
+                    '<b>' + plat.nom + '</b>' +
                 '</nav>' +
                 '<div class="fiche-corps">' +
                     '<div class="fiche-photo">' + htmlImage(plat) + '</div>' +
@@ -99,6 +101,17 @@
         }
         const action = b.dataset.fiche;
         if (action === 'fermer') return fermer();
+        // « Menu » : retour en haut du menu ; « Plats », « Boissons »… : retour à cette rubrique
+        if (action === 'menu' || action === 'rubrique') {
+            const cible = action === 'menu' ? document.getElementById('ecran-menu') : document.getElementById('rub-' + b.dataset.rubrique);
+            function descendre() { setTimeout(function() { if (cible) cible.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
+            // Fermer la fiche fait un « retour » dans l'historique, qui remet l'ancienne position :
+            // on attend qu'il soit fini avant de descendre à la rubrique
+            if (history.state && history.state.fiche) window.addEventListener('popstate', descendre, { once: true });
+            else descendre();
+            fermer();
+            return;
+        }
         if (action === 'plus') { changerQuantite(idOuvert, +1); if (navigator.vibrate) navigator.vibrate(12); }
         if (action === 'moins') changerQuantite(idOuvert, -1);
     });
