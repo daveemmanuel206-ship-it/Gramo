@@ -17,10 +17,13 @@ let joueur = chargerJoueur();
 
 // Lit la progression sauvegardée, ou crée un joueur tout neuf
 function chargerJoueur() {
-    const vide = { kermones: 0, repas: 0, tampons: 0, repasOfferts: 0, historique: [] };
+    const vide = { kermones: 0, commandes: 0, repas: 0, tampons: 0, repasOfferts: 0, historique: [] };
     try {
         const sauvegarde = JSON.parse(localStorage.getItem(JOUEUR_CLE));
-        return Object.assign(vide, sauvegarde);
+        const j = Object.assign(vide, sauvegarde);
+        // Nombre TOTAL de commandes (l'historique, lui, ne garde que les 20 dernières)
+        if (typeof j.commandes !== 'number') j.commandes = j.historique.length;
+        return j;
     } catch (e) {
         return vide;   // stockage illisible ou bloqué : on repart de zéro
     }
@@ -57,6 +60,7 @@ function ajouterCommande(commande) {
     const nbPlats = commande.plats.length;
 
     joueur.kermones += commande.kermones;
+    joueur.commandes = (joueur.commandes || 0) + 1;
     joueur.repas += nbPlats;
     joueur.tampons += nbPlats;
 

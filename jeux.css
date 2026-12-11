@@ -1,0 +1,178 @@
+/* ══════════════════════════════════════════════════════════════
+   SALLE DE JEUX (js/jeux.js) : cartes de jeux, cadenas, fenêtre de jeu
+   Couleurs GRAMO : orange #ff6b35, noir #1a1a1a, crème.
+   ══════════════════════════════════════════════════════════════ */
+.salle-jeux { max-width: 1100px; margin: 0 auto; padding: 34px 20px 10px; }
+.salle-jeux h2 { text-align: center; }
+.salle-sous-titre { text-align: center; color: #6b6259; font-size: 14px; margin: 6px 0 20px; }
+.salle-test { display: block; margin-top: 6px; color: #c0392b; font-size: 12px; }
+
+.salle-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+.jeu-carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 14px;
+    border: none;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(26, 26, 26, 0.08);
+    text-align: left;
+    font: inherit;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.jeu-carte:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(26, 26, 26, 0.12); }
+.jeu-carte:active { transform: scale(0.97); }
+.jeu-carte b { font-size: 15px; }
+.jeu-carte small { color: #6b6259; font-size: 12px; line-height: 1.35; }
+.jeu-carte b { line-height: 1.25; }
+
+.jeu-icone {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 4px;
+    border-radius: 14px;
+    background: #ff6b35;
+    color: #fff;
+}
+.jeu-icone .ico { width: 25px; height: 25px; }
+
+.jeu-statut {
+    margin-top: auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+.jeu-statut.bientot { background: #f0e6dc; color: #6b6259; }
+
+/* Jeu verrouillé : grisé, cadenas et barres de progression */
+.jeu-carte.verrouille { background: #f7f1ea; box-shadow: none; }
+.jeu-carte.verrouille .jeu-icone { background: #d9cfc4; }
+.jeu-carte.verrouille b, .jeu-carte.verrouille small { opacity: 0.75; }
+.jeu-conditions { display: grid; gap: 3px; width: 100%; margin-top: auto; font-size: 11px; color: #6b6259; }
+.jeu-barre { display: block; height: 5px; border-radius: 9px; background: #e6dcd1; overflow: hidden; }
+.jeu-barre i { display: block; height: 100%; border-radius: 9px; background: #ff6b35; }
+.jeu-carte.secoue { animation: jeu-secoue 0.4s ease; }
+@keyframes jeu-secoue { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* ---------- Fenêtre de jeu ---------- */
+.jeu-fenetre {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: grid;
+    place-items: center;
+    padding: 14px;
+    background: rgba(26, 26, 26, 0.6);
+}
+.jeu-fenetre[hidden] { display: none; }
+body.jeu-ouvert { overflow: hidden; }
+.jeu-boite {
+    width: min(460px, 100%);
+    max-height: 100%;
+    overflow: auto;
+    padding: 18px;
+    border-radius: 26px;
+    background: #fffaf4;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    animation: jeu-arrive 0.3s cubic-bezier(.34, 1.4, .64, 1);
+}
+@keyframes jeu-arrive { from { transform: translateY(30px) scale(0.95); opacity: 0; } }
+.jeu-entete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.jeu-entete h3 { margin: 0; font-size: 20px; }
+.jeu-fermer {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    background: #f0e6dc;
+    color: #1a1a1a;
+    cursor: pointer;
+}
+.jeu-fermer .ico { width: 20px; height: 20px; }
+.jeu-consigne { margin: 4px 0 14px; color: #4a423b; font-size: 14px; }
+.jeu-petit { color: #6b6259; font-size: 12.5px; line-height: 1.5; text-align: center; }
+
+/* ---------- Grattage ---------- */
+.carte-grattage {
+    position: relative;
+    aspect-ratio: 7 / 4;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #1a1a1a;
+    box-shadow: inset 0 0 0 3px #ff6b35;
+}
+.carte-lot {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 30px;
+}
+.carte-lot.gros { color: #ffd600; font-size: 36px; }
+.carte-lot.perdu { font-size: 18px; font-weight: 600; color: #e9e1d8; }
+.carte-grattage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.6s ease;
+}
+.carte-grattage canvas.disparait { opacity: 0; pointer-events: none; }
+
+/* ---------- Attrape la street food ---------- */
+.attrape-haut {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #4a423b;
+}
+.attrape-haut b { color: #1a1a1a; font-size: 17px; }
+.attrape-zone {
+    position: relative;
+    height: min(62vh, 480px);
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(#fff3e6, #ffe2c7);
+    touch-action: none;
+}
+.attrape-zone canvas { display: block; width: 100%; height: 100%; }
+.attrape-zone.aie { animation: attrape-aie 0.35s ease; }
+@keyframes attrape-aie { 30% { box-shadow: inset 0 0 0 6px rgba(192, 57, 43, 0.6); transform: translateX(-5px); } 60% { transform: translateX(5px); } }
+.attrape-accueil {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    background: rgba(255, 250, 244, 0.92);
+}
+.attrape-accueil[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .jeu-boite, .jeu-carte.secoue, .attrape-zone.aie { animation: none; }
+}
