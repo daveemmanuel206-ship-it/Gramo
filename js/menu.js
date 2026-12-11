@@ -162,7 +162,9 @@ sectionsEl.addEventListener('click', function(e) {
     if (!carte) return;
     const id = carte.dataset.id;
     if (e.target.closest('.moins')) changerQuantite(id, -1);
-    else changerQuantite(id, +1);   // clic sur "+" ou sur la carte = ajouter
+    else if (e.target.closest('.plus')) changerQuantite(id, +1);         // « + » = ajouter directement
+    else if (typeof ouvrirFiche === 'function') ouvrirFiche(id);        // le reste de la carte = sa fiche (js/fiche.js)
+    else changerQuantite(id, +1);
 });
 
 // "Voir le panier" ouvre l'écran Panier (js/panier.js), d'où l'on paie.

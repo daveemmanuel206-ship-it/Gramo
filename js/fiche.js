@@ -1,0 +1,115 @@
+// ══════════════════════════════════════════════════════════════
+// FICHE D'UN PLAT : quand on touche une carte du menu, une page s'ouvre
+// avec la grande photo, l'histoire du plat (js/histoires.js),
+// sa composition et le bouton pour l'ajouter au panier.
+// Le bouton « + » des cartes ajoute toujours directement, comme avant.
+// Le style est dans flottant.css (partie « FICHE D'UN PLAT »).
+// ══════════════════════════════════════════════════════════════
+(function() {
+    const fiche = document.createElement('div');
+    fiche.className = 'fiche';
+    fiche.hidden = true;
+    fiche.setAttribute('role', 'dialog');
+    fiche.setAttribute('aria-modal', 'true');
+    fiche.setAttribute('aria-labelledby', 'ficheNom');
+    document.body.appendChild(fiche);
+
+    let idOuvert = null;
+    const RETOUR = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    const FLECHE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+    function nomRubrique(cat) {
+        const r = RUBRIQUES.find(function(x) { return x.id === cat; });
+        return r ? r.titre : 'Menu';
+    }
+
+    function htmlBouton(plat) {
+        const qte = panier[plat.id] || 0;
+        if (!qte) {
+            return '<button type="button" class="btn-primary fiche-ajouter" data-fiche="plus">Ajouter au panier · ' + formatPrix(prixFinal(plat)) + '</button>';
+        }
+        return '<div class="fiche-qte">' +
+            '<button type="button" data-fiche="moins" aria-label="Retirer">−</button>' +
+            '<span><b>' + qte + '</b> dans ton panier</span>' +
+            '<button type="button" data-fiche="plus" aria-label="Ajouter">+</button>' +
+            '</div>' +
+            '<a href="#/panier" class="btn-ghost fiche-voir">Voir mon panier</a>';
+    }
+
+    function dessiner(plat) {
+        const h = (typeof HISTOIRES !== 'undefined' && HISTOIRES[plat.id]) || null;
+        let prix = '<span class="fiche-prix">' + formatPrix(prixFinal(plat)) + '</span>';
+        if (plat.promo) prix += ' <s>' + formatPrix(plat.prix) + '</s>';
+
+        fiche.innerHTML =
+            '<div class="fiche-boite">' +
+                '<nav class="fiche-fil" aria-label="Fil d’Ariane">' +
+                    '<button type="button" class="fiche-retour" data-fiche="fermer" aria-label="Retour au menu">' + RETOUR + '</button>' +
+                    '<span>Menu</span>' + FLECHE + '<span>' + nomRubrique(plat.cat) + '</span>' + FLECHE + '<b>' + plat.nom + '</b>' +
+                '</nav>' +
+                '<div class="fiche-corps">' +
+                    '<div class="fiche-photo">' + htmlImage(plat) + '</div>' +
+                    '<div class="fiche-texte">' +
+                        '<div class="fiche-badges">' +
+                            (plat.badge ? '<span class="plat-badge">' + plat.badge + '</span>' : '') +
+                            (plat.promo ? '<span class="plat-badge promo">-' + plat.promo + ' %</span>' : '') +
+                        '</div>' +
+                        '<h2 id="ficheNom">' + plat.nom + '</h2>' +
+                        '<p class="fiche-accroche">' + (h ? h.accroche : (plat.desc || '')) + '</p>' +
+                        (h ? '<p class="fiche-histoire">' + h.histoire + '</p>' : '') +
+                        '<p class="fiche-prix-ligne">' + prix + (plat.kermones ? ' · <span class="plat-kermones">+' + plat.kermones + ' Kermones</span>' : '') + '</p>' +
+                        '<div class="fiche-actions">' + htmlBouton(plat) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                (h && h.compo && h.compo.length ?
+                    '<section class="fiche-compo"><h3>La composition</h3><ul>' +
+                    h.compo.map(function(c) { return '<li>' + c + '</li>'; }).join('') + '</ul></section>' : '') +
+                (plat.cat === 'alcool' ? '<p class="menu-note">Réservé aux plus de 18 ans. L’abus d’alcool est dangereux pour la santé.</p>' : '') +
+            '</div>';
+    }
+
+    window.ouvrirFiche = function(id) {
+        const plat = trouverPlat(id);
+        if (!plat || !plat.nom) return;
+        idOuvert = id;
+        dessiner(plat);
+        fiche.hidden = false;
+        fiche.scrollTop = 0;
+        document.body.classList.add('fiche-ouverte');
+        // Le bouton « retour » du téléphone ferme la fiche au lieu de quitter le menu
+        history.pushState({ fiche: id }, '', location.href);
+        const retour = fiche.querySelector('.fiche-retour');
+        if (retour) retour.focus({ preventScroll: true });
+    };
+
+    function fermer(depuisRetour) {
+        if (fiche.hidden) return;
+        fiche.hidden = true;
+        idOuvert = null;
+        document.body.classList.remove('fiche-ouverte');
+        if (!depuisRetour && history.state && history.state.fiche) history.back();
+    }
+
+    fiche.addEventListener('click', function(e) {
+        const b = e.target.closest('[data-fiche]');
+        if (e.target === fiche) return fermer();
+        if (!b) {
+            if (e.target.closest('.fiche-voir')) fermer(true);   // le lien change déjà l'écran
+            return;
+        }
+        const action = b.dataset.fiche;
+        if (action === 'fermer') return fermer();
+        if (action === 'plus') { changerQuantite(idOuvert, +1); if (navigator.vibrate) navigator.vibrate(12); }
+        if (action === 'moins') changerQuantite(idOuvert, -1);
+    });
+
+    // Le panier change (ici ou ailleurs) : on met à jour le bouton de la fiche
+    document.addEventListener('panier:maj', function() {
+        if (!idOuvert) return;
+        const zone = fiche.querySelector('.fiche-actions');
+        if (zone) zone.innerHTML = htmlBouton(trouverPlat(idOuvert));
+    });
+    window.addEventListener('popstate', function() { fermer(true); });
+    window.addEventListener('hashchange', function() { fermer(true); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fermer(); });
+})();

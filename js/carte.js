@@ -21,7 +21,42 @@ function urlCarte(lat, lng, zoom) {
 
 function centrerCarte(lat, lng, zoom) {
     if (mapFrame) mapFrame.src = urlCarte(lat, lng, zoom);
+    ouvrirCarte();
 }
+
+// ---- La carte en plein écran, seulement quand on touche l'icône de localisation ----
+// (elle n'est pas chargée avant : l'accueil reste léger et rapide)
+const carteFenetre = document.createElement('div');
+carteFenetre.className = 'carte-fenetre';
+carteFenetre.hidden = true;
+carteFenetre.setAttribute('role', 'dialog');
+carteFenetre.setAttribute('aria-modal', 'true');
+carteFenetre.setAttribute('aria-label', 'Carte des food trucks GRAMO');
+carteFenetre.innerHTML = '<div class="carte-entete"><b>Nos food trucks à Abidjan</b>' +
+    '<button type="button" class="carte-fermer" aria-label="Fermer la carte"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+document.body.appendChild(carteFenetre);
+const mapWrap = document.getElementById('mapWrap');
+if (mapWrap) carteFenetre.appendChild(mapWrap);
+
+function ouvrirCarte() {
+    if (!carteFenetre.hidden) return;
+    carteFenetre.hidden = false;
+    document.body.classList.add('carte-ouverte');
+    history.pushState({ carte: true }, '', location.href);   // le bouton retour du téléphone ferme la carte
+}
+function fermerCarte(depuisRetour) {
+    if (carteFenetre.hidden) return;
+    carteFenetre.hidden = true;
+    document.body.classList.remove('carte-ouverte');
+    if (!depuisRetour && history.state && history.state.carte) history.back();
+}
+document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-ouvrir-carte]')) ouvrirCarte();
+});
+carteFenetre.querySelector('.carte-fermer').addEventListener('click', function() { fermerCarte(); });
+window.addEventListener('popstate', function() { fermerCarte(true); });
+window.addEventListener('hashchange', function() { fermerCarte(true); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') fermerCarte(); });
 
 // ---- Ta position réelle ----
 // Le téléphone ou le navigateur demande l'autorisation avant de donner la position.

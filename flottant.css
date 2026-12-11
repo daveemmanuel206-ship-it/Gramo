@@ -537,3 +537,211 @@ footer.pied .pied-sante {
 .pied address { display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
 .pied address span { display: flex; align-items: flex-start; gap: 9px; }
 .pied address .ico { width: 17px; height: 17px; margin-top: 1px; color: #ff6b35; }
+
+/* ══════════════════════════════════════════════════════════════
+   FICHE D'UN PLAT (js/fiche.js) : grande photo + histoire du plat
+   Ordinateur : photo à gauche, texte à droite. Téléphone : l'un sous l'autre.
+   ══════════════════════════════════════════════════════════════ */
+.plat[data-id] { cursor: pointer; }
+.fiche {
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    overflow-y: auto;
+    background: #fffaf4;
+    animation: fiche-arrive 0.35s cubic-bezier(.2, .9, .3, 1);
+}
+.fiche[hidden] { display: none; }
+body.fiche-ouverte { overflow: hidden; }
+@keyframes fiche-arrive { from { transform: translateY(40px); opacity: 0; } }
+.fiche-boite { max-width: 1100px; margin: 0 auto; padding: 14px 22px 120px; }
+
+/* Fil d'Ariane : Menu › Plats › Garba */
+.fiche-fil { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #6b6259; }
+.fiche-fil .ico { width: 14px; height: 14px; }
+.fiche-fil b { color: #1a1a1a; }
+.fiche-retour {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 6px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(26, 26, 26, 0.1);
+    color: #1a1a1a;
+    cursor: pointer;
+}
+.fiche-retour .ico { width: 20px; height: 20px; }
+
+.fiche-corps { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; margin-top: 30px; }
+.fiche-photo { display: grid; place-items: center; min-height: 320px; position: relative; }
+.fiche-photo::after {   /* ombre au sol sous le plat qui flotte */
+    content: '';
+    position: absolute;
+    bottom: 34px;
+    width: 55%;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(90, 45, 10, 0.25), rgba(90, 45, 10, 0));
+}
+.fiche-photo img, .fiche-photo .plat-emoji {
+    position: relative;
+    z-index: 1;
+    width: min(340px, 80%);
+    font-size: 150px;
+    text-align: center;
+    filter: drop-shadow(0 18px 18px rgba(90, 45, 10, 0.25));
+    animation: plat-flotte 4s ease-in-out infinite;
+}
+.fiche-badges { display: flex; gap: 6px; margin-bottom: 8px; }
+.fiche-texte h2 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 48px); line-height: 1.05; text-align: left; }
+.fiche-accroche { font-weight: 700; font-size: 17px; color: #1a1a1a; margin-bottom: 14px; }
+.fiche-histoire { font-size: 15.5px; line-height: 1.75; color: #4a423b; margin-bottom: 18px; }
+.fiche-prix-ligne { font-size: 15px; margin-bottom: 18px; }
+.fiche-prix { font-size: 24px; font-weight: 800; color: #ff6b35; }
+.fiche-prix-ligne s { color: #9c9187; }
+
+.fiche-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fiche-ajouter { padding: 15px 28px; font-size: 16px; }
+.fiche-qte {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px;
+    border-radius: 999px;
+    background: #1a1a1a;
+    color: #fff;
+}
+.fiche-qte button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #ff6b35;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.fiche-qte span { font-size: 14px; }
+.fiche-voir { padding: 12px 20px; text-decoration: none; }
+
+.fiche-compo { margin-top: 50px; text-align: center; }
+.fiche-compo h3 { font-size: 24px; margin-bottom: 16px; }
+.fiche-compo ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fiche-compo li {
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(26, 26, 26, 0.07);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .fiche-boite { padding: 12px 18px 130px; }
+    .fiche-corps { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    .fiche-photo { min-height: 230px; }
+    .fiche-photo img, .fiche-photo .plat-emoji { width: min(240px, 70%); font-size: 110px; }
+    .fiche-fil span, .fiche-fil > .ico { display: none; }   /* sur téléphone : juste « ‹  Garba » */
+    .fiche-ajouter { width: 100%; }
+    .fiche-compo { margin-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fiche, .fiche-photo img, .fiche-photo .plat-emoji { animation: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CARTE DES FOOD TRUCKS : cachée, elle s'ouvre en plein écran
+   en touchant l'icône de localisation (en-tête ou accueil)
+   ══════════════════════════════════════════════════════════════ */
+.btn-lieu {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border: 1.5px solid #f0e6dc;
+    border-radius: 50%;
+    background: #fff;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.btn-lieu .ico { width: 21px; height: 21px; }
+.btn-lieu:hover { color: #ff6b35; border-color: #ff6b35; transform: translateY(-2px); }
+header .btn-lieu + .btn-primary { margin-left: 10px; }
+
+.voir-carte {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(520px, 100%);
+    margin: 0 auto 18px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(26, 26, 26, 0.08);
+    text-align: left;
+    font: inherit;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.voir-carte:active { transform: scale(0.98); }
+.voir-carte > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.voir-carte small { color: #6b6259; font-size: 12.5px; }
+.voir-carte-ico {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #ff6b35;
+    color: #fff;
+    animation: lieu-pulse 2.2s ease-out infinite;
+}
+.voir-carte-ico .ico { width: 26px; height: 26px; }
+@keyframes lieu-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.45); }
+    70%, 100% { box-shadow: 0 0 0 14px rgba(255, 107, 53, 0); }
+}
+
+.carte-fenetre {
+    position: fixed;
+    inset: 0;
+    z-index: 9400;
+    display: flex;
+    flex-direction: column;
+    background: #fffaf4;
+    animation: fiche-arrive 0.3s ease;
+}
+.carte-fenetre[hidden] { display: none; }
+body.carte-ouverte { overflow: hidden; }
+.carte-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    font-size: 16px;
+}
+.carte-fermer {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #f0e6dc;
+    color: #1a1a1a;
+    cursor: pointer;
+}
+.carte-fermer .ico { width: 20px; height: 20px; }
+.carte-fenetre .map-wrap { flex: 1; max-width: none; width: 100%; box-shadow: none; margin: 0; border-radius: 0; height: auto; }
+.carte-fenetre .gramo-map { width: 100%; height: 100%; min-height: 0; border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) { .voir-carte-ico, .carte-fenetre { animation: none; } }
