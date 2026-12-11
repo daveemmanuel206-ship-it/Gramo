@@ -13,6 +13,14 @@ body {
     animation: gradientMove 15s ease infinite;
 }
 
+/* Police d'accent pour les titres et le logo : plus costaud, style urbain, pas enfantin */
+h1, h2, h3,
+.logo {
+    font-family: 'Bungee', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+}
+
 @keyframes gradientMove {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }

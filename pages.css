@@ -605,8 +605,63 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
     .tk-client { min-width: 64px; }
     .tk-bulle { font-size: 17px; min-width: 38px; }
 }
+/* ---------- Mon Food Truck : paysages, véhicules, personnages ---------- */
+.tk-paysage { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; width: 100%; height: 78%; }
+.tk-fen { fill: #ffe9a8; opacity: calc(.15 + var(--jour, 0) * .85); transition: opacity 1s linear; }
+.tk-lampe { fill: #ffe066; opacity: calc(var(--jour, 0) * .9); filter: drop-shadow(0 0 6px #ffd600); transition: opacity 1s linear; }
+.tk-lampe.phare { animation: phare 3s ease-in-out infinite; }
+@keyframes phare { 50% { opacity: calc(.2 + var(--jour, 0) * .8); } }
+.tk-etoiles-nuit { position: absolute; inset: 0; z-index: 0; opacity: calc(var(--jour, 0) * 1.2 - .45); transition: opacity 1s linear;
+    background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 34% 9%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 52% 24%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 71% 12%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 88% 28%, #fff 50%, transparent), radial-gradient(1px 1px at 22% 34%, #fff 50%, transparent); }
+.tk-oiseaux { position: absolute; z-index: 1; top: 16%; width: 46px; animation: oiseaux 24s linear infinite; animation-delay: -6s; }
+@keyframes oiseaux { from { left: 110%; transform: translateY(0); } 50% { transform: translateY(14px); } to { left: -15%; transform: translateY(0); } }
+.tk-vagues { animation: vagues 4s linear infinite; }
+@keyframes vagues { to { transform: translateX(20px); } }
+.tk-pirogue { animation: tangue 3.5s ease-in-out infinite; transform-origin: 245px 100px; }
+@keyframes tangue { 50% { transform: translateY(2px) rotate(-2deg); } }
+.tk-vehicule { position: absolute; z-index: 1; top: 18%; height: 54%; width: auto; }
+.tk-vehicule.woro { animation: rouleDroite 11s linear infinite; }
+.tk-vehicule.gbaka { animation: rouleGauche 15s linear infinite; animation-delay: -7s; transform: scaleX(-1); }
+@keyframes rouleDroite { from { left: -20%; } to { left: 110%; } }
+@keyframes rouleGauche { from { left: 110%; } to { left: -25%; } }
+.tk-brille { fill: #fff7c2; animation: brille 1.6s ease-in-out infinite; }
+.tk-brille.b2 { animation-delay: -.8s; }
+@keyframes brille { 50% { opacity: .2; } }
+/* Le truck et les clients passent devant les véhicules */
+.tk-truck, .tk-file { z-index: 3; }
+
+/* Mini paysage dans les cartes de quartier */
+.tk-quartier { position: relative; overflow: hidden; }
+.tk-quartier > :not(.tk-q-mini) { position: relative; z-index: 1; }
+.tk-q-mini { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 60%; opacity: .55; pointer-events: none; }
+
+/* Clients VIP (personnages débloqués) */
+.tk-client.vip > small { color: #8a6200; background: #ffd600; border-radius: 999px; padding: 0 6px; text-shadow: none; }
+.tk-client.vip > svg { filter: drop-shadow(0 0 8px rgba(255, 214, 0, .9)) drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+
+/* Écran Personnages */
+.tk-persos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tk-perso { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px 12px; border-radius: 18px; background: linear-gradient(160deg, #fff6d6, #ffe08a); text-align: center; }
+.tk-perso > svg { width: 84px; height: auto; }
+.tk-perso b { font-size: 14px; }
+.tk-perso small { font-size: 11px; color: #5a4a2a; }
+.tk-perso.verrouille { background: #f1ece6; }
+.tk-perso.verrouille > svg { filter: brightness(0); opacity: .25; }
+.tk-perso.verrouille small { color: #6b6b6b; }
+
+/* Bilan : nouveau personnage débloqué */
+.tk-nouveau-perso { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 14px; border-radius: 18px; background: linear-gradient(120deg, #ffd600, #ff9a3c); text-align: left; animation: clientArrive .6s cubic-bezier(.2,.8,.2,1); }
+.tk-nouveau-perso > svg { width: 64px; height: auto; flex-shrink: 0; }
+.tk-nouveau-perso p { margin: 0; font-size: 13px; }
+.tk-nouveau-perso small { display: block; font-weight: 700; }
+.tk-nouveau-perso b { display: block; font-size: 16px; }
+
 @media (prefers-reduced-motion: reduce) {
-    .tk-nuage, .tk-truck .tk-svg, .tk-fumee i, .truck-entree-camion, .truck-entree-fumee { animation: none; }
+    .tk-nuage, .tk-truck .tk-svg, .tk-fumee i, .truck-entree-camion, .truck-entree-fumee,
+    .tk-oiseaux, .tk-vagues, .tk-pirogue, .tk-vehicule, .tk-brille, .tk-lampe.phare { animation: none; }
+    .tk-vehicule { display: none; }
 }
 
 /* ---------- Bouton retour des pages sans onglet (Pass, Maquis) ---------- */

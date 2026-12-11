@@ -31,12 +31,38 @@
         { nom: 'La camionnette',     file: 3, mult: 1.6,  cout: 2200 },
         { nom: 'Le food truck',      file: 4, mult: 2.1,  cout: 6500 },
         { nom: 'Le méga truck néon', file: 5, mult: 3,    cout: 18000 },
+        { nom: 'Le bus maquis',      file: 5, mult: 3.8,  cout: 45000 },
+        { nom: 'La pirogue roulante', file: 6, mult: 4.8, cout: 110000 },
+        { nom: 'Le palace doré',     file: 6, mult: 6.5,  cout: 260000 },
     ];
     const QUARTIERS = [
         { id: 'uphb',     nom: 'Campus UPHB',        rep: 0,   mult: 1,   ciel: ['#8fd3ff', '#ffe7b8'], sol: '#c9b28f', deco: '🏫' },
         { id: 'yopougon', nom: 'Marché de Yopougon', rep: 25,  mult: 1.3, ciel: ['#ffb36b', '#ffe0a8'], sol: '#b9875a', deco: '🛍️' },
         { id: 'plateau',  nom: 'Le Plateau',         rep: 70,  mult: 1.7, ciel: ['#6aa8ff', '#d6e8ff'], sol: '#9aa3ad', deco: '🏢' },
         { id: 'assinie',  nom: 'Plage d’Assinie',    rep: 150, mult: 2.4, ciel: ['#43c6ff', '#fff3c4'], sol: '#f2d59b', deco: '🌴' },
+        { id: 'cocody',   nom: 'Cocody Riviera',     rep: 250, mult: 3.2, ciel: ['#7fc8ff', '#ffd9c2'], sol: '#a99c8a', deco: '🏡' },
+        { id: 'bassam',   nom: 'Grand-Bassam',       rep: 400, mult: 4.2, ciel: ['#5ec2ff', '#ffe6a8'], sol: '#e9cf98', deco: '🏛️' },
+    ];
+    // Personnages à débloquer : une fois débloqués, ils passent de temps en temps
+    // commander au truck (couronne dorée) et paient beaucoup plus.
+    // cond : { jours: n } services joués, { etoiles: n } étoiles gagnées, { truck: n } niveau de truck.
+    const PERSOS = [
+        { id: 'tonton', nom: 'Tonton Bakary', titre: 'Le vieux sage du quartier', cond: { jours: 3 }, paie: 1.8,
+          avatar: { presentation: 'masculin', coiffure: 'ras', cheveux: '#9E9E9E', peau: '#5C3317', tenue: 'boubou', couleurTenue: '#7C3AED', tete: 'chapeau', geste: 'hoche' } },
+        { id: 'awa', nom: 'Awa la major', titre: 'Première de sa promo', cond: { etoiles: 10 }, paie: 1.9,
+          avatar: { presentation: 'feminin', coiffure: 'box_braids', peau: '#7A4A24', tenue: 'cardigan', couleurTenue: '#2962FF', lunettes: 'rondes', sac: 'sac_dos', geste: 'coucou' } },
+        { id: 'junior', nom: 'Junior Moto', titre: 'Le livreur le plus rapide de Yop', cond: { truck: 2 }, paie: 2,
+          avatar: { presentation: 'masculin', coiffure: 'degrade_haut', peau: '#6B3E1F', tenue: 'blouson', couleurTenue: '#FF6B2B', tete: 'casquette', geste: 'pouce' } },
+        { id: 'nadia', nom: 'Nadia Story', titre: 'Influenceuse food', cond: { jours: 12 }, paie: 2.2,
+          avatar: { presentation: 'feminin', coiffure: 'queue', peau: '#8B5A2B', tenue: 'crop_top', couleurTenue: '#E91E63', lunettes: 'soleil', sac: 'sac_main', bijoux: ['creoles'], geste: 'bisou' } },
+        { id: 'didi', nom: 'Didi l’Éléphant', titre: 'Attaquant des Éléphants', cond: { etoiles: 35 }, paie: 2.5,
+          avatar: { presentation: 'masculin', coiffure: 'cornrows', peau: '#4A2A14', tenue: 'maillot', couleurTenue: '#FF8200', bijoux: ['chaine'], geste: 'victoire' } },
+        { id: 'chef', nom: 'Chef Kouamé', titre: 'Grand chef étoilé', cond: { truck: 4 }, paie: 2.6,
+          avatar: { presentation: 'masculin', coiffure: 'courts', peau: '#5C3317', tenue: 'veste_cuisine', couleurTenue: '#FFFFFF', tete: 'toque', geste: 'pouce' } },
+        { id: 'queen', nom: 'Queen Aya', titre: 'Star du coupé-décalé', cond: { etoiles: 80 }, paie: 3,
+          avatar: { presentation: 'feminin', coiffure: 'twist_out', peau: '#7A4A24', tenue: 'robe', couleurTenue: '#FFD600', tete: 'diademe', bijoux: ['collier', 'creoles'], geste: 'danse' } },
+        { id: 'patron', nom: 'Le Grand Patron', titre: 'Client mystère ultra VIP', cond: { etoiles: 200 }, paie: 4,
+          avatar: { presentation: 'masculin', coiffure: 'waves', peau: '#4A2A14', tenue: 'costume', couleurTenue: '#111111', couAcc: 'noeud', lunettes: 'aviateur', bijoux: ['montre'], geste: 'hoche' } },
     ];
     const AMELIOS = {
         equip:   { nom: 'Équipement', e: '🔥', desc: 'Préparation 12 % plus rapide', max: 8, base: 300, fois: 1.7 },
@@ -49,7 +75,7 @@
     const COULEURS = ['#FF6B35', '#2962FF', '#00A86B', '#E91E63', '#FFD600', '#7C3AED', '#1A1A1A', '#FF3B5C', '#00BCD4'];
 
     // ---------- Sauvegarde ----------
-    const DEFAUT = { argent: 0, etoiles: 0, truck: 0, recettes: ['garba', 'bissap'], equip: 0, ambiance: 0, aide: 0, quartier: 'uphb', record: 0, jours: 0, vu: Date.now() };
+    const DEFAUT = { argent: 0, etoiles: 0, truck: 0, recettes: ['garba', 'bissap'], equip: 0, ambiance: 0, aide: 0, quartier: 'uphb', record: 0, jours: 0, persos: [], vu: Date.now() };
     let S = Object.assign({}, DEFAUT, lire());
     function lire() { try { return JSON.parse(localStorage.getItem('gramoTruck')) || {}; } catch (e) { return {}; } }
     function sauver() { S.vu = Date.now(); try { localStorage.setItem('gramoTruck', JSON.stringify(S)); } catch (e) {} }
@@ -60,11 +86,34 @@
     function recette(id) { return RECETTES.find(function(r) { return r.id === id; }); }
     function vibrer(m) { try { if (navigator.vibrate) navigator.vibrate(m); } catch (e) {} }
 
+    // ---------- Personnages à débloquer ----------
+    function persoAtteint(p) {
+        if (p.cond.jours) return S.jours >= p.cond.jours;
+        if (p.cond.etoiles) return S.etoiles >= p.cond.etoiles;
+        if (p.cond.truck) return S.truck >= p.cond.truck;
+        return false;
+    }
+    function texteCondition(p) {
+        if (p.cond.jours) return 'Joue ' + p.cond.jours + ' services (' + Math.min(S.jours, p.cond.jours) + '/' + p.cond.jours + ')';
+        if (p.cond.etoiles) return 'Gagne ' + p.cond.etoiles + ' ⭐ (' + Math.min(S.etoiles, p.cond.etoiles) + '/' + p.cond.etoiles + ')';
+        return 'Achète ' + TRUCKS[p.cond.truck].nom;
+    }
+    // Ajoute les personnages qui viennent d'être atteints et renvoie la liste des nouveaux
+    function debloquerPersos() {
+        const nouveaux = PERSOS.filter(function(p) { return !S.persos.includes(p.id) && persoAtteint(p); });
+        nouveaux.forEach(function(p) { S.persos.push(p.id); });
+        if (nouveaux.length) sauver();
+        return nouveaux;
+    }
+    function avatarPerso(p, geste) {
+        return dessinerAvatar(AV.migrer(p.avatar), { cadrage: 'entier', geste: geste || 'vie', sansFond: true });
+    }
+
     // ---------- Dessin du truck (SVG) selon son niveau ----------
     function svgTruck(niv) {
-        const l = [150, 170, 200, 230, 250][niv];       // largeur de la caisse
+        const l = [150, 170, 200, 230, 250, 260, 240, 260][niv];       // largeur de la caisse
         const x0 = (280 - l) / 2;
-        const couleur = ['#c98b5a', '#ff9a3c', '#ff6b35', '#ff6b35', '#2d2d2d'][niv];
+        const couleur = ['#c98b5a', '#ff9a3c', '#ff6b35', '#ff6b35', '#2d2d2d', '#00a86b', '#9c6b3f', '#d4af37'][niv];
         const roues = niv === 0 ? [[x0 + l / 2, 18]] : niv === 1 ? [[x0 + 30, 15], [x0 + l - 30, 15]] : [[x0 + 45, 18], [x0 + l - 45, 18]];
         let s = '<svg viewBox="0 0 280 200" class="tk-svg" aria-hidden="true">';
         s += '<ellipse cx="140" cy="192" rx="' + (l / 2 + 10) + '" ry="6" fill="rgba(0,0,0,.18)"/>';
@@ -75,15 +124,34 @@
                  '<path d="M70 52 Q140 0 210 52 Z" fill="#ff6b35"/><path d="M93 52 Q140 10 117 52 M163 52 Q140 10 187 52" fill="#ffd600"/>';
         } else {
             const haut = niv >= 2 ? 50 : 80;
+            if (niv === 5) {   // bus maquis : étage avec fenêtres et enseigne
+                s += '<rect x="' + (x0 + 10) + '" y="6" width="' + (l - 20) + '" height="50" rx="12" fill="#00895a"/>';
+                for (let i = 0; i < 5; i++) s += '<rect x="' + (x0 + 22 + i * 45) + '" y="14" width="34" height="20" rx="4" fill="#bfe9ff"/>';
+                s += '<rect x="' + (x0 + 70) + '" y="38" width="' + (l - 140) + '" height="14" rx="5" fill="#ffd600"/>' +
+                     '<text x="140" y="49" text-anchor="middle" font-size="11" font-weight="900" fill="#1a1a1a" font-family="Poppins, sans-serif">MAQUIS GRAMO</text>';
+            }
+            if (niv === 6) {   // pirogue roulante : proue et poupe en pointe, vagues peintes
+                s += '<path d="M' + (x0 + 6) + ' 172 L' + (x0 - 22) + ' 112 L' + (x0 + 20) + ' 120 Z" fill="#7a4a24"/>' +
+                     '<path d="M' + (x0 + l - 6) + ' 172 L' + (x0 + l + 22) + ' 112 L' + (x0 + l - 20) + ' 120 Z" fill="#7a4a24"/>' +
+                     '<line x1="140" y1="' + haut + '" x2="140" y2="8" stroke="#6b4423" stroke-width="4"/>' +
+                     '<path d="M142 10 L184 22 L142 34 Z" fill="#ff6b35"/>';
+            }
             s += '<rect x="' + x0 + '" y="' + haut + '" width="' + l + '" height="' + (172 - haut) + '" rx="14" fill="' + couleur + '"/>';
+            if (niv === 6) s += '<path d="M' + x0 + ' 160 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#43c6ff" stroke-width="5"/>';
+            if (niv === 7) s += '<rect x="' + (x0 + 4) + '" y="' + (haut + 4) + '" width="' + (l - 8) + '" height="' + (164 - haut) + '" rx="11" fill="none" stroke="#fff7c2" stroke-width="3"/>';
             // comptoir ouvert
             s += '<rect x="' + (x0 + 18) + '" y="' + (haut + 22) + '" width="' + (l - 36) + '" height="52" rx="6" fill="#3a2a1e"/>' +
                  '<rect x="' + (x0 + 12) + '" y="' + (haut + 72) + '" width="' + (l - 24) + '" height="8" rx="3" fill="#e8e1d6"/>';
             // auvent rayé
             const n = Math.round((l - 20) / 20);
-            for (let i = 0; i < n; i++) s += '<path d="M' + (x0 + 10 + i * 20) + ' ' + (haut + 6) + ' h20 v14 q-10 8 -20 0 z" fill="' + (i % 2 ? '#fff' : (niv === 4 ? '#ff3b5c' : '#00a86b')) + '"/>';
+            for (let i = 0; i < n; i++) s += '<path d="M' + (x0 + 10 + i * 20) + ' ' + (haut + 6) + ' h20 v14 q-10 8 -20 0 z" fill="' + (i % 2 ? '#fff' : ({ 4: '#ff3b5c', 5: '#ff6b35', 6: '#2962ff', 7: '#b71c1c' }[niv] || '#00a86b')) + '"/>';
             if (niv >= 2) s += '<rect x="' + (x0 + l - 34) + '" y="' + (haut + 84) + '" width="22" height="34" rx="4" fill="rgba(255,255,255,.25)"/>';   // porte
-            if (niv >= 3) s += '<rect x="' + (x0 + 40) + '" y="' + (haut - 26) + '" width="' + (l - 80) + '" height="24" rx="8" fill="#ffd600"/><text x="140" y="' + (haut - 9) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#2d2d2d" font-family="Poppins, sans-serif">GRAMO</text>';
+            if (niv === 7) {   // palace doré : couronne et étincelles
+                s += '<path d="M112 46 L118 18 L130 34 L140 10 L150 34 L162 18 L168 46 Z" fill="#ffd600" stroke="#b8860b" stroke-width="2"/>' +
+                     '<text x="' + (x0 + 8) + '" y="' + (haut + 18) + '" font-size="16" class="tk-brille">✦</text>' +
+                     '<text x="' + (x0 + l - 22) + '" y="' + (haut + 30) + '" font-size="12" class="tk-brille b2">✦</text>';
+            }
+            if (niv >= 3 && niv !== 5 && niv !== 7) s += '<rect x="' + (x0 + 40) + '" y="' + (haut - 26) + '" width="' + (l - 80) + '" height="24" rx="8" fill="#ffd600"/><text x="140" y="' + (haut - 9) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#2d2d2d" font-family="Poppins, sans-serif">GRAMO</text>';
             if (niv === 4) {   // néons + enceinte
                 s += '<rect x="' + (x0 + 4) + '" y="' + (haut + 2) + '" width="' + (l - 8) + '" height="' + (166 - haut) + '" rx="12" fill="none" stroke="#ff4ecd" stroke-width="3" class="tk-neon"/>' +
                      '<rect x="' + (x0 - 18) + '" y="128" width="20" height="34" rx="4" fill="#1a1a1a"/><circle cx="' + (x0 - 8) + '" cy="138" r="5" fill="#555"/><circle cx="' + (x0 - 8) + '" cy="153" r="6" fill="#555" class="tk-hp"/>';
@@ -101,9 +169,21 @@
         const nb = Math.random() < 0.45 ? 1 : Math.random() < 0.75 ? 2 : 3;
         const commande = [];
         for (let i = 0; i < nb; i++) commande.push(hasard(S.recettes));
-        const patience = (22 + S.ambiance * 3 - Math.min(8, S.jours * 0.3)) * (nb === 3 ? 1.3 : 1);
-        const avatar = AV.migrer({ coiffure: hasard(COIFFURES), peau: hasard(PEAUX), couleurTenue: hasard(COULEURS), couleurBas: hasard(COULEURS), geste: 'coucou' });
-        return { id: Math.random().toString(36).slice(2), nom: hasard(PRENOMS), commande: commande, recu: commande.map(function() { return false; }),
+        let patience = (22 + S.ambiance * 3 - Math.min(8, S.jours * 0.3)) * (nb === 3 ? 1.3 : 1);
+        let avatar = AV.migrer({ coiffure: hasard(COIFFURES), peau: hasard(PEAUX), couleurTenue: hasard(COULEURS), couleurBas: hasard(COULEURS), geste: 'coucou' });
+        let nom = hasard(PRENOMS);
+        // De temps en temps, un personnage débloqué (pas déjà dans la file) vient commander
+        const vips = PERSOS.filter(function(p) {
+            return S.persos.includes(p.id) && !P.clients.some(function(c) { return c.vip && c.vip.id === p.id; });
+        });
+        let vip = null;
+        if (vips.length && Math.random() < 0.15) {
+            vip = hasard(vips);
+            avatar = AV.migrer(Object.assign({}, vip.avatar, { geste: 'coucou' }));
+            nom = vip.nom;
+            patience *= 1.25;
+        }
+        return { id: Math.random().toString(36).slice(2), nom: nom, vip: vip, commande: commande, recu: commande.map(function() { return false; }),
                  patience: patience, reste: patience, avatar: avatar, el: null };
     }
 
@@ -178,9 +258,9 @@
     function ajouterClient(c) {
         P.clients.push(c);
         const el = document.createElement('div');
-        el.className = 'tk-client arrive';
+        el.className = 'tk-client arrive' + (c.vip ? ' vip' : '');
         el.innerHTML = '<div class="tk-bulle">' + c.commande.map(function(id, i) { return '<span data-i="' + i + '">' + recette(id).e + '</span>'; }).join('') + '<i class="tk-jauge"></i></div>' +
-            dessinerAvatar(c.avatar, { cadrage: 'entier', geste: 'vie', sansFond: true }) + '<small>' + c.nom + '</small>';
+            dessinerAvatar(c.avatar, { cadrage: 'entier', geste: 'vie', sansFond: true }) + '<small>' + (c.vip ? '👑 ' : '') + c.nom + '</small>';
         c.el = el;
         ecran.querySelector('.tk-file').appendChild(el);
         servirVitrine();
@@ -234,12 +314,12 @@
             const ratio = Math.max(0, c.reste / c.patience);
             P.combo++;
             P.comboMax = Math.max(P.comboMax, P.combo);
-            const mult = TRUCKS[S.truck].mult * quartier().mult;
+            const mult = TRUCKS[S.truck].mult * quartier().mult * (c.vip ? c.vip.paie : 1);   // un VIP paie plus
             const pourboire = Math.round(base * mult * ratio * 0.5 * (1 + Math.min(P.combo, 10) * 0.1));
             const gain = Math.round(base * mult) + pourboire;
             P.gains += gain; P.pourboires += pourboire; P.servis++;
             c.el.classList.add('content');
-            texteFlottant(c.el, '+' + F(gain) + (P.combo >= 3 ? '  🔥×' + P.combo : ''), pourboire > base * 0.3 ? 'gros' : '');
+            texteFlottant(c.el, (c.vip ? '👑 ' : '') + '+' + F(gain) + (P.combo >= 3 ? '  🔥×' + P.combo : ''), c.vip || pourboire > base * 0.3 ? 'gros' : '');
             vibrer(15);
         } else {
             P.combo = 0; P.perdus++;
@@ -314,6 +394,7 @@
         if (record) S.record = P.gains;
         sauver();
         P = null;
+        r.nouveaux = debloquerPersos();
         rendreBilan(r, record);
     }
 
@@ -323,10 +404,129 @@
             '<span class="tk-titre"><b>Mon Food Truck</b><small>' + quartier().deco + ' ' + quartier().nom + '</small></span>' +
             '<span class="tk-porte"><b class="tk-argent">' + F(S.argent) + '</b><small>⭐ ' + S.etoiles + '</small></span></div>';
     }
+    // ---------- Paysages des quartiers (SVG, repère 400 × 140, le sol est en bas) ----------
+    // Les fenêtres et lampadaires (classes tk-fen / tk-lampe) s'allument quand le soir tombe (--jour, voir pages.css).
+    function fenetres(x, y, w, h, cols, rangs) {
+        let s = '';
+        const pw = w / cols, ph = h / rangs;
+        for (let c = 0; c < cols; c++) for (let r = 0; r < rangs; r++) {
+            s += '<rect class="tk-fen" x="' + (x + c * pw + pw * 0.25).toFixed(1) + '" y="' + (y + r * ph + ph * 0.25).toFixed(1) + '" width="' + (pw * 0.5).toFixed(1) + '" height="' + (ph * 0.45).toFixed(1) + '" rx="1"/>';
+        }
+        return s;
+    }
+    function immeuble(x, w, h, couleur, cols, rangs) {
+        return '<rect x="' + x + '" y="' + (140 - h) + '" width="' + w + '" height="' + h + '" fill="' + couleur + '"/>' + fenetres(x, 140 - h + 4, w, h - 8, cols, rangs);
+    }
+    function palmier(x, h, sens) {
+        const s = sens || 1, top = 140 - h;
+        let p = '<path d="M' + x + ' 140 Q' + (x + 8 * s) + ' ' + (140 - h / 2) + ' ' + (x + 4 * s) + ' ' + top + '" stroke="#7a5230" stroke-width="5" fill="none" stroke-linecap="round"/>';
+        [[-30, 8], [-16, -6], [0, -12], [16, -6], [30, 8]].forEach(function(f) {
+            p += '<path d="M' + (x + 4 * s) + ' ' + top + ' Q' + (x + 4 * s + f[0] * 0.6) + ' ' + (top + f[1] - 10) + ' ' + (x + 4 * s + f[0]) + ' ' + (top + f[1] + 6) + '" stroke="#2e8b57" stroke-width="6" fill="none" stroke-linecap="round"/>';
+        });
+        return p;
+    }
+    function arbre(x, r) {
+        return '<rect x="' + (x - 3) + '" y="' + (140 - r * 1.6) + '" width="6" height="' + (r * 1.6) + '" fill="#7a5230"/>' +
+            '<circle cx="' + x + '" cy="' + (140 - r * 1.9) + '" r="' + r + '" fill="#3f9b52"/><circle cx="' + (x - r * 0.6) + '" cy="' + (140 - r * 1.5) + '" r="' + (r * 0.7) + '" fill="#4caf63"/>';
+    }
+    function lampadaire(x) {
+        return '<rect x="' + (x - 1.5) + '" y="96" width="3" height="44" fill="#3a3a3a"/><path d="M' + x + ' 97 q8 -4 12 2" stroke="#3a3a3a" stroke-width="3" fill="none"/>' +
+            '<circle class="tk-lampe" cx="' + (x + 12) + '" cy="101" r="7"/><circle cx="' + (x + 12) + '" cy="100" r="2.5" fill="#fff4c2"/>';
+    }
+    function villa(x, w, couleur) {
+        return '<rect x="' + x + '" y="98" width="' + w + '" height="42" fill="' + couleur + '"/>' +
+            '<path d="M' + (x - 6) + ' 100 L' + (x + w / 2) + ' 76 L' + (x + w + 6) + ' 100 Z" fill="#c4553b"/>' +
+            fenetres(x + 4, 104, w - 8, 16, 3, 1) + '<rect x="' + (x + w / 2 - 6) + '" y="122" width="12" height="18" fill="#7a4a24"/>';
+    }
+    function maisonColoniale(x, w, couleur) {
+        return '<rect x="' + x + '" y="80" width="' + w + '" height="60" fill="' + couleur + '"/>' +
+            '<path d="M' + (x - 4) + ' 82 L' + (x + 8) + ' 70 L' + (x + w - 8) + ' 70 L' + (x + w + 4) + ' 82 Z" fill="#8b3a2b"/>' +
+            fenetres(x + 2, 84, w - 4, 52, 3, 2) +
+            '<path d="M' + x + ' 110 H' + (x + w) + '" stroke="#5a3b26" stroke-width="2.5"/>' +
+            '<path d="M' + x + ' 104 H' + (x + w) + ' M' + (x + 6) + ' 104 V110 M' + (x + w / 2) + ' 104 V110 M' + (x + w - 6) + ' 104 V110" stroke="#5a3b26" stroke-width="1.5"/>';
+    }
+    const PAYSAGES = {
+        uphb: function() {
+            let s = '<path d="M0 96 Q60 72 130 88 T260 80 T400 92 V140 H0Z" fill="#7fb38a" opacity=".55"/>';
+            s += '<rect x="60" y="80" width="170" height="60" fill="#efe3cf"/><path d="M52 82 L145 54 L238 82 Z" fill="#e2d2b5"/>';
+            for (let i = 0; i < 8; i++) s += '<rect x="' + (72 + i * 20) + '" y="86" width="8" height="54" fill="#ffffff"/>';
+            s += '<text x="145" y="77" text-anchor="middle" font-size="8" font-weight="700" fill="#8a7650" font-family="Poppins, sans-serif">UNIVERSITÉ</text>' +
+                 '<line x1="145" y1="54" x2="145" y2="30" stroke="#555" stroke-width="2"/><rect x="146" y="30" width="6" height="12" fill="#ff8200"/><rect x="152" y="30" width="6" height="12" fill="#ffffff"/><rect x="158" y="30" width="6" height="12" fill="#009a44"/>';
+            s += arbre(22, 14) + arbre(262, 16) + arbre(300, 12) + immeuble(320, 70, 44, '#d8c3a0', 3, 2) + lampadaire(244) + lampadaire(372);
+            return s;
+        },
+        yopougon: function() {
+            const maisons = [['#f4b183', 48], ['#9fd3c7', 36], ['#f7d774', 44], ['#e8a0bf', 32], ['#b5d99c', 46], ['#a0c4ff', 38], ['#f4b183', 42]];
+            let s = '';
+            maisons.forEach(function(m, i) { s += immeuble(i * 58, 52, m[1] + 20, m[0], 2, 1); });
+            s += '<path d="M0 60 Q200 82 400 60" stroke="#555" stroke-width="1" fill="none"/>';
+            const fanions = ['#ff6b35', '#ffd600', '#00a86b', '#e91e63', '#2962ff'];
+            for (let i = 0; i < 16; i++) {
+                const x = 12 + i * 25, y = 60 + 22 * Math.sin(Math.PI * x / 400);
+                s += '<path d="M' + (x - 5) + ' ' + y.toFixed(1) + ' L' + (x + 5) + ' ' + y.toFixed(1) + ' L' + x + ' ' + (y + 10).toFixed(1) + ' Z" fill="' + fanions[i % 5] + '"/>';
+            }
+            const parasols = ['#ff6b35', '#00a86b', '#e91e63', '#ffd600'];
+            [20, 115, 210, 305].forEach(function(x, i) {
+                s += '<rect x="' + (x + 38) + '" y="96" width="3" height="20" fill="#6b4423"/>' +
+                     '<path d="M' + x + ' 100 Q' + (x + 40) + ' 76 ' + (x + 80) + ' 100 Z" fill="' + parasols[i] + '"/>' +
+                     '<rect x="' + x + '" y="114" width="80" height="6" fill="#8b5a2b"/><rect x="' + (x + 6) + '" y="120" width="4" height="20" fill="#6b4423"/><rect x="' + (x + 70) + '" y="120" width="4" height="20" fill="#6b4423"/>';
+                for (let k = 0; k < 6; k++) s += '<circle cx="' + (x + 10 + k * 12) + '" cy="110" r="4.5" fill="' + ['#ff9f1c', '#e63946', '#ffd166', '#6ab04c'][(k + i) % 4] + '"/>';
+            });
+            return s;
+        },
+        plateau: function() {
+            let s = '';
+            [[0, 60, 70], [55, 40, 90], [150, 50, 60], [215, 45, 100], [300, 60, 75], [365, 40, 85]].forEach(function(b) {
+                s += '<rect x="' + b[0] + '" y="' + (140 - b[2]) + '" width="' + b[1] + '" height="' + b[2] + '" fill="#9db3d1" opacity=".7"/>';
+            });
+            s += immeuble(18, 42, 94, '#3e5a80', 3, 9) + immeuble(70, 50, 70, '#56739a', 4, 6);
+            s += '<path d="M128 140 L175 56 L222 140 Z" fill="#c9a96b"/>';
+            for (let y = 70; y < 140; y += 10) { const d = (y - 56) * 47 / 84; s += '<line x1="' + (175 - d) + '" y1="' + y + '" x2="' + (175 + d) + '" y2="' + y + '" stroke="#a88a52" stroke-width="1.5"/>'; }
+            s += immeuble(236, 38, 110, '#2f4a6e', 3, 11) + '<line x1="255" y1="30" x2="255" y2="14" stroke="#2f4a6e" stroke-width="2"/><circle cx="255" cy="13" r="2" fill="#ff3b5c"/>';
+            s += immeuble(286, 54, 80, '#4d6b91', 4, 7) + immeuble(350, 46, 98, '#37557b', 3, 9);
+            return s;
+        },
+        assinie: function() {
+            let s = '<rect x="0" y="86" width="400" height="54" fill="#1aa3d9"/><rect x="0" y="86" width="400" height="3" fill="#7fd6f5"/>';
+            s += '<g class="tk-vagues"><path d="M-40 104 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".6"/>' +
+                 '<path d="M-40 122 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".45"/></g>';
+            s += '<g class="tk-pirogue"><path d="M210 98 Q245 110 280 98 Z" fill="#7a4a24"/><line x1="245" y1="99" x2="245" y2="78" stroke="#6b4423" stroke-width="2"/><path d="M246 79 L264 92 L246 92 Z" fill="#ffffff"/></g>';
+            s += '<path d="M300 140 L300 100" stroke="#6b4423" stroke-width="3"/><path d="M274 104 Q300 82 326 104 Z" fill="#ff6b35"/><path d="M287 104 Q300 86 300 104 M313 104 Q300 86 300 104" fill="#ffd600"/>';
+            s += palmier(40, 84) + palmier(92, 62, -1) + palmier(360, 90, -1);
+            return s;
+        },
+        cocody: function() {
+            let s = '<path d="M0 92 Q100 70 200 86 T400 80 V140 H0Z" fill="#6aa86f" opacity=".5"/><rect x="0" y="96" width="400" height="20" fill="#5fb8d8" opacity=".85"/>';
+            s += villa(20, 72, '#fff4e0') + arbre(112, 12) + villa(130, 62, '#f7e1c8') + palmier(214, 74) + villa(232, 80, '#fdf0d5') + arbre(330, 14) + villa(346, 50, '#ffe8d6');
+            s += '<rect x="0" y="130" width="400" height="10" rx="5" fill="#4f9a5a"/>' + lampadaire(120) + lampadaire(322);
+            return s;
+        },
+        bassam: function() {
+            let s = '<rect x="0" y="88" width="400" height="20" fill="#2bb3e6"/>';
+            s += maisonColoniale(14, 70, '#f6d36b') + maisonColoniale(96, 64, '#f4a6a0') + palmier(176, 70) + maisonColoniale(196, 72, '#9ad1d4') + maisonColoniale(280, 60, '#fff0d9');
+            s += '<path d="M356 140 L362 50 L378 50 L384 140 Z" fill="#ffffff"/><path d="M359 100 L381 100 L382 116 L358 116 Z M361 66 L379 66 L380 82 L360 82 Z" fill="#e53935"/>' +
+                 '<rect x="358" y="40" width="24" height="10" fill="#3a3a3a"/><circle class="tk-lampe phare" cx="370" cy="45" r="9"/>';
+            return s;
+        },
+    };
+    function svgPaysage(id, classe) {
+        return '<svg class="' + (classe || 'tk-paysage') + '" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + (PAYSAGES[id] || PAYSAGES.uphb)() + '</svg>';
+    }
+    // Véhicules qui passent sur la route : woro-woro (taxi orange) et gbaka (minibus)
+    const WORO = '<svg viewBox="0 0 64 30" class="tk-vehicule woro" aria-hidden="true"><path d="M4 20 V14 Q6 10 14 10 L20 4 H42 L50 10 Q60 11 60 16 V20 Z" fill="#ff8a00"/><path d="M22 6 H32 V11 H17 Z M35 6 H41 L47 11 H35 Z" fill="#cfefff"/><rect x="4" y="15" width="56" height="2" fill="#1a1a1a" opacity=".25"/><circle cx="16" cy="22" r="5" fill="#222"/><circle cx="48" cy="22" r="5" fill="#222"/><circle cx="16" cy="22" r="2" fill="#bbb"/><circle cx="48" cy="22" r="2" fill="#bbb"/></svg>';
+    const GBAKA = '<svg viewBox="0 0 80 34" class="tk-vehicule gbaka" aria-hidden="true"><rect x="3" y="4" width="72" height="22" rx="5" fill="#00a86b"/><rect x="3" y="16" width="72" height="4" fill="#ffd600"/>' +
+        '<rect x="10" y="7" width="12" height="8" rx="2" fill="#cfefff"/><rect x="26" y="7" width="12" height="8" rx="2" fill="#cfefff"/><rect x="42" y="7" width="12" height="8" rx="2" fill="#cfefff"/><rect x="58" y="7" width="13" height="8" rx="2" fill="#cfefff"/>' +
+        '<circle cx="18" cy="27" r="5" fill="#222"/><circle cx="62" cy="27" r="5" fill="#222"/></svg>';
+
     function decor() {
         const q = quartier();
-        return '<div class="tk-ciel" style="--c1:' + q.ciel[0] + ';--c2:' + q.ciel[1] + '"><span class="tk-soleil"></span><span class="tk-nuage n1">☁️</span><span class="tk-nuage n2">☁️</span>' +
-            '<div class="tk-ville tk-' + q.id + '"></div></div><div class="tk-sol" style="--sol:' + q.sol + '"></div>';
+        return '<div class="tk-ciel" style="--c1:' + q.ciel[0] + ';--c2:' + q.ciel[1] + '">' +
+                '<span class="tk-etoiles-nuit"></span><span class="tk-soleil"></span>' +
+                '<span class="tk-nuage n1">☁️</span><span class="tk-nuage n2">☁️</span>' +
+                '<svg class="tk-oiseaux" viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10 q5 -6 10 0 q5 -6 10 0 M30 6 q4 -5 8 0 q4 -5 8 0" stroke="#2d2d2d" stroke-width="1.6" fill="none"/></svg>' +
+                svgPaysage(q.id) +
+            '</div>' +
+            '<div class="tk-sol" style="--sol:' + q.sol + '">' + WORO + GBAKA + '</div>';
     }
 
     function rendreAccueil() {
@@ -336,11 +536,23 @@
                 '<div class="tk-truck niv' + S.truck + '">' + svgTruck(S.truck) + '<span class="tk-fumee"><i></i><i></i><i></i></span></div>' +
             '</div>' +
             '<div class="tk-panneau">' +
-                '<h2>' + t.nom + ' <small>niv. ' + (S.truck + 1) + '/5</small></h2>' +
+                '<h2>' + t.nom + ' <small>niv. ' + (S.truck + 1) + '/' + TRUCKS.length + '</small></h2>' +
                 '<p class="tk-info">Jour ' + (S.jours + 1) + ' · record ' + F(S.record) + ' · ' + S.recettes.length + ' recettes</p>' +
                 '<button type="button" class="tk-jouer" data-action="jouer">▶ Ouvrir le service</button>' +
-                '<div class="tk-onglets"><button type="button" data-action="boutique">🛠 Boutique</button><button type="button" data-action="quartiers">🗺 Quartiers</button><button type="button" data-action="aide">❓ Comment jouer</button></div>' +
+                '<div class="tk-onglets"><button type="button" data-action="boutique">🛠 Boutique</button><button type="button" data-action="quartiers">🗺 Quartiers</button><button type="button" data-action="persos">👑 Personnages <small>' + S.persos.length + '/' + PERSOS.length + '</small></button><button type="button" data-action="aide">❓ Comment jouer</button></div>' +
             '</div></div>';
+    }
+
+    function rendrePersos() {
+        let h = '<div class="tk">' + entete(S.jours > 0) + '<div class="tk-panneau tk-boutique"><h2>👑 Personnages</h2>' +
+            '<p class="tk-info">Débloque des personnages : ils passent de temps en temps à ton truck, avec une couronne, et paient bien plus que les autres clients.</p><div class="tk-persos">';
+        PERSOS.forEach(function(p) {
+            const ok = S.persos.includes(p.id);
+            h += '<div class="tk-perso' + (ok ? '' : ' verrouille') + '">' + avatarPerso(p) +
+                '<b>' + (ok ? p.nom : '???') + '</b><small>' + (ok ? p.titre + ' · paie ×' + p.paie : '🔒 ' + texteCondition(p)) + '</small></div>';
+        });
+        h += '</div><button type="button" class="tk-jouer" data-action="accueil">Retour à mon truck</button></div></div>';
+        ecran.innerHTML = h;
     }
 
     function rendreJeu() {
@@ -367,10 +579,13 @@
                 (record ? '<p class="tk-record">🏆 Nouveau record !</p>' : '') +
                 '<ul class="tk-stats"><li><b>' + r.servis + '</b>clients servis</li><li><b>' + r.perdus + '</b>partis fâchés</li><li><b>×' + r.comboMax + '</b>meilleur combo</li></ul>' +
                 '<p class="tk-total">+ ' + F(r.gains) + ' <small>dont ' + F(r.pourboires) + ' de pourboires</small></p>' +
+                (r.nouveaux || []).map(function(p) {
+                    return '<div class="tk-nouveau-perso">' + avatarPerso(p, 'victoire') + '<p><small>Nouveau personnage débloqué !</small><b>👑 ' + p.nom + '</b>' + p.titre + '</p></div>';
+                }).join('') +
                 '<button type="button" class="tk-jouer" data-action="jouer">▶ Service suivant</button>' +
                 '<div class="tk-onglets"><button type="button" data-action="boutique">🛠 Boutique</button><button type="button" data-action="accueil">🏠 Mon truck</button></div>' +
             '</div></div>';
-        if (r.etoiles >= 2 || record) confettis();
+        if (r.etoiles >= 2 || record || (r.nouveaux && r.nouveaux.length)) confettis();
     }
 
     function rendreBoutique() {
@@ -378,7 +593,7 @@
         let h = '<div class="tk">' + entete(S.jours > 0) + '<div class="tk-panneau tk-boutique"><h2>🛠 Boutique</h2>';
         h += '<h3>Ton truck</h3>';
         h += prochain ? carte('truck', '🚚', prochain.nom, 'File de ' + prochain.file + ' clients · prix ×' + prochain.mult, prochain.cout, '<span class="tk-apercu">' + svgTruck(S.truck + 1) + '</span>')
-                      : '<p class="tk-max">Tu as le méga truck néon. Respect 😎</p>';
+                      : '<p class="tk-max">Tu as le palace doré, le plus beau truck d’Abidjan. Respect 😎</p>';
         h += '<h3>Recettes</h3><div class="tk-grille">';
         RECETTES.forEach(function(r) {
             const a = S.recettes.includes(r.id);
@@ -405,7 +620,7 @@
         QUARTIERS.forEach(function(q) {
             const ouvert = S.etoiles >= q.rep, actif = q.id === S.quartier;
             h += '<button type="button" class="tk-quartier' + (actif ? ' actif' : '') + (ouvert ? '' : ' ferme') + '" data-quartier="' + q.id + '" style="--c1:' + q.ciel[0] + ';--c2:' + q.ciel[1] + '"' + (ouvert ? '' : ' disabled') + '>' +
-                '<span class="tk-q-deco">' + (ouvert ? q.deco : '🔒') + '</span><b>' + q.nom + '</b><small>' + (ouvert ? 'Gains ×' + q.mult + (actif ? ' · tu es ici' : '') : '⭐ ' + q.rep + ' étoiles (tu en as ' + S.etoiles + ')') + '</small></button>';
+                svgPaysage(q.id, 'tk-q-mini') + '<span class="tk-q-deco">' + (ouvert ? q.deco : '🔒') + '</span><b>' + q.nom + '</b><small>' + (ouvert ? 'Gains ×' + q.mult + (actif ? ' · tu es ici' : '') : '⭐ ' + q.rep + ' étoiles (tu en as ' + S.etoiles + ')') + '</small></button>';
         });
         h += '</div><button type="button" class="tk-jouer" data-action="accueil">Retour à mon truck</button></div></div>';
         ecran.innerHTML = h;
@@ -418,7 +633,8 @@
             '<li><b>Sers vite :</b> plus il reste de patience, plus le pourboire est gros. Enchaîne les clients pour le 🔥 combo.</li>' +
             '<li>Un plat préparé en trop va dans la <b>vitrine</b> : il servira au prochain client qui le veut.</li>' +
             '<li>Entre deux services, passe à la <b>boutique</b> : nouveau truck, recettes, équipement, ambiance, et un assistant qui travaille même quand l’appli est fermée.</li>' +
-            '<li>Gagne des <b>⭐ étoiles</b> pour t’installer au Plateau ou à Assinie, où les clients paient plus.</li>' +
+            '<li>Gagne des <b>⭐ étoiles</b> pour t’installer au Plateau, à Assinie, à Cocody ou à Bassam, où les clients paient plus.</li>' +
+            '<li>Débloque des <b>👑 personnages</b> : ils viennent commander avec une couronne et paient jusqu’à 4 fois plus.</li>' +
             '</ol><button type="button" class="tk-jouer" data-action="accueil">C’est parti !</button></div></div>';
     }
 
@@ -448,6 +664,7 @@
         if (a === 'jouer') return demarrerService();
         if (a === 'boutique') return rendreBoutique();
         if (a === 'quartiers') return rendreQuartiers();
+        if (a === 'persos') return rendrePersos();
         if (a === 'aide') return rendreAide();
         if (a === 'accueil') return rendreAccueil();
         if (b.dataset.quartier) { S.quartier = b.dataset.quartier; sauver(); showToast('🚚 Ton truck s’installe : ' + quartier().nom); return rendreAccueil(); }
@@ -456,7 +673,12 @@
             if (S.argent < prix) { secouer(b); showToast('Il te manque ' + F(prix - S.argent) + ' : ouvre un service !'); return; }
             const k = b.dataset.acheter;
             S.argent -= prix;
-            if (k === 'truck') { S.truck++; sauver(); confettis(); showToast('🎉 Nouveau truck : ' + TRUCKS[S.truck].nom + ' !'); return rendreAccueil(); }
+            if (k === 'truck') {
+                S.truck++; sauver(); confettis();
+                const nouveaux = debloquerPersos();
+                showToast('🎉 Nouveau truck : ' + TRUCKS[S.truck].nom + ' !' + (nouveaux.length ? ' · 👑 ' + nouveaux[0].nom + ' débloqué' : ''));
+                return rendreAccueil();
+            }
             if (k.indexOf('recette:') === 0) { S.recettes.push(k.slice(8)); showToast('🍽 Nouvelle recette : ' + recette(k.slice(8)).nom); }
             if (k.indexOf('amelio:') === 0) S[k.slice(7)]++;
             sauver();
@@ -468,8 +690,14 @@
     document.addEventListener('ecran:affiche', function(e) {
         if (e.detail !== 'truck') return;
         if (P) return;   // une partie est en cours : on la reprend
-        gainsHorsLigne();
-        if (!S.jours) rendreAide(); else rendreAccueil();
+        ouvrirJeu();
     });
-    if (location.hash === '#/truck') { gainsHorsLigne(); if (!S.jours) rendreAide(); else rendreAccueil(); }
+    function ouvrirJeu() {
+        gainsHorsLigne();
+        // Joueurs déjà avancés avant l'ajout des personnages : on leur donne ceux qu'ils méritent
+        const deja = debloquerPersos();
+        if (deja.length) setTimeout(function() { showToast('👑 ' + deja.length + ' personnage(s) débloqué(s) : va voir l’onglet Personnages !'); }, 1200);
+        if (!S.jours) rendreAide(); else rendreAccueil();
+    }
+    if (location.hash === '#/truck') ouvrirJeu();
 })();
