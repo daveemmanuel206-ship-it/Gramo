@@ -785,3 +785,34 @@ body.fiche-ouverte .barre-onglets { z-index: 9450; }
 .plat-trio.n2 img { left: calc(50% + (var(--i) * 2 - 1) * 15%); rotate: calc((var(--i) * 2 - 1) * 8deg); }
 .plat-trio.n3 img { width: 42%; left: calc(50% + (var(--i) - 1) * 26%); rotate: calc((var(--i) - 1) * 10deg); }
 .plat-trio.n3 img:nth-child(2) { z-index: 1; width: 48%; top: 46%; }
+
+/* ---------- Favoris et J'aime (js/avis.js) ---------- */
+/* Cœur en haut à droite de la photo d'un plat */
+.plat-fav {
+    position: absolute; top: -6px; right: -6px; z-index: 3;
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border: none; border-radius: 50%; background: #fff; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.15); transform: translateZ(40px); transition: transform .15s;
+}
+.plat-fav svg { fill: none; stroke: #8a7f74; stroke-width: 2; }
+.plat-fav.actif svg { fill: #e63946; stroke: #e63946; }
+.plat-fav:active { transform: translateZ(40px) scale(.85); }
+.plat-fav.actif { animation: favPop .35s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes favPop { 40% { transform: translateZ(40px) scale(1.3); } }
+/* Nombre de J'aime sur la carte */
+.plat-aime { display: inline-flex; align-items: center; gap: 3px; color: #6b5d50; font-weight: 600; }
+.plat-aime svg { fill: #6b5d50; }
+
+/* Fiche du plat : boutons J'aime et Favori */
+.fiche-avis-ligne { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 18px; }
+.fiche-avis {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+    border: 1.5px solid #eadfd3; border-radius: 999px; background: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; color: #2d2d2d; cursor: pointer; transition: transform .15s, background .2s, border-color .2s;
+}
+.fiche-avis svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.fiche-avis small { font-weight: 500; color: #8a7f74; }
+.fiche-avis:active { transform: scale(.94); }
+.fiche-avis.actif { background: #fff1e8; border-color: #ff6b35; color: #ff6b35; }
+.fiche-avis.actif svg { fill: currentColor; }
+.fiche-avis.fav.actif { background: #fdecee; border-color: #e63946; color: #e63946; }

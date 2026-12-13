@@ -9,7 +9,25 @@ const LIVRAISON_OFFERTE_DES = 10000;
 const CODES_PROMO = {   // codes de démonstration
     GRAMO10:   { nom: '−10 % (max 2 000 F)', calcul: function(st) { return Math.min(2000, Math.round(st * 0.1 / 50) * 50); } },
     BIENVENUE: { nom: '−500 F sur ta 1re commande', premiere: true, calcul: function() { return 500; } },
+    GRAMO20:   { nom: '−20 % sur ta 1re commande', premiere: true, calcul: function(st) { return Math.round(st * 0.2 / 50) * 50; } },   // code de la bannière
 };
+
+// « Première commande » : rien dans l'historique du téléphone ET aucune commande sur le compte en ligne
+// (sinon on pourrait réutiliser le code en changeant de téléphone)
+let commandesEnLigne = 0;
+async function compterCommandesEnLigne() {
+    if (typeof SERVEUR === 'undefined' || !SERVEUR.actif) return;
+    await SERVEUR.pret;
+    if (!SERVEUR.connecte()) return;
+    const r = await SERVEUR.client.from('commandes').select('id', { count: 'exact', head: true }).eq('client_id', SERVEUR.utilisateur.id);
+    if (!r.error && typeof r.count === 'number' && r.count !== commandesEnLigne) {
+        commandesEnLigne = r.count;
+        if (document.getElementById('panierCode')) renderPanier();   // un code « 1re commande » peut ne plus s'appliquer
+    }
+}
+function dejaCommande() {
+    return joueur.historique.length > 0 || commandesEnLigne > 0;
+}
 const MODES = {
     livraison: { nom: 'Livraison', icone: '🛵', delai: '25 – 35 min' },
     emporter:  { nom: 'À emporter', icone: '🥡', delai: '10 – 15 min' },
@@ -62,7 +80,7 @@ function calculer() {
     }
     // Code promo
     const code = CODES_PROMO[options.code];
-    if (code && !(code.premiere && joueur.historique.length > 0)) {
+    if (code && !(code.premiere && dejaCommande())) {
         remises.push({ nom: '🏷️ Code ' + options.code + ' : ' + code.nom, montant: code.calcul(cart.total) });
     }
 
@@ -183,8 +201,8 @@ panierEl.addEventListener('click', function(e) {
             const msg = document.getElementById('panierCodeMsg');
             if (CODES_PROMO[options.code]) { options.code = ''; sauverOptions(); return renderPanier(); }
             const code = CODES_PROMO[saisie];
-            if (!code) { msg.textContent = 'Code inconnu. Essaie GRAMO10.'; return; }
-            if (code.premiere && joueur.historique.length > 0) { msg.textContent = 'Ce code est réservé à la première commande.'; return; }
+            if (!code) { msg.textContent = 'Code inconnu. Vérifie l’orthographe.'; return; }
+            if (code.premiere && dejaCommande()) { msg.textContent = 'Ce code est réservé à la première commande.'; return; }
             options.code = saisie; sauverOptions(); renderPanier();
             showToast('🏷️ Code ' + saisie + ' appliqué');
             break;
@@ -205,6 +223,7 @@ panierEl.addEventListener('input', function(e) {
 });
 
 function payerPanier() {
+    if (typeof exigerCompte === 'function' && !exigerCompte('Crée ton compte pour valider ta commande 🛒')) return;
     const c = calculer();
     const erreur = document.getElementById('panierErreur');
     if (options.mode === 'livraison' && (options.adresse || lireInfos().adresse || '').trim().length < 5) {
@@ -257,6 +276,6 @@ document.addEventListener('commande:payee', function() {
 });
 
 // On redessine quand l'écran s'affiche, ou quand le panier change pendant qu'il est visible
-document.addEventListener('ecran:affiche', function(e) { if (e.detail === 'panier') renderPanier(); });
+document.addEventListener('ecran:affiche', function(e) { if (e.detail === 'panier') { renderPanier(); compterCommandesEnLigne(); } });
 document.addEventListener('panier:maj', function() { if (ecranActuel === 'panier') renderPanier(); });
 if (ecranActuel === 'panier') renderPanier();

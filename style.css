@@ -1211,6 +1211,14 @@ header .btn-primary {
 
 .plat-badge.promo { background: #00a878; color: #fff; }
 
+/* Édition limitée (« drop ») : esprit japonais, rouge et noir, petit néon */
+.plat-badge.drop { background: #c1121f; color: #fff; letter-spacing: .5px; box-shadow: 0 0 10px rgba(193, 18, 31, .45); }
+.plat-drop .plat-img { box-shadow: 0 0 0 3px #c1121f, 0 8px 22px -6px rgba(193, 18, 31, .55); border-radius: 18px; }
+.plat-drop-info { display: block; margin: 4px 0; font-size: 12px; font-weight: 700; color: #c1121f; }
+.plat-drop-info small { display: block; font-weight: 500; color: #6b5d50; }
+.plat-ferme .plat-img img { filter: saturate(.75) brightness(.85); }
+.plat .plus.attente { background: #2d2d2d; color: #fff; cursor: not-allowed; font-size: 14px; }
+
 .plat-img {
     position: relative;
     flex-shrink: 0;

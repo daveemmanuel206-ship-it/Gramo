@@ -355,6 +355,25 @@ function fermerCreateur() {
     onboarding.classList.add('hide');
 }
 
+// ══════════════════════════════
+// COMPTE OBLIGATOIRE (commander, discuter…)
+// ══════════════════════════════
+// Avec le serveur en ligne, il faut un vrai compte connecté ; sans serveur, un pseudo local suffit.
+function aUnCompte() {
+    return SERVEUR.actif ? SERVEUR.connecte() : estInscrit();
+}
+// Renvoie true si on peut continuer ; sinon ouvre la création de compte avec la raison, comme dans les autres apps.
+function exigerCompte(raison) {
+    if (aUnCompte()) return true;
+    ouvrirCreateur();
+    if (onboarding.dataset.etape === 'compte') {
+        document.getElementById('onboardingTitre').textContent = 'Crée ton compte 👋';
+        document.getElementById('onboardingIntro').textContent = raison || 'Il te faut un compte GRAMO pour continuer.';
+    }
+    if (typeof vibrer === 'function') vibrer(25);
+    return false;
+}
+
 // Lit email + mot de passe du formulaire (null si l'onglet Email n'est pas choisi)
 function lireIdentifiants() {
     const email = document.getElementById('emailInput');
@@ -380,8 +399,8 @@ function afficherEtapeCode(email) {
     document.getElementById('connexionBtn').style.display = 'none';
     createAccountBtn.style.display = 'none';
     document.getElementById('authChamps').innerHTML =
-        '<p class="auth-code-texte">📧 On a envoyé un code à 6 chiffres à <b>' + echapperTexte(email) + '</b>. Tape-le ici :</p>' +
-        '<input type="text" class="onboarding-champ" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.4em;text-align:center;font-size:1.3rem">' +
+        '<p class="auth-code-texte">📧 On a envoyé un code à <b>' + echapperTexte(email) + '</b> (regarde aussi dans les spams). Tape-le ici :</p>' +
+        '<input type="text" class="onboarding-champ" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="letter-spacing:.4em;text-align:center;font-size:1.3rem">' +
         '<button type="button" class="btn-primary" id="validerCodeBtn">Valider le code</button>' +
         '<button type="button" class="btn-ghost" id="renvoyerCodeBtn" style="font-size:.85rem;padding:6px 12px">Je n’ai rien reçu : renvoyer le code</button>';
     document.getElementById('authChamps').dataset.email = email;
@@ -401,7 +420,8 @@ document.getElementById('authChamps').addEventListener('click', async function(e
     const email = this.dataset.email;
     if (e.target.id === 'validerCodeBtn') {
         const code = document.getElementById('codeInput').value.replace(/\D/g, '');
-        if (code.length !== 6) { onboardingErreur.textContent = 'Le code fait 6 chiffres.'; return; }
+        // Supabase envoie 6 chiffres par défaut, mais la longueur se règle (jusqu'à 8) : on accepte les deux
+        if (code.length < 6 || code.length > 8) { onboardingErreur.textContent = 'Le code fait 6 chiffres.'; return; }
         e.target.disabled = true;
         try {
             await SERVEUR.verifierCode(email, code);

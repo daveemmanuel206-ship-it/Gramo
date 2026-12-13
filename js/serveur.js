@@ -38,6 +38,9 @@ function messageErreur(err) {
     if (/Email not confirmed/i.test(m)) return 'Confirme d’abord ton email avec le code reçu.';
     if (/expired|invalid.*(otp|token)|token.*invalid/i.test(m)) return 'Code incorrect ou expiré.';
     if (/email rate limit/i.test(m)) return 'Trop d’emails envoyés pour le moment : réessaie dans une heure.';
+    // Le serveur d'envoi (SMTP Brevo) a refusé l'email : identifiants, expéditeur non vérifié ou clé expirée
+    if (/error sending|sending .*email|smtp|mail server/i.test(m)) return 'L’email n’a pas pu être envoyé (réglage SMTP de Supabase à vérifier). Réessaie dans quelques minutes.';
+    if (/signups? not allowed|signup.*disabled/i.test(m)) return 'Les inscriptions sont fermées pour le moment.';
     if (/rate limit|security purposes/i.test(m)) return 'Trop d’essais : attends une minute avant de redemander un code.';
     if (/fetch|network/i.test(m)) return 'Pas de connexion internet.';
     return m || 'Erreur inconnue.';

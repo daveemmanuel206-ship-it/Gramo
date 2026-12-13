@@ -387,6 +387,48 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .mq-resultats li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
 .mq-resultats li b { flex: 1; }
 .mq-resultats li small { color: #8a7f74; }
+.mq-modale-aide { margin: -4px 0 12px; font-size: 13px; color: #8a7f74; }
+
+/* Écran d'attente du Maquis : pas de compte, ou serveur pas prêt */
+.mq-etat { margin: 18px 14px; padding: 24px 18px; border-radius: 22px; background: linear-gradient(160deg, #fff6ec, #ffe6cc); text-align: center; }
+.mq-etat[hidden] { display: none; }
+.mq-etat-ico { font-size: 44px; }
+.mq-etat h2 { margin: 6px 0; font-size: 19px; }
+.mq-etat p { margin: 0 0 14px; font-size: 14px; color: #6b5d50; }
+.mq-ajouter[hidden] { display: none; }
+
+/* Sélecteur d'emojis par catégories (onglets en bas, comme sur un téléphone) */
+.mq-tiroir { max-height: 300px; display: flex; flex-direction: column; }
+.mq-tiroir .mq-grille-emojis, .mq-tiroir .mq-grille-stickers { flex: 1; overflow-y: auto; min-height: 120px; }
+.mq-emoji-onglets { display: flex; gap: 2px; margin: 8px -12px -10px; padding: 6px 8px; border-top: 1px solid #f0e4d6; background: #fffaf4; overflow-x: auto; scrollbar-width: none; }
+.mq-emoji-onglets::-webkit-scrollbar { display: none; }
+.mq-emoji-onglets button { flex: 0 0 auto; width: 38px; height: 34px; border: none; border-radius: 10px; background: none; font-size: 20px; cursor: pointer; opacity: .55; transition: opacity .15s, background .15s; }
+.mq-emoji-onglets button.actif { opacity: 1; background: #ffe6cc; }
+
+/* Stickers personnalisés */
+.mq-grille-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.mq-stk-case { position: relative; }
+.mq-stk-case > button:first-child, .mq-stk-nouveau { width: 100%; aspect-ratio: 1; border: none; border-radius: 16px; background: #fff6ec; padding: 4px; cursor: pointer; transition: transform .15s; }
+.mq-stk-case > button:first-child:active, .mq-stk-nouveau:active { transform: scale(.92); }
+.mq-stk-case img { width: 100%; height: 100%; object-fit: contain; }
+.mq-stk-suppr { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border: none; border-radius: 50%; background: #2d2d2d; color: #fff; font-size: 11px; cursor: pointer; }
+.mq-stk-nouveau { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed #ffb27a; color: #ff6b35; font: inherit; font-weight: 700; }
+.mq-stk-nouveau span { font-size: 26px; line-height: 1; }
+.mq-sticker { display: block; width: 150px; }
+.mq-sticker img { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.18)); }
+.mq-sticker-absent { display: grid; place-items: center; width: 150px; aspect-ratio: 1; border-radius: 20px; background: #f3eadf; font-size: 40px; }
+.mq-stk-garder { display: block; margin-top: 4px; padding: 5px 10px; border: none; border-radius: 999px; background: #fff; color: #ff6b35; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+/* Fenêtre « Crée ton sticker » */
+.mq-stk-canvas { display: block; width: 180px; height: 180px; margin: 4px auto 12px; border-radius: 24px; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 18px 18px; }
+.mq-stk-outils { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.mq-stk-outils > * { padding: 8px 14px; border: none; border-radius: 999px; background: #fff6ec; font: inherit; font-weight: 600; cursor: pointer; }
+.mq-stk-emojis, .mq-stk-fonds { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 10px; }
+.mq-stk-emojis button { border: none; background: none; font-size: 24px; padding: 2px; cursor: pointer; }
+.mq-stk-fonds button { width: 28px; height: 28px; border: 2px solid rgba(0,0,0,.1); border-radius: 50%; cursor: pointer; }
+.mq-stk-fonds button.actif { outline: 3px solid #ff6b35; outline-offset: 2px; }
+.mq-stk-texte { width: 100%; margin-bottom: 12px; padding: 10px 14px; border: 1.5px solid #f0e4d6; border-radius: 14px; font: inherit; outline: none; }
+.mq-stk-ok { width: 100%; }
 
 /* ----- Téléphone : la liste, puis la conversation qui glisse par-dessus ----- */
 @media (max-width: 760px) {

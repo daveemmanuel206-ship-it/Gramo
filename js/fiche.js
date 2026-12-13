@@ -36,6 +36,17 @@
             '<a href="#/panier" class="btn-ghost fiche-voir">Voir mon panier</a>';
     }
 
+    // Favori + J'aime (js/avis.js) : le total montre combien de clients aiment ce plat
+    function htmlAvis(plat) {
+        if (typeof AVIS === 'undefined') return '';
+        const fav = AVIS.estFavori(plat.id), aime = AVIS.aime(plat.id), n = AVIS.nbAime(plat.id);
+        return '<button type="button" class="fiche-avis' + (aime ? ' actif' : '') + '" data-fiche="aime" aria-pressed="' + aime + '">' +
+                ICONE_POUCE + '<span>' + (aime ? 'Tu aimes' : 'J’aime') + '</span>' +
+                '<small>' + (n ? AVIS.format(n) + ' client' + (n > 1 ? 's aiment' : ' aime') : 'Sois le premier à aimer') + '</small></button>' +
+            '<button type="button" class="fiche-avis fav' + (fav ? ' actif' : '') + '" data-fiche="favori" aria-pressed="' + fav + '">' +
+                ICONE_COEUR + '<span>' + (fav ? 'Dans tes favoris' : 'Favori') + '</span></button>';
+    }
+
     function dessiner(plat) {
         const h = (typeof HISTOIRES !== 'undefined' && HISTOIRES[plat.id]) || null;
         let prix = '<span class="fiche-prix">' + formatPrix(prixFinal(plat)) + '</span>';
@@ -60,6 +71,7 @@
                         '<p class="fiche-accroche">' + (h ? h.accroche : (plat.desc || '')) + '</p>' +
                         (h ? '<p class="fiche-histoire">' + h.histoire + '</p>' : '') +
                         '<p class="fiche-prix-ligne">' + prix + (plat.kermones ? ' · <span class="plat-kermones">+' + plat.kermones + ' Kermones</span>' : '') + '</p>' +
+                        '<div class="fiche-avis-ligne">' + htmlAvis(plat) + '</div>' +
                         '<div class="fiche-actions">' + htmlBouton(plat) + '</div>' +
                     '</div>' +
                 '</div>' +
@@ -112,6 +124,8 @@
             fermer();
             return;
         }
+        if (action === 'aime') return AVIS.basculerAime(idOuvert);
+        if (action === 'favori') return AVIS.basculerFavori(idOuvert);
         if (action === 'plus') { changerQuantite(idOuvert, +1); if (navigator.vibrate) navigator.vibrate(12); }
         if (action === 'moins') changerQuantite(idOuvert, -1);
     });
@@ -121,6 +135,11 @@
         if (!idOuvert) return;
         const zone = fiche.querySelector('.fiche-actions');
         if (zone) zone.innerHTML = htmlBouton(trouverPlat(idOuvert));
+    });
+    document.addEventListener('avis:maj', function(e) {
+        if (!idOuvert || (e.detail && e.detail !== idOuvert)) return;
+        const zone = fiche.querySelector('.fiche-avis-ligne');
+        if (zone) zone.innerHTML = htmlAvis(trouverPlat(idOuvert));
     });
     window.addEventListener('popstate', function() { fermer(true); });
     window.addEventListener('hashchange', function() { fermer(true); });

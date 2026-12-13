@@ -9,8 +9,9 @@
 // • 👻 Mode éphémère : le message s'efface 10 s après avoir été vu.
 // • 🍽 Partager un plat du menu, que l'ami peut ajouter à son panier en un toucher.
 //
-// Connecté + supabase/chat.sql installé  → vrais amis, temps réel (Supabase Realtime).
-// Sinon → mode démo avec des amis fictifs, pour découvrir le chat.
+// Uniquement de vrais amis et de vraies conversations : il faut être connecté
+// et que supabase/chat.sql soit installé (temps réel avec Supabase Realtime).
+// Pas de compte → on propose d'en créer un. Stickers perso : table « stickers ».
 // Le style est dans pages.css (partie « LE MAQUIS »).
 // ══════════════════════════════════════════════════════════════
 (function() {
@@ -20,7 +21,6 @@
     const MOI = 'moi';
     const EPHEMERE_MS = 10000;
     const REACTIONS = ['❤️', '😂', '🔥', '👍', '😮', '😋'];
-    const EMOJIS = ['😂', '🔥', '❤️', '😋', '🎉', '👍', '😍', '🥳', '😎', '🤤', '💪', '🙏', '😭', '🤔', '👀', '🍔', '🌶️', '🥤', '🍟', '🏆'];
     const GESTES_CHAT = ['coucou', 'pouce', 'danse', 'rire', 'bisou', 'applaudir', 'victoire', 'saut', 'force', 'reflexion', 'haussement', 'clin_oeil', 'tourne'];
     // Mots → geste de l'avatar sur la scène
     const DECLENCHEURS = [
@@ -52,6 +52,10 @@
         effaces: lireJSON('gramoMaquisEffaces', []), // messages éphémères déjà effacés
         ecrit: {},         // ami → horodatage « écrit… »
         presents: {},      // ami → en ligne
+        stickers: {},      // id → { image, proprietaire } (les miens + ceux reçus)
+        mesStickers: [],   // ids de mes stickers, du plus récent au plus ancien
+        ongletEmoji: 'recents',
+        recents: lireJSON('gramoEmojisRecents', ['😂', '🔥', '❤️', '😋', '🎉', '👍', '😍', '🥳']),
     };
     let canal = null, init = false;
 
@@ -105,105 +109,118 @@
         return null;
     }
 
-    // ═════════════ MODE DÉMO (amis fictifs) ═════════════
-    const BOTS = [
-        { id: 'bot-gramo', pseudo: 'GRAMO 🚚', avatar: { coiffure: 'ras', peau: '#7A4A24', tete: 'toque', couleurTenue: '#FFFFFF', geste: 'pouce' }, officiel: true },
-        { id: 'bot-awa', pseudo: 'Awa', avatar: { coiffure: 'box_braids', peau: '#6B3E1F', couleurTenue: '#E91E63', geste: 'bisou', presentation: 'feminin' } },
-        { id: 'bot-yao', pseudo: 'Yao', avatar: { coiffure: 'degrade_haut', peau: '#4A2A14', couleurTenue: '#2962FF', geste: 'danse', presentation: 'masculin' } },
-        { id: 'bot-mariam', pseudo: 'Mariam', avatar: { coiffure: 'chignon', peau: '#9C6B3F', couleurTenue: '#00A86B', geste: 'coucou', presentation: 'feminin' } },
-        { id: 'bot-kone', pseudo: 'Koné', avatar: { coiffure: 'locks', peau: '#5C3317', couleurTenue: '#FFD600', geste: 'force', presentation: 'masculin' } },
-    ];
-    const REPLIQUES = {
-        'bot-gramo': [
-            [/menu|manger|faim|quoi|plat/i, [{ type: 'texte', texte: 'Aujourd’hui je te conseille ça 👇' }, { type: 'plat', texte: 'garba' }]],
-            [/où|ou est|adresse|truck|camion/i, [{ type: 'texte', texte: 'On est devant l’UPHB de 11 h à 15 h, du lundi au vendredi 📍' }]],
-            [/prix|cher|combien/i, [{ type: 'texte', texte: 'Les plats commencent à 500 F, et avec le Pass Campus c’est encore moins 😉' }]],
-            [/./, [{ type: 'texte', texte: 'Bien reçu ! Écris « menu » pour voir le plat du jour, ou « où » pour trouver le truck.' }]],
-        ],
-        commun: [
-            [/salut|slt|bonjour|hello|coucou|cc|yo|bonsoir|hey/i, ['Yooo 👋', 'Salut toi ! Ça dit quoi ?', 'Bien ou bien ? 😄']],
-            [/midi|manger|faim|truck|on mange/i, ['Je suis chaud, on se retrouve au truck à midi ? 🚚', 'Moi je prends un garba, c’est sûr 🤤', 'Grave ! Le tacos Bassam me manque déjà']],
-            [/mdr|ptdr|haha|😂|lol/i, ['😂😂😂', 'Tu es trop fort 🤣', 'Arrête, j’ai mal aux côtes 😂']],
-            [/\?/, ['Hmm… bonne question 🤔', 'Je pense que oui !', 'Demande à GRAMO, il sait tout 😄']],
-            [/merci/i, ['De rien 🙏', 'Avec plaisir !', '👍']],
-            [/./, ['😎', 'Carré !', 'Ah ouais ?', 'Haha je vois 😄', '🔥🔥', 'On en parle au truck ce midi !', 'Tu as fait ton tour de roue aujourd’hui ? 🎡']],
-        ],
-    };
-    function chargerDemo() {
-        const sauve = lireJSON('gramoMaquisDemo', null);
-        etat.amis = BOTS.map(function(b) {
-            const s = sauve && sauve.amis && sauve.amis[b.id];
-            return { id: b.id, pseudo: b.pseudo, avatar: avatarSur(b.avatar), bot: true, officiel: !!b.officiel,
-                     statut: s ? s.statut : (b.id === 'bot-mariam' ? 'attente' : b.id === 'bot-kone' ? 'aucun' : 'ok'), envoyee: false };
-        });
-        const t = Date.now();
-        etat.messages = (sauve && sauve.messages) || {
-            'bot-gramo': [
-                { id: 'd1', de: 'bot-gramo', type: 'texte', texte: 'Bienvenue au Maquis ! 🎉 Ici tu discutes avec tes potes… et avec moi, le truck GRAMO.', t: t - 7200e3 },
-                { id: 'd2', de: 'bot-gramo', type: 'plat', texte: 'tacos', t: t - 7190e3 },
-                { id: 'd3', de: 'bot-gramo', type: 'texte', texte: 'Astuce : touche 2 fois mon avatar pour me faire TOC-TOC 👊', t: t - 7180e3 },
-            ],
-            'bot-awa': [
-                { id: 'd4', de: 'bot-awa', type: 'geste', texte: 'coucou', t: t - 3600e3 },
-                { id: 'd5', de: 'bot-awa', type: 'texte', texte: 'Tu viens au truck à midi ? 😋', t: t - 3590e3 },
-            ],
-            'bot-yao': [
-                { id: 'd6', de: 'bot-yao', type: 'texte', texte: 'Le garba d’hier 🔥🔥🔥', t: t - 900e3 },
-            ],
-        };
-        etat.presents = { 'bot-gramo': true, 'bot-awa': true, 'bot-yao': false, 'bot-mariam': true, 'bot-kone': true };
-    }
-    function sauverDemo() {
-        if (etat.enLigne) return;
-        const amis = {};
-        etat.amis.forEach(function(a) { amis[a.id] = { statut: a.statut }; });
-        const msgs = {};
-        Object.keys(etat.messages).forEach(function(k) { msgs[k] = etat.messages[k].slice(-80); });
-        ecrireJSON('gramoMaquisDemo', { amis: amis, messages: msgs });
-    }
-    function repondreBot(amiId, m) {
-        const ami = etat.amis.find(function(a) { return a.id === amiId; });
-        if (!ami || !ami.bot || ami.statut !== 'ok') return;
-        let reponses;
-        if (m.type === 'toc') reponses = [{ type: 'toc' }, { type: 'texte', texte: 'Hé ! Tu m’as fait peur 😂' }];
-        else if (m.type === 'geste') reponses = [{ type: 'geste', texte: m.texte === 'coucou' ? 'coucou' : GESTES_CHAT[Math.floor(Math.random() * GESTES_CHAT.length)] }];
-        else if (m.type === 'plat') reponses = [{ type: 'texte', texte: 'Ooh ça a l’air trop bon 🤤 Je le commande !' }];
-        else if (m.type === 'reaction') return;
-        else {
-            const liste = REPLIQUES[amiId] || REPLIQUES.commun;
-            const r = liste.find(function(x) { return x[0].test(m.texte || ''); });
-            const choix = r[1][Math.floor(Math.random() * r[1].length)];
-            reponses = typeof choix === 'string' ? [{ type: 'texte', texte: choix }] : r[1];
-            if (Math.random() < 0.25 && !ami.officiel) reponses.push({ type: 'reaction', texte: '❤️', cible: m.id });
-        }
-        let delai = 700;
-        reponses.forEach(function(r) {
-            setTimeout(function() { etat.ecrit[amiId] = Date.now() + 99999; majEcrit(); }, delai - 600);
-            delai += 900 + Math.min(1800, ((r.texte || '').length) * 35);
-            setTimeout(function() {
-                etat.ecrit[amiId] = 0;
-                majEcrit();
-                recevoir(amiId, Object.assign({ id: 'b' + Date.now() + Math.random(), de: amiId, t: Date.now() }, r));
-            }, delai);
-        });
-    }
-
     // ═════════════ MODE EN LIGNE (Supabase) ═════════════
+    // Renvoie 'ok', 'compte' (pas connecté), 'serveur' (pas de serveur ou chat.sql pas installé)
     async function essayerEnLigne() {
-        if (typeof SERVEUR === 'undefined' || !SERVEUR.actif) return false;
+        if (typeof SERVEUR === 'undefined' || !SERVEUR.actif) return 'serveur';
         await SERVEUR.pret;
-        if (!SERVEUR.connecte()) return false;
+        if (!SERVEUR.connecte()) return 'compte';
         const c = SERVEUR.client;
         const r = await c.rpc('mes_amis');
-        if (r.error) return false;   // chat.sql pas encore installé
+        if (r.error) return 'serveur';   // supabase/chat.sql pas encore installé
         etat.enLigne = true;
         etat.moiId = SERVEUR.utilisateur.id;
         etat.amis = r.data.map(function(a) { return { id: a.id, pseudo: a.pseudo, avatar: avatarSur(a.avatar), statut: a.statut, envoyee: a.envoyee }; });
         const m = await c.from('messages').select('id, de, a, type, texte, cible, ephemere, created_at').order('created_at', { ascending: false }).limit(400);
         etat.messages = {};
         (m.data || []).reverse().forEach(rangerMessage);
-        brancherTempsReel();
-        return true;
+        await chargerMesStickers();
+        await chargerStickers(Object.keys(etat.messages).reduce(function(ids, k) {
+            return ids.concat(etat.messages[k].filter(function(x) { return x.type === 'sticker'; }).map(function(x) { return x.texte; }));
+        }, []));
+        if (!canal) brancherTempsReel();
+        return 'ok';
+    }
+
+    // ═════════════ STICKERS PERSONNALISÉS ═════════════
+    async function chargerMesStickers() {
+        const r = await SERVEUR.client.from('stickers').select('id, image, proprietaire').eq('proprietaire', etat.moiId).order('created_at', { ascending: false }).limit(60);
+        if (r.error) return;
+        etat.mesStickers = r.data.map(function(s) { etat.stickers[s.id] = s; return String(s.id); });
+    }
+    // Images des stickers reçus (on ne les télécharge qu'une fois)
+    async function chargerStickers(ids) {
+        const manquants = ids.filter(function(id, i) { return id && !etat.stickers[id] && ids.indexOf(id) === i && /^\d+$/.test(id); });
+        if (!manquants.length) return;
+        const r = await SERVEUR.client.from('stickers').select('id, image, proprietaire').in('id', manquants);
+        (r.data || []).forEach(function(s) { etat.stickers[s.id] = s; });
+    }
+    function imageSticker(id) {
+        const s = etat.stickers[id];
+        // On n'affiche que de vraies images (rien d'autre ne peut se glisser dans la page)
+        return s && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s.image) ? '<img src="' + s.image + '" alt="Sticker" loading="lazy">' : '<span class="mq-sticker-absent">🖼</span>';
+    }
+    async function enregistrerSticker(image) {
+        const r = await SERVEUR.client.from('stickers').insert({ image: image }).select('id, image, proprietaire').single();
+        if (r.error) { showToast('⚠️ Sticker non enregistré : ' + SERVEUR.messageErreur(r.error)); return null; }
+        etat.stickers[r.data.id] = r.data;
+        etat.mesStickers.unshift(String(r.data.id));
+        return String(r.data.id);
+    }
+    async function supprimerSticker(id) {
+        const r = await SERVEUR.client.from('stickers').delete().eq('id', id).eq('proprietaire', etat.moiId);
+        if (r.error) { showToast('⚠️ ' + SERVEUR.messageErreur(r.error)); return; }
+        etat.mesStickers = etat.mesStickers.filter(function(x) { return x !== String(id); });
+        showToast('🗑 Sticker supprimé');
+    }
+
+    // Créateur de sticker : une photo (recadrée en carré) ou un gros emoji sur fond de couleur, + un texte
+    const FONDS_STICKER = ['transparent', '#FF6B35', '#FFD600', '#00A86B', '#2962FF', '#E91E63', '#7C3AED', '#1A1A1A', '#FFFFFF'];
+    const createur = { photo: null, emoji: '😋', texte: '', fond: '#FFD600' };
+    function ouvrirCreateurSticker() {
+        createur.photo = null; createur.emoji = '😋'; createur.texte = ''; createur.fond = '#FFD600';
+        const m = ecran.querySelector('.mq-stk-modale');
+        m.hidden = false;
+        m.querySelector('.mq-stk-texte').value = '';
+        m.querySelector('.mq-stk-fonds').innerHTML = FONDS_STICKER.map(function(c) {
+            return '<button type="button" data-stk-fond="' + c + '" class="' + (c === createur.fond ? 'actif' : '') + '" style="background:' + (c === 'transparent' ? 'repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 12px 12px' : c) + '" aria-label="Fond ' + c + '"></button>';
+        }).join('');
+        m.querySelector('.mq-stk-emojis').innerHTML = decouperEmojis('😋🤤🔥😂😎🥳❤️👍🙏💪🍔🍟🌮🍕🍗🥤🧃🍦🏆⚽🇨🇮🐘🎉💯').map(function(e) { return '<button type="button" data-stk-emoji="' + e + '">' + e + '</button>'; }).join('');
+        dessinerSticker();
+    }
+    function dessinerSticker() {
+        const cv = ecran.querySelector('.mq-stk-canvas');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        const T = cv.width;
+        ctx.clearRect(0, 0, T, T);
+        if (createur.photo) {
+            const img = createur.photo, cote = Math.min(img.width, img.height);   // recadrage carré au centre
+            ctx.save();
+            ctx.beginPath(); ctx.arc(T / 2, T / 2, T / 2 - 4, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(img, (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 0, 0, T, T);
+            ctx.restore();
+        } else {
+            if (createur.fond !== 'transparent') { ctx.fillStyle = createur.fond; ctx.beginPath(); ctx.arc(T / 2, T / 2, T / 2 - 4, 0, Math.PI * 2); ctx.fill(); }
+            ctx.font = Math.round(T * 0.52) + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(createur.emoji, T / 2, T * (createur.texte ? 0.44 : 0.52));
+        }
+        if (createur.texte) {
+            ctx.font = '900 ' + Math.round(T * 0.13) + 'px Poppins, Arial, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = Math.round(T * 0.035); ctx.strokeStyle = '#1a1a1a'; ctx.lineJoin = 'round';
+            ctx.strokeText(createur.texte.toUpperCase(), T / 2, T * 0.84, T * 0.92);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(createur.texte.toUpperCase(), T / 2, T * 0.84, T * 0.92);
+        }
+    }
+    function chargerPhotoSticker(fichier) {
+        if (!fichier || !/^image\//.test(fichier.type)) return;
+        const lecteur = new FileReader();
+        lecteur.onload = function() {
+            const img = new Image();
+            img.onload = function() { createur.photo = img; dessinerSticker(); };
+            img.src = lecteur.result;
+        };
+        lecteur.readAsDataURL(fichier);
+    }
+    // Image finale : 240 × 240, compressée (WebP si le téléphone sait faire, sinon PNG)
+    function exporterSticker() {
+        const cv = ecran.querySelector('.mq-stk-canvas');
+        let url = cv.toDataURL('image/webp', 0.82);
+        if (url.indexOf('data:image/webp') !== 0) url = cv.toDataURL('image/png');
+        return url.length <= 150000 ? url : cv.toDataURL('image/jpeg', 0.7);
     }
     function rangerMessage(row) {
         const ami = row.de === etat.moiId ? row.a : row.de;
@@ -215,10 +232,11 @@
     function brancherTempsReel() {
         const c = SERVEUR.client;
         canal = c.channel('maquis', { config: { presence: { key: etat.moiId } } })
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, function(p) {
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async function(p) {
                 const row = p.new;
                 if (row.de === etat.moiId) return;   // déjà affiché
                 const ami = row.de;
+                if (row.type === 'sticker') await chargerStickers([row.texte]);
                 recevoir(ami, { id: row.id, de: row.de, type: row.type, texte: row.texte, cible: row.cible, ephemere: row.ephemere, t: Date.parse(row.created_at) });
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'amis' }, function() { rechargerAmis(); })
@@ -243,7 +261,7 @@
     // ═════════════ ENVOYER / RECEVOIR ═════════════
     async function envoyer(type, texte, extra) {
         const amiId = etat.ouvert;
-        if (!amiId) return;
+        if (!amiId || !etat.enLigne) return;
         const m = Object.assign({ id: 'l' + Date.now(), de: etat.moiId, type: type, texte: texte || null, t: Date.now(), ephemere: etat.ephemere && type === 'texte' }, extra || {});
         if (type !== 'reaction' && etat.reponse) { m.cible = etat.reponse.id; fermerReponse(); }
         (etat.messages[amiId] = etat.messages[amiId] || []).push(m);
@@ -251,22 +269,16 @@
         if (type !== 'reaction') { jouerGeste(etat.moiId, gestePour(m)); effetsEmoji(m); }
         if (type === 'toc') vibrer(40);
         rendreListe();
-        if (etat.enLigne) {
-            const r = await SERVEUR.client.from('messages').insert({ de: etat.moiId, a: amiId, type: type, texte: m.texte, cible: typeof m.cible === 'number' ? m.cible : null, ephemere: m.ephemere })
-                .select('id').single();
-            if (r.error) { showToast('⚠️ Message non envoyé : ' + SERVEUR.messageErreur(r.error)); return; }
-            const ancienId = m.id;
-            m.id = r.data.id;
-            const el = ecran.querySelector('[data-id="' + ancienId + '"]');
-            if (el) el.dataset.id = m.id;
-        } else {
-            sauverDemo();
-            repondreBot(amiId, m);
-        }
+        const r = await SERVEUR.client.from('messages').insert({ de: etat.moiId, a: amiId, type: type, texte: m.texte, cible: typeof m.cible === 'number' ? m.cible : null, ephemere: m.ephemere })
+            .select('id').single();
+        if (r.error) { showToast('⚠️ Message non envoyé : ' + SERVEUR.messageErreur(r.error)); return; }
+        const ancienId = m.id;
+        m.id = r.data.id;
+        const el = ecran.querySelector('[data-id="' + ancienId + '"]');
+        if (el) el.dataset.id = m.id;
     }
     function recevoir(amiId, m) {
         (etat.messages[amiId] = etat.messages[amiId] || []).push(m);
-        sauverDemo();
         if (etat.ouvert === amiId && !ecran.hidden) {
             ajouterAuFil(m, true);
             if (m.type === 'reaction') return;
@@ -296,6 +308,7 @@
         if (m.type === 'geste') return (AV.GESTES[m.texte] ? AV.GESTES[m.texte].nom : '🕺 Geste');
         if (m.type === 'plat') { const p = trouverPlat(m.texte); return '🍽 ' + (p ? p.nom : 'Un plat'); }
         if (m.type === 'toc') return '👊 Toc-toc !';
+        if (m.type === 'sticker') return '🖼 Sticker';
         return m.texte;
     }
     function nonLus(amiId) {
@@ -315,7 +328,7 @@
             '<div class="maquis">' +
                 '<aside class="mq-liste">' +
                     '<div class="mq-liste-tete"><button type="button" class="retour-page rond" data-retour="accueil" aria-label="Retour">‹</button><h1>Le Maquis</h1><button type="button" class="mq-ajouter" data-action="ajouter">＋ Ajouter</button></div>' +
-                    '<p class="mq-demo" hidden></p>' +
+                    '<div class="mq-etat" hidden></div>' +
                     '<div class="mq-humeurs" aria-label="Amis en ligne"></div>' +
                     '<div class="mq-demandes"></div>' +
                     '<ul class="mq-convs"></ul>' +
@@ -327,8 +340,22 @@
             '<div class="mq-pluie" aria-hidden="true"></div>' +
             '<div class="mq-modale" hidden><div class="mq-modale-boite" role="dialog" aria-label="Ajouter un ami">' +
                 '<button type="button" class="mq-x" data-action="fermer-modale" aria-label="Fermer">✕</button>' +
-                '<h2>Ajouter un ami</h2><input type="search" class="mq-cherche" placeholder="Pseudo de ton ami…" maxlength="24">' +
-                '<ul class="mq-resultats"></ul></div></div>';
+                '<h2>Ajouter un ami</h2><p class="mq-modale-aide">Cherche le pseudo GRAMO de ton pote. Il recevra ta demande et devra l’accepter.</p>' +
+                '<input type="search" class="mq-cherche" placeholder="Pseudo de ton ami…" maxlength="24">' +
+                '<ul class="mq-resultats"></ul></div></div>' +
+            '<div class="mq-modale mq-stk-modale" hidden><div class="mq-modale-boite" role="dialog" aria-label="Créer un sticker">' +
+                '<button type="button" class="mq-x" data-action="fermer-modale" aria-label="Fermer">✕</button>' +
+                '<h2>Crée ton sticker</h2>' +
+                '<canvas class="mq-stk-canvas" width="240" height="240" aria-label="Aperçu du sticker"></canvas>' +
+                '<div class="mq-stk-outils">' +
+                    '<label class="mq-stk-photo">📷 Une photo<input type="file" accept="image/*" class="mq-stk-fichier" hidden></label>' +
+                    '<button type="button" data-action="stk-sans-photo">😋 Un emoji</button>' +
+                '</div>' +
+                '<div class="mq-stk-emojis"></div>' +
+                '<div class="mq-stk-fonds"></div>' +
+                '<input type="text" class="mq-stk-texte" maxlength="18" placeholder="Ajoute un texte (facultatif)">' +
+                '<button type="button" class="btn-primary mq-stk-ok" data-action="stk-enregistrer">Enregistrer mon sticker</button>' +
+            '</div></div>';
     }
 
     function rendreListe() {
@@ -355,7 +382,7 @@
                 '<small class="' + (ecrit ? 'ecrit' : '') + '">' + (ecrit ? 'écrit…' : esc(apercu(d))) + '</small></span>' +
                 '<span class="mq-ligne-fin">' + (d ? '<small>' + heure(d.t) + '</small>' : '') + (n ? '<i class="mq-nonlu">' + n + '</i>' : '') + '</span>' +
                 '</button></li>';
-        }).join('') : '<li class="mq-aucun">Pas encore d’amis ici. Touche « ＋ Ajouter » pour en inviter !</li>';
+        }).join('') : etat.enLigne ? '<li class="mq-aucun">Pas encore d’amis ici. Touche « ＋ Ajouter » et cherche le pseudo de tes potes !</li>' : '';
         majBadge();
     }
 
@@ -456,6 +483,10 @@
             contenu += p ? '<span class="mq-plat"><span class="mq-plat-img">' + htmlImage(p) + '</span><b>' + esc(p.nom) + '</b><small>' + esc(p.desc || '') + '</small>' +
                 '<span class="mq-plat-bas"><em>' + formatPrix(prixFinal(p)) + '</em><button type="button" data-ajouter-plat="' + esc(p.id) + '">＋ Panier</button></span>' +
                 '<button type="button" class="mq-plat-voir" data-voir-plat="' + esc(p.id) + '">Voir son histoire</button></span>' : '';
+        } else if (m.type === 'sticker') {
+            const id = String(m.texte), aMoi = etat.mesStickers.includes(id);
+            contenu += '<span class="mq-sticker">' + imageSticker(id) + '</span>' +
+                (!moi && !aMoi && etat.stickers[id] ? '<button type="button" class="mq-stk-garder" data-stk-garder="' + esc(id) + '">＋ Ajouter à mes stickers</button>' : '');
         } else if (nEmoji) {
             const premier = Array.from(m.texte.trim())[0] + (m.texte.trim().codePointAt(1) === 0xFE0F ? '️' : '');
             contenu += '<span class="mq-gros-emoji n' + nEmoji + ' anim-' + (ANIM_EMOJI[premier] || ANIM_EMOJI[Array.from(m.texte.trim())[0]] || 'rebond') + '">' +
@@ -465,7 +496,7 @@
         }
         el.innerHTML =
             (!moi ? '<span class="mq-mini mq-auteur">' + tete(m.de) + '</span>' : '') +
-            '<div class="mq-bulle' + (nEmoji || m.type === 'geste' ? ' nue' : '') + (m.type === 'plat' ? ' carte' : '') + (m.ephemere ? ' ephemere' : '') + '">' +
+            '<div class="mq-bulle' + (nEmoji || m.type === 'geste' || m.type === 'sticker' ? ' nue' : '') + (m.type === 'plat' ? ' carte' : '') + (m.ephemere ? ' ephemere' : '') + '">' +
                 contenu +
                 '<span class="mq-heure">' + (m.ephemere ? '👻 ' : '') + heure(m.t) + '</span>' +
             '</div>' +
@@ -584,8 +615,7 @@
                 return '<button type="button" data-geste="' + g + '"><span>' + n.split(' ')[0] + '</span><small>' + esc(n.split(' ').slice(1).join(' ')) + '</small></button>';
             }).join('') + '</div>';
         } else if (nom === 'emojis') {
-            t.innerHTML = '<div class="mq-grille-emojis">' + EMOJIS.map(function(e) { return '<button type="button" data-emoji="' + e + '">' + e + '</button>'; }).join('') + '</div>' +
-                '<p class="mq-tiroir-titre">Astuce : envoie 🎉, ❤️ ou 🔥 tout seul pour une pluie d’emojis !</p>';
+            rendreEmojis();
         } else {
             const plats = TOUS.filter(function(p) { return p.nom; }).slice(0, 40);
             t.innerHTML = '<div class="mq-grille-plats">' + plats.map(function(p) {
@@ -594,6 +624,35 @@
         }
     }
     function fermerTiroir() { etat.tiroir = null; const t = ecran.querySelector('.mq-tiroir'); if (t) t.hidden = true; }
+
+    // Sélecteur d'emojis : onglets en bas comme sur un téléphone (récents, catégories, stickers perso)
+    function rendreEmojis() {
+        const t = ecran.querySelector('.mq-tiroir');
+        if (!t || etat.tiroir !== 'emojis') return;
+        const onglets = [{ id: 'recents', icone: '🕘', nom: 'Récents' }].concat(EMOJI_CATEGORIES).concat([{ id: 'stickers', icone: '🖼', nom: 'Mes stickers' }]);
+        const o = onglets.find(function(x) { return x.id === etat.ongletEmoji; }) || onglets[0];
+        let grille;
+        if (o.id === 'stickers') {
+            grille = '<div class="mq-grille-stickers">' +
+                '<button type="button" class="mq-stk-nouveau" data-action="stk-creer"><span>＋</span><small>Créer</small></button>' +
+                etat.mesStickers.map(function(id) {
+                    return '<span class="mq-stk-case"><button type="button" data-envoyer-sticker="' + esc(id) + '" aria-label="Envoyer ce sticker">' + imageSticker(id) + '</button>' +
+                        '<button type="button" class="mq-stk-suppr" data-stk-suppr="' + esc(id) + '" aria-label="Supprimer ce sticker">✕</button></span>';
+                }).join('') + '</div>' +
+                (etat.mesStickers.length ? '' : '<p class="mq-tiroir-titre">Crée tes propres stickers avec une photo ou un emoji. Ceux que tes potes t’envoient peuvent aussi être ajoutés ici.</p>');
+        } else {
+            const liste = o.id === 'recents' ? etat.recents : decouperEmojis(o.liste);
+            grille = '<div class="mq-grille-emojis">' + liste.map(function(e) { return '<button type="button" data-emoji="' + e + '">' + e + '</button>'; }).join('') + '</div>';
+        }
+        t.innerHTML = '<p class="mq-tiroir-titre">' + esc(o.nom) + '</p>' + grille +
+            '<nav class="mq-emoji-onglets" aria-label="Catégories d’emojis">' + onglets.map(function(x) {
+                return '<button type="button" data-emoji-onglet="' + x.id + '" class="' + (x.id === o.id ? 'actif' : '') + '" title="' + esc(x.nom) + '">' + x.icone + '</button>';
+            }).join('') + '</nav>';
+    }
+    function retenirEmoji(e) {
+        etat.recents = [e].concat(etat.recents.filter(function(x) { return x !== e; })).slice(0, 32);
+        ecrireJSON('gramoEmojisRecents', etat.recents);
+    }
     function choisirReponse(m) {
         etat.reponse = m;
         const r = ecran.querySelector('.mq-reponse');
@@ -625,13 +684,9 @@
     async function chercher(q) {
         const ul = ecran.querySelector('.mq-resultats');
         if (q.trim().length < 2) { ul.innerHTML = '<li class="mq-aide">Tape au moins 2 lettres.</li>'; return; }
-        let res = [];
-        if (etat.enLigne) {
-            const r = await SERVEUR.client.rpc('chercher_joueurs', { q: q });
-            res = (r.data || []).map(function(p) { return { id: p.id, pseudo: p.pseudo, avatar: avatarSur(p.avatar) }; });
-        } else {
-            res = etat.amis.filter(function(a) { return a.pseudo.toLowerCase().indexOf(q.toLowerCase()) !== -1; });
-        }
+        if (!etat.enLigne) return;
+        const r = await SERVEUR.client.rpc('chercher_joueurs', { q: q });
+        const res = (r.data || []).map(function(p) { return { id: p.id, pseudo: p.pseudo, avatar: avatarSur(p.avatar) }; });
         ul.innerHTML = res.length ? res.map(function(p) {
             const deja = etat.amis.find(function(a) { return a.id === p.id; });
             const st = deja ? deja.statut : 'aucun';
@@ -639,37 +694,23 @@
             return '<li><span class="mq-mini">' + tete(p.id) + '</span><b>' + esc(p.pseudo) + '</b>' +
                 (st === 'ok' ? '<small>Déjà ami ✓</small>' : st === 'attente' ? '<small>Demande en cours</small>'
                              : '<button type="button" class="mq-oui" data-demander="' + esc(p.id) + '">Ajouter</button>') + '</li>';
-        }).join('') : '<li class="mq-aide">Personne avec ce pseudo.' + (etat.enLigne ? '' : ' En démo, essaie « Koné ».') + '</li>';
+        }).join('') : '<li class="mq-aide">Personne avec ce pseudo. Vérifie l’orthographe, ou demande à ton pote de créer son compte GRAMO.</li>';
     }
     async function demander(id) {
         const a = etat.amis.find(function(x) { return x.id === id; });
-        if (etat.enLigne) {
-            const r = await SERVEUR.client.from('amis').insert({ demandeur: etat.moiId, cible: id });
-            if (r.error) { showToast('⚠️ ' + SERVEUR.messageErreur(r.error)); return; }
-            a.statut = 'attente'; a.envoyee = true;
-            showToast('📨 Demande envoyée à ' + a.pseudo);
-        } else {
-            a.statut = 'attente'; a.envoyee = true;
-            showToast('📨 Demande envoyée à ' + a.pseudo);
-            setTimeout(function() {
-                a.statut = 'ok'; a.envoyee = false; sauverDemo(); rendreListe();
-                recevoir(id, { id: 'b' + Date.now(), de: id, type: 'geste', texte: 'coucou', t: Date.now() });
-                showToast('🎉 ' + a.pseudo + ' a accepté ta demande !');
-            }, 1800);
-        }
-        sauverDemo();
+        const r = await SERVEUR.client.from('amis').insert({ demandeur: etat.moiId, cible: id });
+        if (r.error) { showToast('⚠️ ' + SERVEUR.messageErreur(r.error)); return; }
+        a.statut = 'attente'; a.envoyee = true;
+        showToast('📨 Demande envoyée à ' + a.pseudo);
         chercher(ecran.querySelector('.mq-cherche').value);
         rendreListe();
     }
     async function accepter(id, oui) {
         const a = etat.amis.find(function(x) { return x.id === id; });
-        if (etat.enLigne) {
-            const r = oui ? await SERVEUR.client.from('amis').update({ statut: 'ok' }).eq('demandeur', id).eq('cible', etat.moiId)
-                          : await SERVEUR.client.from('amis').delete().eq('demandeur', id).eq('cible', etat.moiId);
-            if (r.error) { showToast('⚠️ ' + SERVEUR.messageErreur(r.error)); return; }
-        }
+        const r = oui ? await SERVEUR.client.from('amis').update({ statut: 'ok' }).eq('demandeur', id).eq('cible', etat.moiId)
+                      : await SERVEUR.client.from('amis').delete().eq('demandeur', id).eq('cible', etat.moiId);
+        if (r.error) { showToast('⚠️ ' + SERVEUR.messageErreur(r.error)); return; }
         a.statut = oui ? 'ok' : 'aucun';
-        sauverDemo();
         rendreListe();
         if (oui) { showToast('🤝 ' + a.pseudo + ' est maintenant ton ami !'); pluie('🎉'); }
     }
@@ -687,7 +728,20 @@
         if (b.dataset.tiroir) return ouvrirTiroir(b.dataset.tiroir);
         if (b.dataset.geste) { fermerTiroir(); return envoyer('geste', b.dataset.geste); }
         if (b.dataset.partager) { fermerTiroir(); return envoyer('plat', b.dataset.partager); }
-        if (b.dataset.emoji) { const i = ecran.querySelector('.mq-texte'); i.value += b.dataset.emoji; i.focus(); return; }
+        if (b.dataset.emoji) { const i = ecran.querySelector('.mq-texte'); i.value += b.dataset.emoji; retenirEmoji(b.dataset.emoji); i.focus(); return; }
+        if (b.dataset.emojiOnglet) { etat.ongletEmoji = b.dataset.emojiOnglet; return rendreEmojis(); }
+        if (b.dataset.envoyerSticker) { fermerTiroir(); return envoyer('sticker', b.dataset.envoyerSticker); }
+        if (b.dataset.stkSuppr) { return supprimerSticker(b.dataset.stkSuppr).then(rendreEmojis); }
+        if (b.dataset.stkGarder) {
+            // Garder le sticker d'un pote : on en fait une copie à soi
+            const s = etat.stickers[b.dataset.stkGarder];
+            if (!s) return;
+            b.disabled = true;
+            return enregistrerSticker(s.image).then(function(id) { if (id) { b.textContent = '✓ Dans tes stickers'; showToast('🖼 Sticker ajouté à ta collection'); } else b.disabled = false; });
+        }
+        if (b.dataset.stkFond) { createur.fond = b.dataset.stkFond; createur.photo = null; ecran.querySelectorAll('[data-stk-fond]').forEach(function(x) { x.classList.toggle('actif', x === b); }); return dessinerSticker(); }
+        if (b.dataset.stkEmoji) { createur.emoji = b.dataset.stkEmoji; createur.photo = null; return dessinerSticker(); }
+        if (b.dataset.compte) { if (typeof exigerCompte === 'function') exigerCompte('Crée ton compte pour discuter avec tes vrais potes 💬'); return; }
         if (b.dataset.reagir) { fermerMenuReactions(); return reagir(b.dataset.cible, b.dataset.reagir); }
         if (b.dataset.repondre) { fermerMenuReactions(); const m = trouverMsg(b.dataset.repondre); if (m) choisirReponse(m); return; }
         if (b.dataset.ajouterPlat) { changerQuantite(b.dataset.ajouterPlat, +1); b.textContent = '✓ Ajouté'; vibrer(20); return; }
@@ -708,7 +762,23 @@
             const i = ecran.querySelector('.mq-cherche'); i.value = ''; chercher(''); i.focus();
             return;
         }
-        if (action === 'fermer-modale') ecran.querySelector('.mq-modale').hidden = true;
+        if (action === 'stk-creer') return ouvrirCreateurSticker();
+        if (action === 'stk-sans-photo') { createur.photo = null; return dessinerSticker(); }
+        if (action === 'stk-enregistrer') {
+            b.disabled = true;
+            return enregistrerSticker(exporterSticker()).then(function(id) {
+                b.disabled = false;
+                if (!id) return;
+                ecran.querySelector('.mq-stk-modale').hidden = true;
+                showToast('🎉 Sticker créé ! Touche-le pour l’envoyer.');
+                etat.ongletEmoji = 'stickers';
+                if (etat.tiroir === 'emojis') rendreEmojis(); else if (etat.ouvert) ouvrirTiroir('emojis');
+            });
+        }
+        if (action === 'fermer-modale') { const mod = b.closest('.mq-modale'); if (mod) mod.hidden = true; }
+    });
+    ecran.addEventListener('change', function(e) {
+        if (e.target.classList.contains('mq-stk-fichier')) chargerPhotoSticker(e.target.files[0]);
     });
     ecran.addEventListener('click', function(e) { if (e.target.classList.contains('mq-modale')) e.target.hidden = true; });
 
@@ -729,6 +799,7 @@
             minuterieRecherche = setTimeout(function() { chercher(v); }, 250);
             return;
         }
+        if (e.target.classList.contains('mq-stk-texte')) { createur.texte = e.target.value.trim(); dessinerSticker(); return; }
         if (e.target.classList.contains('mq-texte') && etat.enLigne && canal && Date.now() - dernierEcrit > 1500) {
             dernierEcrit = Date.now();
             canal.send({ type: 'broadcast', event: 'ecrit', payload: { de: etat.moiId, a: etat.ouvert } });
@@ -786,27 +857,35 @@
     });
     document.addEventListener('keydown', function(e) {
         if (e.key !== 'Escape' || ecran.hidden) return;
-        const mod = ecran.querySelector('.mq-modale');
-        if (mod && !mod.hidden) mod.hidden = true; else if (etat.tiroir) fermerTiroir(); else fermerConv();
+        const mod = ecran.querySelector('.mq-modale:not([hidden])');
+        if (mod) mod.hidden = true; else if (etat.tiroir) fermerTiroir(); else fermerConv();
     });
 
     // ═════════════ DÉMARRAGE ═════════════
-    async function demarrer() {
-        if (init) return;
-        init = true;
-        squelette();
-        let ok = false;
-        try { ok = await essayerEnLigne(); } catch (e) { ok = false; }
-        if (!ok) {
-            chargerDemo();
-            const p = ecran.querySelector('.mq-demo');
-            p.hidden = false;
-            p.innerHTML = (typeof SERVEUR !== 'undefined' && SERVEUR.connecte && SERVEUR.connecte())
-                ? '✨ Aperçu du Maquis avec des amis fictifs : le chat en ligne arrive très bientôt.'
-                : '✨ Aperçu avec des amis fictifs. <a href="#/profil">Connecte-toi</a> pour discuter avec tes vrais potes.';
+    // Tant que le chat n'est pas en ligne (pas de compte, serveur pas prêt), on réessaie à chaque visite
+    let demarrage = null;
+    function demarrer() {
+        if (etat.enLigne) return Promise.resolve();
+        if (!demarrage) demarrage = lancer().finally(function() { demarrage = null; });
+        return demarrage;
+    }
+    async function lancer() {
+        if (!init) { init = true; squelette(); }
+        let statut = 'serveur';
+        try { statut = await essayerEnLigne(); } catch (e) { statut = 'serveur'; }
+        const bloc = ecran.querySelector('.mq-etat');
+        ecran.querySelector('.mq-ajouter').hidden = statut !== 'ok';
+        bloc.hidden = statut === 'ok';
+        if (statut === 'compte') {
+            bloc.innerHTML = '<div class="mq-etat-ico">💬</div><h2>Discute avec tes vrais potes</h2>' +
+                '<p>Crée ton compte GRAMO (ou connecte-toi) pour ajouter tes amis, leur écrire en direct et partager tes plats et tes stickers.</p>' +
+                '<button type="button" class="btn-primary" data-compte="1">Créer mon compte</button>';
+        } else if (statut === 'serveur') {
+            bloc.innerHTML = '<div class="mq-etat-ico">🛠</div><h2>Le Maquis arrive bientôt</h2>' +
+                '<p>Le chat n’est pas encore activé sur le serveur GRAMO. Reviens un peu plus tard !</p>';
         }
         rendreListe();
-        if (window.matchMedia('(min-width: 761px)').matches) {
+        if (statut === 'ok' && !ecran.hidden && window.matchMedia('(min-width: 761px)').matches) {
             const premier = etat.amis.find(function(a) { return a.statut === 'ok'; });
             if (premier) ouvrirConv(premier.id, true);
         }
@@ -817,8 +896,8 @@
         if (e.detail === 'chat' && etat.ouvert && window.matchMedia('(max-width: 760px)').matches) document.body.classList.add('mq-conv-ouverte');
     });
     if (location.hash === '#/chat') demarrer();
-    // Pastille du haut : on calcule les non-lus en démo dès le chargement (sans construire la page)
-    setTimeout(function() { if (!init) { chargerDemo(); majBadge(); etat.amis = []; etat.messages = {}; } }, 1500);
+    // Pastille du haut : si on est connecté, on se branche dès le chargement pour être prévenu des messages
+    setTimeout(function() { if (!etat.enLigne && typeof SERVEUR !== 'undefined' && SERVEUR.connecte && SERVEUR.connecte()) demarrer(); }, 2500);
 
     // Écrit… : on rafraîchit l'indicateur quand il expire
     setInterval(function() { if (init && Object.keys(etat.ecrit).some(function(k) { return etat.ecrit[k] && etat.ecrit[k] < Date.now(); })) { Object.keys(etat.ecrit).forEach(function(k) { if (etat.ecrit[k] < Date.now()) etat.ecrit[k] = 0; }); majEcrit(); } }, 1000);

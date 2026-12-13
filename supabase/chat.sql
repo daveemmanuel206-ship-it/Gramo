@@ -25,7 +25,7 @@ create table if not exists public.messages (
     id         bigint generated always as identity primary key,
     de         uuid not null references public.profiles on delete cascade,
     a          uuid not null references public.profiles on delete cascade,
-    type       text not null default 'texte' check (type in ('texte', 'geste', 'plat', 'toc', 'reaction')),
+    type       text not null default 'texte' check (type in ('texte', 'geste', 'plat', 'toc', 'reaction', 'sticker')),
     texte      text check (char_length(texte) <= 500),
     cible      bigint references public.messages on delete cascade,   -- message visé (réaction, réponse)
     ephemere   boolean not null default false,                         -- s'efface après lecture
@@ -33,6 +33,23 @@ create table if not exists public.messages (
 );
 create index if not exists messages_conv on public.messages (least(de, a), greatest(de, a), created_at desc);
 alter table public.messages enable row level security;
+-- Base déjà créée avec une ancienne version : on ajoute le type « sticker »
+alter table public.messages drop constraint if exists messages_type_check;
+alter table public.messages add constraint messages_type_check
+    check (type in ('texte', 'geste', 'plat', 'toc', 'reaction', 'sticker'));
+
+-- ---------- 2 bis. Stickers personnalisés ----------
+-- L'image est petite (240 × 240 px, compressée) et stockée en texte « data:image/… ».
+-- Un message de type « sticker » contient l'id du sticker dans « texte ».
+create table if not exists public.stickers (
+    id           bigint generated always as identity primary key,
+    proprietaire uuid not null default auth.uid() references public.profiles on delete cascade,
+    image        text not null check (image like 'data:image/%' and char_length(image) <= 150000),
+    nom          text check (char_length(nom) <= 40),
+    created_at   timestamptz not null default now()
+);
+create index if not exists stickers_proprietaire on public.stickers (proprietaire, created_at desc);
+alter table public.stickers enable row level security;
 
 -- Sont-ils amis (demande acceptée, dans un sens ou dans l'autre) ?
 create or replace function public.sont_amis(x uuid, y uuid)
@@ -65,6 +82,18 @@ create policy messages_lire on public.messages for select to authenticated
 drop policy if exists messages_ecrire on public.messages;
 create policy messages_ecrire on public.messages for insert to authenticated
     with check (de = auth.uid() and public.sont_amis(de, a));
+
+-- Stickers : je vois les miens et ceux de mes amis ; je n'ajoute et ne supprime que les miens
+grant select, insert, delete on public.stickers to authenticated;
+drop policy if exists stickers_lire on public.stickers;
+create policy stickers_lire on public.stickers for select to authenticated
+    using (proprietaire = auth.uid() or public.sont_amis(auth.uid(), proprietaire));
+drop policy if exists stickers_ajouter on public.stickers;
+create policy stickers_ajouter on public.stickers for insert to authenticated
+    with check (proprietaire = auth.uid());
+drop policy if exists stickers_supprimer on public.stickers;
+create policy stickers_supprimer on public.stickers for delete to authenticated
+    using (proprietaire = auth.uid());
 
 -- ---------- 4. Annuaire minimal (pseudo + avatar seulement) ----------
 create or replace function public.chercher_joueurs(q text)
