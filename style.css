@@ -928,8 +928,8 @@ header .btn-primary {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
-    margin-bottom: 24px;
+    gap: 8px;
+    margin-bottom: 20px;
 }
 .mode-cmd {
     display: inline-flex;
@@ -937,7 +937,15 @@ header .btn-primary {
     gap: 8px;
     text-decoration: none;
 }
+.modes-commande .mode-cmd {   /* barre compacte : les 4 tiennent sur une ligne */
+    padding: 7px 13px;
+    font-size: 13px;
+    gap: 6px;
+    min-height: 0;
+    white-space: nowrap;
+}
 .mode-glovo { border-color: #ffc244; }
+.mode-yango { border-color: #ff4c3b; }
 
 .trucks-legend {
     display: flex;
