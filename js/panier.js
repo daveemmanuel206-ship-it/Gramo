@@ -276,6 +276,16 @@ document.addEventListener('commande:payee', function() {
 });
 
 // On redessine quand l'écran s'affiche, ou quand le panier change pendant qu'il est visible
+// Boutons « Livraison rapide via GRAMO » / « Chercher sur place » de l'accueil : ouvrent le panier avec ce mode
+document.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-choix-mode]');
+    if (!b) return;
+    options.mode = b.dataset.choixMode;
+    sauverOptions();
+    location.hash = '#/panier';
+    showToast(MODES[options.mode].icone + ' Mode choisi : ' + MODES[options.mode].nom);
+});
+
 document.addEventListener('ecran:affiche', function(e) { if (e.detail === 'panier') { renderPanier(); compterCommandesEnLigne(); } });
 document.addEventListener('panier:maj', function() { if (ecranActuel === 'panier') renderPanier(); });
 if (ecranActuel === 'panier') renderPanier();

@@ -6,7 +6,7 @@
     <title>Gramo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20">
+    <link rel="stylesheet" href="style.css?v=21">
     <link rel="stylesheet" href="flottant.css?v=18">
     <link rel="stylesheet" href="jeux.css?v=2">
     <link rel="stylesheet" href="pages.css?v=5">
@@ -264,9 +264,12 @@
             <button class="map-badge" id="locateBtn" type="button">📍 Me localiser</button>
         </div>
 
-        <a class="btn-primary raccourci-yango" href="https://yango.com/" target="_blank" rel="noopener noreferrer" id="yangoBtn">
-            🛵 Livraison rapide via Yango
-        </a>
+        <!-- Comment recevoir sa commande : les deux premiers ouvrent le panier avec le bon mode -->
+        <div class="modes-commande" role="group" aria-label="Comment recevoir ta commande">
+            <button type="button" class="btn-primary mode-cmd" data-choix-mode="livraison">🛵 Livraison rapide via GRAMO</button>
+            <button type="button" class="btn-ghost mode-cmd" data-choix-mode="emporter">🥡 Chercher sur place</button>
+            <a class="btn-ghost mode-cmd mode-glovo" href="https://glovoapp.com/" target="_blank" rel="noopener noreferrer">🟡 Livraison via Glovo</a>
+        </div>
 
         <div class="trucks-legend" id="trucksLegend"></div>
     </section>
@@ -610,7 +613,7 @@
     <script src="js/truck.js?v=5"></script>
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=11"></script>
-    <script src="js/panier.js?v=7"></script>
+    <script src="js/panier.js?v=8"></script>
     <script src="js/flottant.js?v=11"></script>
     <script src="js/profil.js?v=2"></script>
 </body>
