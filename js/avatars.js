@@ -12,7 +12,7 @@ const avatarsData = [
   <path d="M0 100 L60 80 L120 100 L120 160 L0 160Z" fill="#E85520" opacity="0.5"/>
   <path d="M22 105 Q60 93 98 105 L102 160 L18 160Z" fill="white" stroke="#0A0A0A" stroke-width="3"/>
   <path d="M50 105 L60 118 L70 105" fill="none" stroke="#0A0A0A" stroke-width="2.5"/>
-  <text x="60" y="145" text-anchor="middle" font-size="9" fill="#FF6B2B" font-weight="900" font-family="Arial Black" opacity="0.8">GRAMO</text>
+  <text x="60" y="145" text-anchor="middle" font-size="9" fill="#FF6B2B" font-weight="400" font-family="Bungee, Arial Black, sans-serif" opacity="0.8">GRAMO</text>
   <path d="M22 110 Q4 106 2 90 Q0 78 10 76 Q18 74 20 84 L24 105Z" fill="#7A4520" stroke="#0A0A0A" stroke-width="3"/>
   <path d="M8 74 Q4 60 8 55 Q12 50 16 55 L14 72Z" fill="#7A4520" stroke="#0A0A0A" stroke-width="2.5"/>
   <path d="M16 71 Q14 56 18 51 Q22 46 26 51 L22 70Z" fill="#7A4520" stroke="#0A0A0A" stroke-width="2.5"/>
@@ -250,7 +250,7 @@ const avatarsData = [
   <path d="M18 90 Q40 74 60 80 Q80 74 102 90 L102 140 L18 140Z" fill="#1A1A2E" stroke="#0A0A0A" stroke-width="3"/>
   <path d="M18 90 Q40 74 60 80 Q80 74 102 90" stroke="#FFD600" stroke-width="3" fill="none"/>
   <rect x="42" y="100" width="36" height="14" rx="4" fill="#FFD600" stroke="#0A0A0A" stroke-width="2.5"/>
-  <text x="60" y="111" text-anchor="middle" font-size="7" fill="#1A1A2E" font-weight="900" font-family="Arial Black">GRAMO</text>
+  <text x="60" y="111" text-anchor="middle" font-size="7" fill="#1A1A2E" font-weight="400" font-family="Bungee, Arial Black, sans-serif">GRAMO</text>
   <path d="M18 96 Q2 105 4 128 Q6 137 18 134 Q22 132 22 122Z" fill="#7A4010" stroke="#0A0A0A" stroke-width="3"/>
   <path d="M102 96 Q118 105 116 128 Q114 137 102 134 Q98 132 98 122Z" fill="#7A4010" stroke="#0A0A0A" stroke-width="3"/>
   <circle cx="10" cy="122" r="10" fill="#FFD600" opacity="0.25"/>

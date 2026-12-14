@@ -515,8 +515,12 @@ async function validerCompte() {
         createAccountBtn.disabled = false;
     }
 
+    // Déjà connecté (changement de pseudo) : le serveur refuse un pseudo pris
+    if (SERVEUR.connecte()) {
+        const err = await SERVEUR.majProfil({ pseudo: pseudo });
+        if (err) { onboardingErreur.textContent = SERVEUR.messageErreur(err); usernameInput.focus(); return; }
+    }
     try { localStorage.setItem('gramoUsername', pseudo); } catch (e) { /* pas de sauvegarde possible */ }
-    if (SERVEUR.connecte()) SERVEUR.majProfil({ pseudo: pseudo });
     applyUserProfile(pseudo);
     if (confirmer) { afficherEtapeCode(document.getElementById('emailInput').value.trim()); return; }
     etapeAvatar(true);

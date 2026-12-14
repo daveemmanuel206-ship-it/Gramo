@@ -31,6 +31,9 @@ SERVEUR.connecte = function() { return !!SERVEUR.utilisateur; };
 // Traduit les erreurs Supabase en phrases simples
 function messageErreur(err) {
     const m = (err && err.message) || '';
+    // Pseudo pris : règle « un pseudo unique » de la base (pseudo-unique.sql).
+    // À l'inscription, Supabase ne renvoie que « Database error saving new user ».
+    if (/pseudo_deja_utilise|profiles_pseudo_unique|Database error saving new user/i.test(m) || (err && err.code === '23505')) return 'Ce pseudo est déjà utilisé : choisis-en un autre.';
     if (/Invalid login/i.test(m)) return 'Email ou mot de passe incorrect.';
     if (/already registered|already been registered/i.test(m)) return 'Cet email a déjà un compte : connecte-toi.';
     if (/Password should be/i.test(m)) return 'Mot de passe trop court (6 caractères minimum).';
@@ -47,8 +50,19 @@ function messageErreur(err) {
 }
 SERVEUR.messageErreur = messageErreur;
 
+// « Ce pseudo est-il libre ? » (son propre pseudo compte comme libre).
+// Si la vérification échoue (hors-ligne, SQL pas encore installé), on laisse passer :
+// la base refusera quand même un doublon.
+SERVEUR.pseudoDisponible = async function(pseudo) {
+    await SERVEUR.pret;
+    if (!SERVEUR.client) return true;
+    const r = await SERVEUR.client.rpc('pseudo_disponible', { p_pseudo: pseudo });
+    return r.error ? true : r.data !== false;
+};
+
 SERVEUR.inscrire = async function(email, motDePasse, pseudo, avatar) {
     await SERVEUR.pret;
+    if (!(await SERVEUR.pseudoDisponible(pseudo))) throw new Error('pseudo_deja_utilise');
     const r = await SERVEUR.client.auth.signUp({ email: email, password: motDePasse, options: { data: { pseudo: pseudo } } });
     if (r.error) throw r.error;
     // Avatar à envoyer dès que la session existe (tout de suite, ou après confirmation de l'email)
@@ -80,11 +94,13 @@ SERVEUR.deconnecter = async function() {
     if (SERVEUR.client) await SERVEUR.client.auth.signOut();
 };
 
-// Met à jour le profil (seules les colonnes autorisées passent, cf. schema.sql)
+// Met à jour le profil (seules les colonnes autorisées passent, cf. schema.sql).
+// Renvoie l'erreur éventuelle (ex. pseudo déjà pris), sinon null.
 SERVEUR.majProfil = async function(champs) {
-    if (!SERVEUR.connecte()) return;
+    if (!SERVEUR.connecte()) return null;
     const r = await SERVEUR.client.from('profiles').update(champs).eq('id', SERVEUR.utilisateur.id);
     if (r.error) console.warn('Profil non synchronisé :', r.error.message);
+    return r.error || null;
 };
 
 // À la connexion : le serveur fait foi pour le pseudo, l'avatar et les infos

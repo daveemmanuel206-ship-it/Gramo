@@ -5,7 +5,8 @@
 }
 
 body {
-    font-family: 'Poppins', sans-serif;
+    /* polices de secours proches si Poppins ne se charge pas (hors-ligne) */
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     color: #2d2d2d;
     line-height: 1.6;
     background: linear-gradient(135deg, #fff8f2, #ffe9d6, #fff1dd, #fff8f2);
@@ -16,9 +17,14 @@ body {
 /* Police d'accent pour les titres et le logo : plus costaud, style urbain, pas enfantin */
 h1, h2, h3,
 .logo {
-    font-family: 'Bungee', sans-serif;
-    font-weight: 400;
+    font-family: 'Bungee', 'Arial Black', Impact, sans-serif;
+    font-weight: 400;   /* Bungee n'existe qu'en une graisse : la mettre en gras la déforme */
     letter-spacing: 0.3px;
+}
+
+/* Les boutons et champs n'héritent pas de la police par défaut (ils s'affichaient en Arial) */
+button, input, select, textarea {
+    font-family: inherit;
 }
 
 @keyframes gradientMove {
@@ -564,7 +570,7 @@ header {
 
 .logo {
     font-size: 22px;
-    font-weight: bold;
+    font-weight: 400;
     color: #ff6b35;
     flex: 0 0 auto;
     letter-spacing: 0.3px;
@@ -1230,7 +1236,7 @@ header .btn-primary {
 .plat-badge.drop { background: #c1121f; color: #fff; letter-spacing: .5px; box-shadow: 0 0 10px rgba(193, 18, 31, .45); }
 .plat-drop .plat-img { box-shadow: 0 0 0 3px #c1121f, 0 8px 22px -6px rgba(193, 18, 31, .55); border-radius: 18px; }
 .plat-drop-info { display: block; margin: 4px 0; font-size: 12px; font-weight: 700; color: #c1121f; }
-.plat-drop-info small { display: block; font-weight: 500; color: #6b5d50; }
+.plat-drop-info small { display: block; font-size: 11px; font-weight: 500; color: #6b5d50; }
 .plat-ferme .plat-img img { filter: saturate(.75) brightness(.85); }
 .plat .plus.attente { background: #2d2d2d; color: #fff; cursor: not-allowed; font-size: 14px; }
 

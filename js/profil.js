@@ -85,19 +85,29 @@ function remplirInfos() {
     formInfos.quartier.value = infos.quartier || '';
     formInfos.adresse.value = infos.adresse || '';
 }
-formInfos.addEventListener('submit', function(e) {
+formInfos.addEventListener('submit', async function(e) {
     e.preventDefault();   // on reste sur la page (pas d'envoi de formulaire classique)
     const pseudo = formInfos.pseudo.value.trim();
     const tel = formInfos.telephone.value.replace(/\D/g, '');
     if (pseudo && pseudo.length < 2) { showToast('Le pseudo doit faire au moins 2 caractères.'); return; }
     if (tel && !/^(01|05|07)\d{8}$/.test(tel)) { showToast('Numéro invalide : 10 chiffres commençant par 01, 05 ou 07.'); return; }
+    const change = pseudo && pseudo !== lirePseudo();
+
+    // En ligne : on enregistre d'abord sur le serveur, qui refuse un pseudo déjà pris
+    if (SERVEUR.connecte()) {
+        if (change && !(await SERVEUR.pseudoDisponible(pseudo))) {
+            showToast('⚠️ Ce pseudo est déjà utilisé : choisis-en un autre.');
+            formInfos.pseudo.focus();
+            return;
+        }
+        const err = await SERVEUR.majProfil({ pseudo: pseudo || lirePseudo(), telephone: tel, quartier: formInfos.quartier.value.trim(), adresse: formInfos.adresse.value.trim() });
+        if (err) { showToast('⚠️ ' + SERVEUR.messageErreur(err)); return; }
+    }
+
     ecrireJSON(CLE_INFOS, { telephone: tel, quartier: formInfos.quartier.value.trim(), adresse: formInfos.adresse.value.trim() });
-    if (pseudo && pseudo !== lirePseudo()) {
+    if (change) {
         try { localStorage.setItem('gramoUsername', pseudo); } catch (err) {}
         applyUserProfile(pseudo);
-    }
-    if (SERVEUR.connecte()) {
-        SERVEUR.majProfil({ pseudo: pseudo || lirePseudo(), telephone: tel, quartier: formInfos.quartier.value.trim(), adresse: formInfos.adresse.value.trim() });
     }
     showToast('✅ Informations enregistrées');
 });

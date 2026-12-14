@@ -8,7 +8,7 @@ const path = require('path');
 
 const racine = path.join(__dirname, '..');
 const sortie = path.join(racine, 'www');
-const A_COPIER = ['index.html', 'cuisine.html', 'style.css', 'flottant.css', 'jeux.css', 'manifest.json', 'sw.js', 'js', 'images'];
+const A_COPIER = ['index.html', 'cuisine.html', 'style.css', 'flottant.css', 'jeux.css', 'pages.css', 'manifest.json', 'sw.js', 'js', 'images', 'fonts'];
 
 fs.rmSync(sortie, { recursive: true, force: true });   // on repart d'un dossier propre
 fs.mkdirSync(sortie);

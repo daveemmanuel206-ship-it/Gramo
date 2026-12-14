@@ -1,5 +1,5 @@
 // Service Worker GRAMO — permet l'installation (icône sur l'écran) et un accès hors-ligne basique
-const CACHE_NAME = 'gramo-v47';
+const CACHE_NAME = 'gramo-v50';
 const ASSETS = [
     './',
     './index.html',
@@ -38,7 +38,15 @@ const ASSETS = [
     './js/profil.js',
     './manifest.json',
     './images/icon-192.png',
-    './images/icon-512.png'
+    './images/icon-512.png',
+    './fonts/fonts.css',
+    './fonts/poppins-400-latin.woff2',
+    './fonts/poppins-500-latin.woff2',
+    './fonts/poppins-600-latin.woff2',
+    './fonts/poppins-700-latin.woff2',
+    './fonts/poppins-800-latin.woff2',
+    './fonts/poppins-900-latin.woff2',
+    './fonts/bungee-400-latin.woff2'
 ];
 
 self.addEventListener('install', function(event) {
