@@ -237,7 +237,10 @@ function payerPanier() {
     const cart = Object.assign({}, c.cart, {
         total: c.total, mode: options.mode, camion: options.truck, note: options.note,
         adresse: options.mode === 'livraison' ? (options.adresse || lireInfos().adresse || '').trim() : '',
-        articles: c.lignes.map(function(l) { return { nom: l.plat.nom, quantite: l.quantite, prix: l.total }; }),
+        articles: c.lignes.map(function(l) { return { id: l.id, nom: l.plat.nom, quantite: l.quantite, prix: l.total }; }),
+        // Le serveur recalcule tout : il lui faut le code tapé et le montant des récompenses (coupon, repas offert)
+        code: c.remises.some(function(r) { return r.nom.indexOf('🏷️') === 0; }) ? options.code : '',
+        recompenses: c.remises.filter(function(r) { return r.nom.indexOf('🏷️') !== 0; }).reduce(function(t, r) { return t + r.montant; }, 0),
     });   // détails lus par serveur.js pour envoyer la commande en cuisine
     if (c.total === 0) {   // tout est offert : pas besoin de payer
         cart.moyen = 'Offert';

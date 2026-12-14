@@ -137,10 +137,12 @@ document.addEventListener('commande:payee', function(e) {
     const c = e.detail;
     let infos = {};
     try { infos = JSON.parse(localStorage.getItem('gramo-infos') || '{}'); } catch (err) {}
+    // On envoie seulement QUELS plats et COMBIEN : la base calcule elle-même le prix et les Kermones
+    // (supabase/prix-serveur.sql), un faux total envoyé par l'appli serait ignoré.
     SERVEUR.client.rpc('passer_commande', {
-        p_articles: c.articles || c.plats.map(function(nom) { return { nom: nom, quantite: 1 }; }),
-        p_total: c.total,
-        p_kermones: c.kermones || 0,
+        p_articles: (c.articles || []).map(function(a) { return { id: a.id, quantite: a.quantite }; }),
+        p_code: c.code || null,
+        p_recompenses: c.recompenses || 0,
         p_mode: c.mode,
         p_camion: c.mode === 'livraison' ? null : (c.camion || null),
         p_moyen: c.moyen || null,
@@ -149,6 +151,9 @@ document.addEventListener('commande:payee', function(e) {
         p_adresse: c.mode === 'livraison' ? (c.adresse || infos.adresse || '') : null,
         p_telephone: infos.telephone || null,
     }).then(function(r) {
-        if (r.error) { console.warn('Commande non envoyée :', r.error.message); showToast('⚠️ Commande non transmise à la cuisine : ' + messageErreur(r.error)); }
+        if (r.error) { console.warn('Commande non envoyée :', r.error.message); showToast('⚠️ Commande non transmise à la cuisine : ' + messageErreur(r.error)); return; }
+        const s = r.data && r.data[0];
+        // Si l'appli et le serveur ne trouvent pas le même total, c'est le serveur qui a raison
+        if (s && s.total !== c.total) console.warn('Total corrigé par le serveur :', c.total, '→', s.total);
     });
 });
