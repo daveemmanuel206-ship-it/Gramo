@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>GRAMO — personnages animés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+    /* Deux amis assis sur un muret, style dessin animé années 90 :
+       traits noirs nets, aplats, visages de trois quarts, vraie gestuelle.
+       Ils discutent en boucle (8 s) : elle parle pendant qu'il mange,
+       puis il répond en gesticulant pendant qu'elle rit. */
+    * { margin: 0; }
+    html, body { width: 1080px; height: 1080px; overflow: hidden; background: #2b1d55; }
+    svg { display: block; }
+    .bulle-texte { font-family: 'Caveat Brush', cursive; font-size: 31px; fill: #1b1b1b; }
+
+    /* phases de la conversation (boucle de 8 s) */
+    .phase-a { animation: phaseA 8s infinite; }      /* 0 → 4 s : elle parle, il mange */
+    .phase-b { animation: phaseB 8s infinite; }      /* 4 → 8 s : il parle, elle rit  */
+    @keyframes phaseA { 0%, 47% { opacity: 1; } 50%, 97% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes phaseB { 0%, 47% { opacity: 0; } 50%, 97% { opacity: 1; } 100% { opacity: 0; } }
+    .bulle-a { animation: bulleA 8s infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .bulle-b { animation: bulleB 8s infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes bulleA { 0% { opacity: 0; transform: scale(.7); } 4%, 42% { opacity: 1; transform: scale(1); } 47%, 100% { opacity: 0; transform: scale(.7); } }
+    @keyframes bulleB { 0%, 50% { opacity: 0; transform: scale(.7); } 54%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; transform: scale(.7); } }
+    .parle { animation: clapet .32s steps(1) infinite; }               /* la bouche s'ouvre et se ferme */
+    @keyframes clapet { 50% { opacity: 0; } }
+    .cligne { animation: cligne 3.7s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes cligne { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+    .souffle { animation: souffle 2.6s ease-in-out infinite; }
+    @keyframes souffle { 50% { transform: translateY(-3px); } }
+    .slurp { stroke-dasharray: 14 10; animation: slurp .5s linear infinite; }
+    @keyframes slurp { to { stroke-dashoffset: 24; } }
+    .vapeur { animation: vapeur 2.4s ease-in infinite; opacity: 0; }
+    @keyframes vapeur { 0% { opacity: 0; transform: translateY(6px); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-34px); } }
+    .ampoule { animation: ampoule 1.8s steps(1) infinite; }
+    @keyframes ampoule { 50% { opacity: .35; } }
+</style>
+</head>
+<body>
+<svg id="scene" width="1080" height="1080" viewBox="0 0 1080 1080" aria-label="Deux amis discutent en mangeant devant le food truck GRAMO">
+    <defs>
+        <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#241a4f"/>
+            <stop offset=".55" stop-color="#7a3570"/>
+            <stop offset="1" stop-color="#f08a4b"/>
+        </linearGradient>
+    </defs>
+</svg>
+
+<script>
+    // ───────── Outils ─────────
+    const NS = 'http://www.w3.org/2000/svg', scene = document.getElementById('scene');
+    const TRAIT = '#1b1b1b', EP = 3.5;
+    function el(nom, attrs, parent) {
+        const e = document.createElementNS(NS, nom);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        (parent || scene).appendChild(e);
+        return e;
+    }
+    function g(parent, transform, classe) {
+        const a = { };
+        if (transform) a.transform = transform;
+        if (classe) a.class = classe;
+        return el('g', a, parent);
+    }
+    function p(parent, d, fill, ep) {           // forme pleine avec contour
+        return el('path', { d: d, fill: fill || 'none', stroke: TRAIT, 'stroke-width': ep === undefined ? EP : ep, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, parent);
+    }
+    function aplat(parent, d, fill) { return el('path', { d: d, fill: fill }, parent); }   // ombre sans contour
+    function ligne(parent, d, ep, coul) { return el('path', { d: d, fill: 'none', stroke: coul || TRAIT, 'stroke-width': ep || EP, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent); }
+    function rond(cx, cy, rx, ry) {
+        ry = ry || rx;
+        return 'M' + (cx - rx) + ',' + cy + ' a' + rx + ',' + ry + ' 0 1,0 ' + 2 * rx + ',0 a' + rx + ',' + ry + ' 0 1,0 ' + -2 * rx + ',0 Z';
+    }
+    function boucles(cx, cy, r, n, amp) {      // contour bouclé (cheveux afro, nuages)
+        let d = '';
+        for (let i = 0; i <= n; i++) {
+            const a = i / n * Math.PI * 2, m = (i - .5) / n * Math.PI * 2;
+            const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+            if (i === 0) d = 'M' + x.toFixed(1) + ',' + y.toFixed(1);
+            else d += ' Q' + (cx + (r + amp) * Math.cos(m)).toFixed(1) + ',' + (cy + (r + amp) * Math.sin(m)).toFixed(1) + ' ' + x.toFixed(1) + ',' + y.toFixed(1);
+        }
+        return d + ' Z';
+    }
+    const DUREE = 8000;
+    function animer(elem, images, opts) {     // animation JS en boucle de 8 s, calée sur la conversation
+        return elem.animate(images, Object.assign({ duration: DUREE, iterations: Infinity, easing: 'ease-in-out' }, opts || {}));
+    }
+
+    // Bras articulé : on donne la position de la main, le calcul trouve l'angle de l'épaule et du coude
+    function cinematique(S, H, a, b, coudeEnBas) {
+        let dx = H[0] - S[0], dy = H[1] - S[1], d = Math.hypot(dx, dy);
+        d = Math.min(d, a + b - .01);
+        const t = Math.atan2(dy, dx), al = Math.acos((a * a + d * d - b * b) / (2 * a * d));
+        const choix = [t + al, t - al].map(function(u) { return { u: u, ex: S[0] + a * Math.cos(u), ey: S[1] + a * Math.sin(u) }; });
+        const c = choix.sort(function(m, n) { return coudeEnBas ? n.ey - m.ey : m.ey - n.ey; })[0];
+        const f = Math.atan2(H[1] - c.ey, H[0] - c.ex);
+        return { epaule: c.u * 180 / Math.PI, coude: (f - c.u) * 180 / Math.PI, avantBras: f * 180 / Math.PI };
+    }
+    // construit un bras (haut + avant-bras + main) et l'anime entre plusieurs poses
+    function bras(parent, o) {
+        const base = g(parent, 'translate(' + o.S[0] + ',' + o.S[1] + ')');
+        const haut = g(base);
+        o.dessinHaut(haut);
+        const posCoude = g(haut, 'translate(' + o.a + ',0)');
+        const avant = g(posCoude);
+        o.dessinAvant(avant);
+        const posMain = g(avant, 'translate(' + o.b + ',0)');
+        const main = g(posMain);
+        o.dessinMain(main);
+        const poses = o.poses.map(function(pz) {
+            const k = cinematique(o.S, pz.H, o.a, o.b, o.coudeEnBas !== false);
+            return { offset: pz.t, u: k.epaule, c: k.coude, m: pz.angleMain - k.avantBras };
+        });
+        animer(haut, poses.map(function(z) { return { offset: z.offset, transform: 'rotate(' + z.u.toFixed(1) + 'deg)' }; }));
+        animer(avant, poses.map(function(z) { return { offset: z.offset, transform: 'rotate(' + z.c.toFixed(1) + 'deg)' }; }));
+        animer(main, poses.map(function(z) { return { offset: z.offset, transform: 'rotate(' + z.m.toFixed(1) + 'deg)' }; }));
+    }
+    function segmentBras(couleur, longueur, epaisseur) {   // un segment dessiné le long de l'axe x
+        return function(grp) {
+            const e = epaisseur;
+            p(grp, 'M0,' + -e + ' L' + longueur + ',' + (-e + 1) + ' L' + longueur + ',' + (e - 1) + ' L0,' + e + ' Z', couleur);
+            p(grp, rond(0, 0, e - .5), couleur, 0);
+        };
+    }
+    function bulle(cx, cy, rx, ry, queue, lignes, classe) {
+        const b = g(scene, null, classe);
+        p(b, queue, '#ffffff');
+        p(b, rond(cx, cy, rx, ry), '#ffffff');
+        aplat(b, rond(cx, cy, rx - 2, ry - 2), '#ffffff');
+        lignes.forEach(function(txt, i) {
+            const t = el('text', { x: cx, y: cy + 10 + (i - (lignes.length - 1) / 2) * 34, 'text-anchor': 'middle', class: 'bulle-texte' }, b);
+            t.textContent = txt;
+        });
+    }
+
+    // ───────── Décor (simple : la vraie affiche aura l'illustration de fond) ─────────
+    el('rect', { x: 0, y: 0, width: 1080, height: 1080, fill: 'url(#ciel)' });
+    [[60, 520, 150, 260, '#3a2660'], [230, 470, 120, 310, '#46306e'], [770, 440, 140, 340, '#3a2660'], [930, 500, 130, 280, '#46306e']].forEach(function(b) {
+        el('rect', { x: b[0], y: b[1], width: b[2], height: b[3], fill: b[4] });
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++)
+            if ((r * 3 + c + b[0]) % 4) el('rect', { x: b[0] + 18 + c * 42, y: b[1] + 24 + r * 40, width: 20, height: 24, fill: (r + c) % 3 ? '#ffcf6a' : '#5a4480' });
+    });
+    // guirlande
+    ligne(scene, 'M-10,170 Q540,300 1090,170', 3, '#140d26');
+    for (let i = 1; i < 14; i++) {
+        const t = i / 14, x = (1 - t) * (1 - t) * -10 + 2 * (1 - t) * t * 540 + t * t * 1090, y = (1 - t) * (1 - t) * 170 + 2 * (1 - t) * t * 300 + t * t * 170;
+        const b = g(scene, null, 'ampoule');
+        b.style.animationDelay = (-(i % 3) * .6) + 's';
+        const c = ['#ffd21f', '#ff6b2c', '#00d27a', '#ff4f8b'][i % 4];
+        el('circle', { cx: x, cy: y + 12, r: 16, fill: c, opacity: .25 }, b);
+        p(b, rond(x, y + 12, 7), c, 2);
+    }
+    // le muret
+    el('rect', { x: 0, y: 860, width: 1080, height: 220, fill: '#1c1433' });
+    p(scene, 'M110,700 L970,700 L970,862 L110,862 Z', '#d9c7a8');
+    aplat(scene, 'M110,700 L970,700 L970,716 L110,716 Z', '#efe2c8');
+    aplat(scene, 'M112,790 L968,790 L968,812 L112,812 Z', '#00b862');
+    aplat(scene, 'M112,812 L968,812 L968,828 L112,828 Z', '#ff6b2c');
+    const tag = el('text', { x: 540, y: 776, 'text-anchor': 'middle', 'font-family': 'Bungee', 'font-size': 46, fill: '#e63b2e', stroke: TRAIT, 'stroke-width': 2.5, 'paint-order': 'stroke' });
+    tag.textContent = 'GRAMO';
+
+    // ───────── Tête de trois quarts (dessinée tournée vers la droite) ─────────
+    const TETE = 'M-40,-30 C-42,-62 -10,-78 18,-70 C40,-64 50,-40 48,-14 C47,-2 50,8 49,14 C47,22 43,26 42,34 C39,50 27,62 8,62 C-14,62 -32,48 -38,28 C-42,14 -42,-10 -40,-30 Z';
+    function tete(parent, o) {
+        if (o.arriere) o.arriere(parent);
+        p(parent, rond(-36, 8, 10, 15), o.peau);                       // oreille
+        ligne(parent, 'M-39,1 C-34,5 -34,12 -39,16', 2.2);
+        aplat(parent, TETE, o.peau);
+        aplat(parent, 'M-38,22 C-30,46 -12,58 8,61 C-10,52 -24,38 -30,16 Z', o.ombre);   // ombre de la mâchoire
+        aplat(parent, 'M30,6 C38,8 44,12 46,18 C40,20 34,18 30,14 Z', o.ombre);          // ombre sous le nez
+        p(parent, TETE, 'none');
+        aplat(parent, o.nez, o.peau);                                   // le nez dépasse du profil
+        ligne(parent, o.nezTrait, EP);
+        if (o.coiffure) o.coiffure(parent);
+        o.yeux(parent);
+        o.bouches(parent);
+    }
+
+    // ═════════ KOFFI : casquette orange, lunettes noires, bol de ramen ═════════
+    const K = { peau: '#6e4128', ombre: '#55301c', tee: '#2fa865', teeOmbre: '#23844e', jean: '#3e6fb0', jeanOmbre: '#2f5891' };
+    const koffi = g(scene, 'translate(372,700)');
+    // jambes (assis sur le muret, jambes dans le vide)
+    p(koffi, 'M96,-8 L104,98 L132,96 L126,-10 Z', K.jeanOmbre);
+    p(koffi, 'M96,92 C92,110 104,118 146,116 C152,110 148,98 130,92 Z', '#efeadf');
+    p(koffi, 'M-58,-12 C-40,-34 74,-34 108,-20 L112,18 C72,24 -30,28 -58,18 Z', K.jean);
+    aplat(koffi, 'M-56,4 C-20,14 60,12 110,6 L111,17 C70,23 -30,27 -57,17 Z', K.jeanOmbre);
+    p(koffi, 'M74,0 L68,104 L100,104 L110,4 Z', K.jean);
+    p(koffi, 'M62,100 C56,118 70,128 116,126 C124,120 120,106 100,98 Z', '#f6f2e8');
+    ligne(koffi, 'M66,118 L114,118', 2.5, '#e63b2e');
+    // haut du corps (respire)
+    const kHaut = g(koffi, null, 'souffle');
+    p(kHaut, 'M-14,-272 L-12,-222 L24,-222 L22,-272 Z', K.peau);                      // cou
+    aplat(kHaut, 'M-13,-262 L21,-262 L22,-246 L-12,-240 Z', K.ombre);
+    p(kHaut, 'M-62,-206 C-76,-168 -72,-80 -64,0 L60,0 C66,-80 70,-168 54,-208 C30,-232 -40,-232 -62,-206 Z', K.tee);
+    aplat(kHaut, 'M-60,-196 C-72,-160 -68,-80 -62,-2 L-36,-2 C-44,-80 -46,-160 -40,-214 Z', K.teeOmbre);
+    p(kHaut, 'M-62,-206 C-76,-168 -72,-80 -64,0 L60,0 C66,-80 70,-168 54,-208 C30,-232 -40,-232 -62,-206 Z', 'none');
+    ligne(kHaut, 'M-18,-226 C-4,-210 16,-210 28,-226', 3);
+    // tête (hoche quand il écoute, bouge quand il parle) — pivot au cou
+    const kTetePos = g(kHaut, 'translate(6,-268)');
+    const kTete = g(kTetePos);
+    const kDessin = g(kTete, 'translate(0,-62)');
+    tete(kDessin, {
+        peau: K.peau, ombre: K.ombre,
+        nez: 'M42,-8 C50,2 60,12 57,18 C54,23 47,22 42,20 Z',
+        nezTrait: 'M43,-6 C50,3 60,12 57,18 C54,23 47,22 43,20',
+        coiffure: function(h) {
+            aplat(h, 'M-36,-26 C-38,-12 -36,-4 -30,2 L-24,-26 Z', '#1c120c');           // pattes
+            p(h, 'M-44,-26 C-46,-70 -10,-92 20,-84 C42,-78 52,-60 50,-34 C20,-42 -16,-40 -44,-26 Z', '#ff7a2c');
+            aplat(h, 'M-42,-30 C-44,-60 -24,-80 -6,-84 C-22,-70 -30,-50 -30,-34 Z', '#e0621c');
+            p(h, 'M-44,-26 C-46,-70 -10,-92 20,-84 C42,-78 52,-60 50,-34 C20,-42 -16,-40 -44,-26 Z', 'none');
+            p(h, 'M26,-40 C52,-48 80,-44 92,-33 C86,-24 62,-24 40,-30 Z', '#ff7a2c');  // visière
+            ligne(h, 'M8,-83 C12,-66 14,-52 14,-40', 2.2);
+            p(h, rond(6, -86, 4), '#ff7a2c', 2.2);
+            p(h, rond(20, -60, 13, 10), '#fff4dc', 2.5);
+            const lettre = el('text', { x: 20, y: -54, 'text-anchor': 'middle', 'font-family': 'Bungee', 'font-size': 15, fill: '#00a65a' }, h);
+            lettre.textContent = 'G';
+        },
+        yeux: function(h) {                                              // lunettes noires à reflets
+            ligne(h, 'M-14,-17 L-37,-9', 3);
+            p(h, 'M-14,-24 L18,-24 C20,-10 15,2 3,2 C-9,2 -14,-9 -14,-24 Z', '#121212');
+            p(h, 'M24,-24 L45,-24 C47,-12 43,0 35,0 C27,0 23,-10 24,-24 Z', '#121212');
+            ligne(h, 'M18,-20 L24,-20', 3);
+            aplat(h, 'M-9,-21 L-1,-21 L-10,-4 Z', 'rgba(255,255,255,.45)');
+            aplat(h, 'M3,-21 L8,-21 L-2,-2 L-6,-4 Z', 'rgba(255,255,255,.25)');
+            aplat(h, 'M28,-21 L33,-21 L27,-6 Z', 'rgba(255,255,255,.4)');
+        },
+        bouches: function(h) {
+            const fermee = g(h, null, 'phase-a');
+            ligne(fermee, 'M18,39 C26,42 32,41 38,37', 3);
+            aplat(h, 'M23,47 C26,54 31,54 33,47 Z', '#1c120c');               // petite barbichette
+            const parle = g(g(h, null, 'phase-b'), null, 'parle');
+            p(parle, 'M15,34 C24,30 35,30 41,33 C39,48 22,52 15,34 Z', '#4a1410', 3);
+            aplat(parle, 'M18,35 L38,33 L37,38 L19,39 Z', '#ffffff');
+            aplat(parle, 'M22,44 C26,40 33,40 36,42 C32,47 26,48 22,44 Z', '#d1495b');
+            const ouverteFixe = g(h, null, 'phase-b');                       // entre deux mots : bouche entrouverte
+            ligne(ouverteFixe, 'M17,37 C25,40 33,39 40,35', 3);
+        }
+    });
+    animer(kTete, [
+        { offset: 0, transform: 'rotate(0deg)' }, { offset: .1, transform: 'rotate(5deg)' }, { offset: .2, transform: 'rotate(0deg)' },
+        { offset: .3, transform: 'rotate(5deg)' }, { offset: .42, transform: 'rotate(0deg)' },
+        { offset: .55, transform: 'rotate(-4deg)' }, { offset: .66, transform: 'rotate(3deg)' }, { offset: .78, transform: 'rotate(-3deg)' },
+        { offset: .9, transform: 'rotate(2deg)' }, { offset: 1, transform: 'rotate(0deg)' }
+    ]);
+
+    // le bol de ramen : levé sous le menton quand il mange, posé plus bas quand il parle
+    const kBol = g(kHaut);
+    function dessinBol(b) {
+        p(b, 'M10,-246 C14,-208 92,-208 96,-246 Z', '#e63b2e');
+        aplat(b, 'M14,-238 C30,-224 70,-222 92,-238 L94,-246 L12,-246 Z', '#ff5a48');
+        p(b, 'M10,-246 C22,-260 84,-260 96,-246 C84,-236 22,-236 10,-246 Z', '#ffd27a');
+        ligne(b, 'M26,-248 c6,-4 12,4 18,0 c6,-4 12,4 18,0 c6,-4 12,4 18,0', 2.2, '#c98a2c');
+        p(b, rond(72, -249, 8, 4), '#ffffff', 2);                              // œuf
+        aplat(b, rond(72, -249, 4, 2.4), '#ffb02e');
+        p(b, rond(36, -250, 7, 3.5), '#fff4f8', 2);                            // naruto
+        ligne(b, 'M33,-250 c2,-2 5,0 4,2', 1.6, '#e8578a');
+        ligne(b, 'M40,-210 L66,-210', 3, TRAIT);
+        aplat(b, 'M34,-214 C40,-200 70,-200 76,-214 Z', K.peau);              // main qui tient le bol
+        p(b, 'M34,-214 C40,-200 70,-200 76,-214', 'none', 3);
+    }
+    dessinBol(kBol);
+    animer(kBol, [
+        { offset: 0, transform: 'translate(0px,0px)' }, { offset: .44, transform: 'translate(0px,0px)' },
+        { offset: .52, transform: 'translate(8px,96px)' }, { offset: .94, transform: 'translate(8px,96px)' }, { offset: 1, transform: 'translate(0px,0px)' }
+    ]);
+    // nouilles aspirées (seulement quand il mange)
+    const kNouilles = g(kHaut, null, 'phase-a');
+    ligne(kNouilles, 'M50,-252 C44,-262 54,-272 46,-286', 7, TRAIT);
+    ligne(kNouilles, 'M50,-252 C44,-262 54,-272 46,-286', 4, '#f6dc8a').setAttribute('class', 'slurp');
+    ligne(kNouilles, 'M58,-252 C54,-264 60,-272 52,-286', 7, TRAIT);
+    ligne(kNouilles, 'M58,-252 C54,-264 60,-272 52,-286', 4, '#f6dc8a').setAttribute('class', 'slurp');
+    for (let i = 0; i < 3; i++) {
+        const v = g(kBol, null, 'vapeur');
+        v.style.animationDelay = (i * .8) + 's';
+        ligne(v, 'M' + (30 + i * 22) + ',-262 c-6,-8 6,-14 0,-22', 2.5, 'rgba(255,244,220,.85)');
+    }
+    // bras avant : baguettes dans le bol, puis il gesticule en parlant
+    bras(kHaut, {
+        S: [30, -206], a: 74, b: 70, coudeEnBas: true,
+        dessinHaut: function(h) {
+            p(h, 'M-6,-19 C12,-22 30,-21 40,-18 L42,18 C30,21 10,22 -6,19 Z', K.tee);
+            aplat(h, 'M-4,8 L40,8 L41,17 C30,20 10,21 -5,18 Z', K.teeOmbre);
+            segmentBras(K.peau, 74, 11)(g(h, 'translate(38,0)', null));
+            p(h, 'M-6,-19 C12,-22 30,-21 40,-18 L42,18 C30,21 10,22 -6,19 Z', 'none');
+        },
+        dessinAvant: segmentBras(K.peau, 70, 10),
+        dessinMain: function(m) {
+            ligne(m, 'M4,-4 L78,-12', 7, TRAIT); ligne(m, 'M4,-4 L78,-12', 3.5, '#c58b4a');     // baguettes
+            ligne(m, 'M6,3 L80,-2', 7, TRAIT); ligne(m, 'M6,3 L80,-2', 3.5, '#c58b4a');
+            p(m, 'M-8,-13 C8,-18 22,-12 22,0 C22,12 8,16 -8,12 Z', K.peau);
+            ligne(m, 'M6,-14 C12,-8 12,-2 8,3', 2.5);
+        },
+        poses: [
+            { t: 0,   H: [96, -228], angleMain: 205 },
+            { t: .22, H: [100, -236], angleMain: 215 },
+            { t: .44, H: [96, -228], angleMain: 205 },
+            { t: .54, H: [118, -196], angleMain: -40 },
+            { t: .64, H: [132, -236], angleMain: -70 },
+            { t: .74, H: [114, -186], angleMain: -20 },
+            { t: .84, H: [136, -226], angleMain: -60 },
+            { t: .94, H: [110, -200], angleMain: -30 },
+            { t: 1,   H: [96, -228], angleMain: 205 }
+        ]
+    });
+
+    // ═════════ AWA : macarons afro, créoles dorées, cornet d'alloco ═════════
+    const A = { peau: '#8b5634', ombre: '#6e4127', haut: '#ffd21f', hautOmbre: '#e0b000', jupe: '#e63b2e', jupeOmbre: '#bf2a20', cheveux: '#22150d' };
+    const awa = g(scene, 'translate(712,700) scale(-1,1)');             // dessinée tournée à droite, puis retournée vers lui
+    p(awa, 'M96,-8 L104,96 L128,94 L124,-10 Z', A.ombre);
+    p(awa, 'M98,90 C92,106 104,114 140,112 C146,106 142,96 126,90 Z', '#ff7a2c');
+    p(awa, 'M-52,-14 C-30,-34 76,-34 106,-18 L110,16 C70,22 -30,26 -52,16 Z', A.peau);
+    p(awa, 'M74,0 L70,102 L98,102 L106,4 Z', A.peau);
+    aplat(awa, 'M74,2 L72,40 L82,40 L84,2 Z', A.ombre);
+    p(awa, 'M64,98 C58,114 70,122 112,120 C118,114 114,102 98,96 Z', '#ff7a2c');
+    ligne(awa, 'M72,104 L104,104', 2.5, '#fff4dc');
+    p(awa, 'M-58,-34 C-30,-50 56,-48 76,-34 L80,6 C44,12 -30,14 -60,8 Z', A.jupe);
+    aplat(awa, 'M-58,-8 C-20,0 40,0 79,-4 L80,6 C44,12 -30,14 -60,8 Z', A.jupeOmbre);
+    const aHaut = g(awa, null, 'souffle');
+    aHaut.style.animationDelay = '-1.1s';
+    p(aHaut, 'M-12,-266 L-10,-220 L22,-220 L20,-266 Z', A.peau);
+    aplat(aHaut, 'M-11,-256 L19,-256 L20,-240 L-10,-236 Z', A.ombre);
+    p(aHaut, 'M-52,-96 L50,-96 L52,-30 L-54,-30 Z', A.peau);                           // ventre
+    p(aHaut, 'M-54,-212 C-66,-170 -60,-122 -54,-96 L52,-96 C58,-122 64,-170 48,-214 C26,-234 -34,-234 -54,-212 Z', A.haut);
+    aplat(aHaut, 'M-52,-202 C-62,-166 -58,-122 -52,-98 L-30,-98 C-36,-130 -38,-170 -32,-220 Z', A.hautOmbre);
+    p(aHaut, 'M-54,-212 C-66,-170 -60,-122 -54,-96 L52,-96 C58,-122 64,-170 48,-214 C26,-234 -34,-234 -54,-212 Z', 'none');
+    ligne(aHaut, 'M-14,-224 C0,-206 14,-206 26,-224', 3);
+    const aTetePos = g(aHaut, 'translate(4,-264)');
+    const aTete = g(aTetePos);
+    const aDessin = g(aTete, 'translate(0,-60)');
+    tete(aDessin, {
+        peau: A.peau, ombre: A.ombre,
+        nez: 'M42,-6 C48,4 54,11 52,16 C50,19 45,19 42,18 Z',
+        nezTrait: 'M43,-4 C48,4 54,11 52,16 C50,19 45,19 43,18',
+        arriere: function(h) {                                              // le macaron afro, derrière la tête
+            p(h, boucles(-18, -78, 40, 16, 6), A.cheveux, 3);
+            ligne(h, 'M-30,-92 c4,-4 8,0 6,4 M-8,-70 c4,-4 8,0 6,4 M-26,-62 c4,-4 8,0 6,4', 2, '#4a3324');
+        },
+        coiffure: function(h) {
+            p(h, 'M-42,-22 C-46,-62 -14,-82 20,-74 C36,-70 46,-58 48,-42 C30,-54 0,-56 -20,-42 C-30,-34 -36,-28 -42,-22 Z', A.cheveux);
+            ligne(h, 'M44,-44 c5,3 4,10 -1,9', 2.2);                          // petits cheveux sur le front
+            ligne(h, rond(-36, 32, 11), 3.5, '#e8b10e');                       // créole dorée
+        },
+        yeux: function(h) {
+            const ouverts = g(h, null, 'phase-a');
+            const cl = g(ouverts, null, 'cligne');
+            p(cl, 'M-10,-8 C-4,-19 14,-19 19,-8 C12,1 -4,1 -10,-8 Z', '#ffffff', 2.5);
+            aplat(cl, rond(6, -8, 6), '#3b2314'); aplat(cl, rond(6, -8, 2.6), '#0d0806'); aplat(cl, rond(8, -10, 1.6), '#ffffff');
+            ligne(cl, 'M-12,-8 C-5,-21 14,-21 20,-9', 3.5);
+            ligne(cl, 'M-12,-8 l-5,-4 M-9,-14 l-4,-5', 2.2);
+            p(cl, 'M27,-8 C30,-15 37,-15 40,-9 C37,-3 30,-3 27,-8 Z', '#ffffff', 2.2);
+            aplat(cl, rond(34, -8, 3.8), '#3b2314'); aplat(cl, rond(34, -8, 1.8), '#0d0806');
+            ligne(cl, 'M26,-8 C30,-17 38,-17 41,-10', 3);
+            ligne(ouverts, 'M-10,-27 C-2,-33 10,-33 18,-28', 4);              // sourcils
+            ligne(ouverts, 'M26,-27 C31,-30 37,-30 41,-26', 3.5);
+            const rire = g(h, null, 'phase-b');                                // yeux plissés de rire
+            ligne(rire, 'M-9,-8 C-2,-16 10,-16 17,-8', 4);
+            ligne(rire, 'M27,-8 C30,-13 36,-13 39,-8', 3.5);
+            ligne(rire, 'M-10,-24 C-2,-31 10,-31 18,-26', 4);
+            ligne(rire, 'M26,-25 C31,-28 37,-28 41,-24', 3.5);
+            aplat(h, rond(-2, 14, 7, 4), 'rgba(240,110,120,.45)');             // joues
+        },
+        bouches: function(h) {
+            const fermee = g(h, null, 'phase-a');
+            p(fermee, 'M19,35 C26,32 34,32 40,34 C36,40 26,41 19,35 Z', '#7a2e22', 2.5);
+            const parle = g(g(h, null, 'phase-a'), null, 'parle');
+            p(parle, 'M17,32 C26,29 36,29 42,31 C40,46 23,50 17,32 Z', '#4a1410', 3);
+            aplat(parle, 'M22,42 C26,38 34,38 37,40 C33,46 27,47 22,42 Z', '#d1495b');
+            const rire = g(h, null, 'phase-b');
+            p(rire, 'M14,29 C26,26 38,26 45,29 C43,49 22,55 14,29 Z', '#4a1410', 3);
+            aplat(rire, 'M17,30 L43,29 L42,35 L18,36 Z', '#ffffff');
+            aplat(rire, 'M22,44 C27,39 37,39 40,42 C35,49 27,50 22,44 Z', '#d1495b');
+        }
+    });
+    animer(aTete, [
+        { offset: 0, transform: 'rotate(0deg)' }, { offset: .12, transform: 'rotate(-3deg)' }, { offset: .24, transform: 'rotate(4deg)' },
+        { offset: .36, transform: 'rotate(-2deg)' }, { offset: .46, transform: 'rotate(0deg)' },
+        { offset: .54, transform: 'rotate(-10deg)' }, { offset: .62, transform: 'rotate(-6deg)' }, { offset: .7, transform: 'rotate(-11deg)' },
+        { offset: .8, transform: 'rotate(-7deg)' }, { offset: .92, transform: 'rotate(-9deg)' }, { offset: 1, transform: 'rotate(0deg)' }
+    ]);
+    // bras arrière : tient le cornet d'alloco sur ses genoux
+    bras(aHaut, {
+        S: [-24, -204], a: 70, b: 66, coudeEnBas: true,
+        dessinHaut: function(h) {
+            p(h, 'M-4,-17 C10,-19 22,-18 30,-16 L30,16 C20,18 8,19 -4,17 Z', A.haut);
+            segmentBras(A.peau, 70, 10)(g(h, 'translate(28,0)'));
+            p(h, 'M-4,-17 C10,-19 22,-18 30,-16 L30,16 C20,18 8,19 -4,17 Z', 'none');
+        },
+        dessinAvant: segmentBras(A.peau, 66, 9.5),
+        dessinMain: function(m) {
+            p(m, 'M2,-10 L44,-16 L22,36 Z', '#fff4dc');                       // cornet
+            ligne(m, 'M10,-6 L30,24', 2, '#c9b38a');
+            p(m, rond(10, -14, 8, 6), '#ffa43a', 2.5);
+            p(m, rond(24, -19, 8, 6), '#ff9a2c', 2.5);
+            p(m, rond(37, -16, 8, 6), '#ffa43a', 2.5);
+            p(m, 'M-8,-12 C6,-16 18,-10 18,0 C18,10 6,14 -8,11 Z', A.peau);
+        },
+        poses: [
+            { t: 0, H: [58, -86], angleMain: -40 }, { t: .5, H: [62, -90], angleMain: -36 }, { t: 1, H: [58, -86], angleMain: -40 }
+        ]
+    });
+    // bras avant : elle parle avec les mains, puis se tient le ventre de rire
+    bras(aHaut, {
+        S: [30, -202], a: 70, b: 66, coudeEnBas: true,
+        dessinHaut: function(h) {
+            p(h, 'M-6,-18 C10,-20 24,-19 32,-17 L32,17 C22,19 8,20 -6,18 Z', A.haut);
+            segmentBras(A.peau, 70, 10)(g(h, 'translate(30,0)'));
+            p(h, 'M-6,-18 C10,-20 24,-19 32,-17 L32,17 C22,19 8,20 -6,18 Z', 'none');
+        },
+        dessinAvant: segmentBras(A.peau, 66, 9.5),
+        dessinMain: function(m) {                                            // main ouverte
+            p(m, 'M-6,-11 C10,-15 28,-13 36,-7 C41,-3 41,4 36,8 C28,13 10,14 -6,11 Z', A.peau);
+            ligne(m, 'M18,-8 L34,-5 M18,0 L37,1 M18,7 L33,7', 2);
+            p(m, 'M6,-10 C9,-22 18,-26 21,-20 C22,-15 18,-11 15,-9', A.peau, 3);
+        },
+        poses: [
+            { t: 0,   H: [112, -236], angleMain: -60 },
+            { t: .1,  H: [128, -206], angleMain: -20 },
+            { t: .2,  H: [104, -262], angleMain: -80 },
+            { t: .3,  H: [132, -214], angleMain: -10 },
+            { t: .4,  H: [110, -246], angleMain: -70 },
+            { t: .5,  H: [40, -140], angleMain: 170 },
+            { t: .62, H: [44, -132], angleMain: 175 },
+            { t: .74, H: [40, -142], angleMain: 168 },
+            { t: .86, H: [44, -132], angleMain: 175 },
+            { t: .95, H: [40, -140], angleMain: 170 },
+            { t: 1,   H: [112, -236], angleMain: -60 }
+        ]
+    });
+
+    // ───────── Les bulles ─────────
+    bulle(838, 248, 170, 66, 'M760,300 L720,352 L800,306 Z', ['Tu dis quoi ?', 'Le ramen est doux ou bien ?'], 'bulle-a');
+    bulle(232, 236, 168, 66, 'M300,288 L352,342 L262,296 Z', ['Doux même !', 'Goûte un peu, tu vas voir !'], 'bulle-b');
+
+    // image fixe à un instant précis : ?t=2.5 (secondes)
+    const t = parseFloat(new URLSearchParams(location.search).get('t'));
+    if (!isNaN(t)) requestAnimationFrame(function() {
+        document.getAnimations().forEach(function(a) { a.pause(); a.currentTime = t * 1000; });
+    });
+</script>
+</body>
+</html>

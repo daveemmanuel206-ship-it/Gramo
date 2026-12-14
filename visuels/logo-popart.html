@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>GRAMO — logo pop art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik+Wet+Paint&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+    /* Logo GRAMO façon pop art années 80 :
+       un gros « G » en bloc 3D rempli d'une scène BD (trame de points),
+       le tag « ramo » peint par-dessus → on lit « Gramo »,
+       et une ligne noire massive dessous. */
+    :root { --noir: #111; --creme: #fff4dc; --jaune: #ffd21f; --orange: #ff6b2c; --rouge: #e63b2e; --vert: #00b862; }
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 1000px; height: 1000px; overflow: hidden; }
+    body { background: var(--creme); font-family: 'Archivo Black', sans-serif; }
+    body.transparent { background: transparent; }
+
+    .logo { position: relative; width: 1000px; height: 1000px; }
+
+    /* Le « G » : deux calques superposés au même endroit */
+    .g {
+        position: absolute; left: 95px; top: 70px;
+        font-family: Bungee, sans-serif; font-size: 700px; line-height: 1;
+    }
+    /* 1. le volume 3D (côté vert, comme le côté bleu du M d'origine) */
+    .g-volume {
+        color: var(--vert); -webkit-text-stroke: 10px var(--noir); paint-order: stroke fill;
+    }
+    /* 2. la face avant : l'image BD découpée dans la lettre */
+    .g-face {
+        transform: translate(-30px, -26px);
+        color: transparent; -webkit-text-stroke: 10px var(--noir);
+        background-image:
+            radial-gradient(circle, rgba(17,17,17,.28) 2.2px, transparent 2.6px),   /* trame de points */
+            var(--bd);
+        background-size: 11px 11px, 680px 680px;
+        background-position: 0 0, -10px 40px;
+        -webkit-background-clip: text; background-clip: text;
+    }
+
+    /* Le tag peint, qui déborde de la lettre */
+    .tag {
+        position: absolute; left: 430px; top: 450px; transform: rotate(-9deg);
+        font-family: 'Rubik Wet Paint', cursive; font-size: 196px; line-height: 1;
+        color: var(--rouge); -webkit-text-stroke: 9px var(--noir); paint-order: stroke fill;
+        text-shadow: 8px 8px 0 var(--noir);
+    }
+
+    .base {
+        position: absolute; left: 0; right: 0; top: 850px; text-align: center;
+        font-size: 74px; letter-spacing: 1px; color: var(--noir); line-height: 1;
+    }
+    .base small { display: block; margin-top: 10px; font-size: 26px; letter-spacing: 9px; color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="logo">
+    <div class="g g-volume" aria-hidden="true">G</div>
+    <div class="g g-face" aria-hidden="true">G</div>
+    <div class="tag" aria-hidden="true">ramo</div>
+    <div class="base">STREET FOOD<small>ABIDJAN · CÔTE D’IVOIRE</small></div>
+</div>
+
+<script>
+    if (new URLSearchParams(location.search).get('fond') === '0') document.body.classList.add('transparent');
+
+    // Transforme la photo du ramen en case de BD :
+    // couleurs réduites à une palette pop art + contours noirs là où la luminosité change fort.
+    const PALETTE = [
+        [17, 17, 17], [92, 38, 18], [255, 244, 220], [255, 210, 31], [255, 107, 44],
+        [230, 59, 46], [150, 62, 28], [243, 185, 160], [0, 184, 98],
+    ];
+    function plusProche(r, g, b) {
+        let meilleur = PALETTE[0], d = Infinity;
+        for (const p of PALETTE) {
+            const e = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+            if (e < d) { d = e; meilleur = p; }
+        }
+        return meilleur;
+    }
+    const img = new Image();
+    img.onload = function() {
+        const n = 600, c = document.createElement('canvas');
+        c.width = c.height = n;
+        const ctx = c.getContext('2d');
+        ctx.filter = 'contrast(1.25) saturate(1.7) brightness(1.3)';
+        ctx.drawImage(img, 0, 0, n, n);
+        const src = ctx.getImageData(0, 0, n, n), d = src.data;
+        const lum = new Float32Array(n * n);
+        for (let i = 0; i < n * n; i++) lum[i] = d[i*4] * .3 + d[i*4+1] * .59 + d[i*4+2] * .11;
+        const out = ctx.createImageData(n, n), o = out.data;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+            const i = y * n + x;
+            // contour (Sobel simplifié)
+            const gx = x > 0 && x < n-1 ? lum[i+1] - lum[i-1] : 0;
+            const gy = y > 0 && y < n-1 ? lum[i+n] - lum[i-n] : 0;
+            const p = Math.hypot(gx, gy) > 70 ? PALETTE[0] : plusProche(d[i*4], d[i*4+1], d[i*4+2]);
+            o[i*4] = p[0]; o[i*4+1] = p[1]; o[i*4+2] = p[2]; o[i*4+3] = 255;
+        }
+        ctx.putImageData(out, 0, 0);
+        document.documentElement.style.setProperty('--bd', 'url(' + c.toDataURL() + ')');
+        document.title = 'pret';
+    };
+    img.src = '../images/plats/ramen-carrefour.jpg';
+</script>
+</body>
+</html>

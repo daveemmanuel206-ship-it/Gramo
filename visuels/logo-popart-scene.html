@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>GRAMO — logo pop art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik+Wet+Paint&family=Archivo+Black&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+    /* Logo GRAMO façon pop art années 80 :
+       un gros « G » en bloc 3D rempli d'une scène BD (trame de points),
+       le tag « ramo » peint par-dessus → on lit « Gramo »,
+       et une ligne noire massive dessous. */
+    :root { --noir: #111; --creme: #fff4dc; --jaune: #ffd21f; --orange: #ff6b2c; --rouge: #e63b2e; --vert: #00b862; }
+    * { margin: 0; box-sizing: border-box; }
+    html, body { width: 1000px; height: 1000px; overflow: hidden; }
+    body { background: var(--creme); font-family: 'Archivo Black', sans-serif; }
+    body.transparent { background: transparent; }
+
+    .logo { position: relative; width: 1000px; height: 1000px; }
+
+    /* Le « G » : deux calques superposés au même endroit */
+    .g {
+        position: absolute; left: 95px; top: 70px;
+        font-family: Bungee, sans-serif; font-size: 700px; line-height: 1;
+    }
+    /* 1. le volume 3D (côté vert, comme le côté bleu du M d'origine) */
+    .g-volume {
+        color: var(--vert); -webkit-text-stroke: 10px var(--noir); paint-order: stroke fill;
+    }
+    /* 2. la face avant : l'image BD découpée dans la lettre */
+    .g-face {
+        transform: translate(-30px, -26px);
+        color: transparent; -webkit-text-stroke: 10px var(--noir);
+        background-image:
+            radial-gradient(circle, rgba(17,17,17,.28) 2.2px, transparent 2.6px),   /* trame de points */
+            var(--bd);
+        background-size: 11px 11px, 680px 680px;
+        background-position: 0 0, -10px 40px;
+        -webkit-background-clip: text; background-clip: text;
+    }
+
+    /* Le tag peint, qui déborde de la lettre */
+    .tag {
+        position: absolute; left: 430px; top: 450px; transform: rotate(-9deg);
+        font-family: 'Rubik Wet Paint', cursive; font-size: 196px; line-height: 1;
+        color: var(--rouge); -webkit-text-stroke: 9px var(--noir); paint-order: stroke fill;
+        text-shadow: 8px 8px 0 var(--noir);
+    }
+
+    /* Le G et le tag rétrécis et descendus pour laisser la place aux personnages au-dessus */
+    .bloc { position: absolute; inset: 0; transform: translate(10px, 90px) scale(.88); transform-origin: 0 0; }
+
+    /* Dessins « gribouillés » : tout le SVG passe dans un filtre qui fait trembler les traits */
+    .dessin { position: absolute; inset: 0; width: 1000px; height: 1000px; overflow: visible; }
+    .bulle-texte { font-family: 'Caveat Brush', cursive; font-size: 30px; fill: var(--noir); }
+
+    .base {
+        position: absolute; left: 0; right: 0; top: 850px; text-align: center;
+        font-size: 74px; letter-spacing: 1px; color: var(--noir); line-height: 1;
+    }
+    .base small { display: block; margin-top: 10px; font-size: 26px; letter-spacing: 9px; color: var(--orange); }
+</style>
+</head>
+<body>
+<div class="logo">
+    <div class="bloc">
+        <div class="g g-volume" aria-hidden="true">G</div>
+        <div class="g g-face" aria-hidden="true">G</div>
+        <div class="tag" aria-hidden="true">ramo</div>
+    </div>
+    <svg class="dessin" viewBox="0 0 1000 1000" aria-hidden="true">
+        <defs>
+            <!-- trait qui tremble, comme dessiné à main levée -->
+            <filter id="tremble" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="bruit"/>
+                <feDisplacementMap in="SourceGraphic" in2="bruit" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <!-- remplissage au crayon de couleur : grain + bords irréguliers -->
+            <filter id="crayon" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2" result="grain"/>
+                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.55" result="masque"/>
+                <feComposite in="SourceGraphic" in2="masque" operator="in" result="grainé"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="11" result="bruit"/>
+                <feDisplacementMap in="grainé" in2="bruit" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+        <g id="scene"></g>
+    </svg>
+    <div class="base">STREET FOOD<small>ABIDJAN · CÔTE D’IVOIRE</small></div>
+</div>
+
+<script>
+    if (new URLSearchParams(location.search).get('fond') === '0') document.body.classList.add('transparent');
+
+    // Transforme la photo du ramen en case de BD :
+    // couleurs réduites à une palette pop art + contours noirs là où la luminosité change fort.
+    const PALETTE = [
+        [17, 17, 17], [92, 38, 18], [255, 244, 220], [255, 210, 31], [255, 107, 44],
+        [230, 59, 46], [150, 62, 28], [243, 185, 160], [0, 184, 98],
+    ];
+    function plusProche(r, g, b) {
+        let meilleur = PALETTE[0], d = Infinity;
+        for (const p of PALETTE) {
+            const e = (r - p[0]) ** 2 + (g - p[1]) ** 2 + (b - p[2]) ** 2;
+            if (e < d) { d = e; meilleur = p; }
+        }
+        return meilleur;
+    }
+    const img = new Image();
+    img.onload = function() {
+        const n = 600, c = document.createElement('canvas');
+        c.width = c.height = n;
+        const ctx = c.getContext('2d');
+        ctx.filter = 'contrast(1.25) saturate(1.7) brightness(1.3)';
+        ctx.drawImage(img, 0, 0, n, n);
+        const src = ctx.getImageData(0, 0, n, n), d = src.data;
+        const lum = new Float32Array(n * n);
+        for (let i = 0; i < n * n; i++) lum[i] = d[i*4] * .3 + d[i*4+1] * .59 + d[i*4+2] * .11;
+        const out = ctx.createImageData(n, n), o = out.data;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+            const i = y * n + x;
+            // contour (Sobel simplifié)
+            const gx = x > 0 && x < n-1 ? lum[i+1] - lum[i-1] : 0;
+            const gy = y > 0 && y < n-1 ? lum[i+n] - lum[i-n] : 0;
+            const p = Math.hypot(gx, gy) > 70 ? PALETTE[0] : plusProche(d[i*4], d[i*4+1], d[i*4+2]);
+            o[i*4] = p[0]; o[i*4+1] = p[1]; o[i*4+2] = p[2]; o[i*4+3] = 255;
+        }
+        ctx.putImageData(out, 0, 0);
+        document.documentElement.style.setProperty('--bd', 'url(' + c.toDataURL() + ')');
+        document.title = 'pret';
+    };
+    img.src = '../images/plats/ramen-carrefour.jpg';
+</script>
+
+<script>
+    // ── Les dessins gribouillés (personnages + food truck) ──
+    const NS = 'http://www.w3.org/2000/svg', scene = document.getElementById('scene');
+    function el(nom, attrs, parent) {
+        const e = document.createElementNS(NS, nom);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        (parent || scene).appendChild(e);
+        return e;
+    }
+    // Une forme : couleur au crayon légèrement décalée (elle déborde, comme à la main) + contour tremblé repassé deux fois
+    function forme(g, d, couleur, ep) {
+        ep = ep || 3.2;
+        if (couleur) el('path', { d: d, fill: couleur, filter: 'url(#crayon)', transform: 'translate(2.5,1.5)' }, g);
+        el('path', { d: d, fill: 'none', stroke: '#111', 'stroke-width': ep, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#tremble)' }, g);
+        el('path', { d: d, fill: 'none', stroke: '#111', 'stroke-width': 1.3, opacity: .7, transform: 'translate(-1.8,1.2)', filter: 'url(#tremble)' }, g);
+    }
+    function trait(g, d, ep, coul) {
+        el('path', { d: d, fill: 'none', stroke: coul || '#111', 'stroke-width': ep || 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#tremble)' }, g);
+    }
+    function membre(g, d, couleur, ep) {   // bras : un tube de couleur cerné de noir
+        ep = ep || 13;
+        el('path', { d: d, fill: 'none', stroke: '#111', 'stroke-width': ep + 6, 'stroke-linecap': 'round', filter: 'url(#tremble)' }, g);
+        el('path', { d: d, fill: 'none', stroke: couleur, 'stroke-width': ep, 'stroke-linecap': 'round', filter: 'url(#crayon)' }, g);
+    }
+    function rond(cx, cy, rx, ry) {
+        ry = ry || rx;
+        return 'M' + (cx - rx) + ',' + cy + ' a' + rx + ',' + ry + ' 0 1,0 ' + 2 * rx + ',0 a' + rx + ',' + ry + ' 0 1,0 ' + -2 * rx + ',0 Z';
+    }
+    function coeur(g, x, y, t) {
+        forme(g, 'M' + x + ',' + y + ' c' + -6*t + ',' + -8*t + ' ' + -16*t + ',' + -2*t + ' ' + -10*t + ',' + 6*t + ' l' + 10*t + ',' + 10*t + ' l' + 10*t + ',' + -10*t + ' c' + 6*t + ',' + -8*t + ' ' + -4*t + ',' + -14*t + ' ' + -10*t + ',' + -6*t + ' Z', '#e63b2e', 2.5);
+    }
+    function bulle(cx, cy, rx, ry, queue, texte) {
+        const g = el('g', {});
+        forme(g, rond(cx, cy, rx, ry), '#ffffff');
+        forme(g, queue, '#ffffff');
+        const t = el('text', { x: cx, y: cy + 10, 'text-anchor': 'middle', class: 'bulle-texte' }, g);
+        t.textContent = texte;
+    }
+    const PEAU_A = '#7a4426', PEAU_B = '#5a301a';
+
+    // ── Personnage A : casquette verte à l'envers, mange des ramen ──
+    const A = el('g', { transform: 'translate(262,211) scale(1.25)' });
+    forme(A, 'M-24,-4 C-26,20 -27,38 -26,56 L-8,56 C-8,38 -6,18 -4,-4 Z', '#3f7fd0');
+    forme(A, 'M4,-4 C6,18 9,38 12,56 L29,54 C26,36 24,16 24,-4 Z', '#3f7fd0');
+    forme(A, 'M-34,56 C-38,68 -20,74 -4,70 C0,64 -4,56 -10,54 Z', '#ffffff');
+    forme(A, 'M8,54 C6,66 22,72 38,66 C40,60 34,52 26,52 Z', '#ffffff');
+    trait(A, 'M-30,64 L-8,64 M12,62 L34,60', 2);
+    forme(A, 'M-34,-78 C-46,-70 -46,-40 -36,-2 L34,-2 C42,-40 42,-70 30,-78 C14,-86 -18,-86 -34,-78 Z', '#f4f4ee');
+    trait(A, 'M-26,-64 q6,5 12,0 M14,-24 q8,6 14,-2', 6, '#9cc8f0');
+    forme(A, 'M-8,-92 L8,-92 L8,-80 L-8,-80 Z', PEAU_A);
+    forme(A, rond(0, -114, 25, 27), PEAU_A);
+    trait(A, 'M-22,-118 C-30,-100 -30,-92 -27,-84 M-16,-112 C-22,-98 -22,-90 -20,-82 M22,-118 C28,-104 28,-96 25,-88', 4);
+    forme(A, 'M-27,-120 C-27,-150 27,-152 28,-120 C10,-128 -10,-128 -27,-120 Z', '#6fce3a');
+    forme(A, 'M-24,-128 C-42,-134 -56,-124 -52,-114 C-42,-117 -32,-119 -22,-119 Z', '#6fce3a');
+    trait(A, 'M-12,-114 q4,-5 8,0 M5,-114 q4,-5 8,0', 2.5);            // yeux fermés : il savoure
+    el('path', { d: rond(-14, -104, 4), fill: '#f07a8a', filter: 'url(#crayon)' }, A);
+    forme(A, rond(4, -101, 5, 4), '#b8322b', 2.5);                       // bouche qui mâche
+    forme(A, 'M-24,-42 C-22,-20 22,-20 24,-42 Z', '#e63b2e');           // bol
+    forme(A, 'M-25,-42 C-15,-49 15,-49 25,-42 C15,-36 -15,-36 -25,-42 Z', '#ffd21f');
+    trait(A, 'M2,-46 c-6,-10 6,-20 0,-30 c-6,-10 6,-16 2,-24', 3, '#fff1b8');   // nouilles
+    membre(A, 'M-32,-72 C-46,-52 -42,-38 -26,-38', PEAU_A);
+    membre(A, 'M32,-72 C48,-58 40,-82 22,-96', PEAU_A);
+    forme(A, rond(22, -97, 7), PEAU_A);
+    trait(A, 'M20,-98 L-2,-44 M25,-96 L6,-44', 3, '#8a5a2b');           // baguettes
+    forme(A, 'M-34,-78 C-48,-72 -52,-58 -48,-50 L-34,-54 Z', '#f4f4ee'); // manches
+    forme(A, 'M30,-78 C44,-72 48,-58 44,-50 L32,-54 Z', '#f4f4ee');
+    trait(A, 'M-16,-56 c-5,-7 5,-12 0,-19 M-6,-58 c-5,-7 5,-12 0,-19', 2);   // vapeur
+
+    // ── Personnage B : macarons afro, cornet d'alloco, elle lui parle ──
+    const B = el('g', { transform: 'translate(415,211) scale(1.25)' });
+    forme(B, 'M-24,14 C-24,30 -22,44 -20,56 L-6,56 C-6,42 -6,28 -4,14 Z', PEAU_B);
+    forme(B, 'M6,14 C8,28 10,42 12,56 L26,54 C24,40 24,26 24,14 Z', PEAU_B);
+    forme(B, 'M-30,54 C-34,66 -16,72 -2,68 C2,62 -2,54 -8,52 Z', '#ff6b2c');
+    forme(B, 'M8,52 C6,64 24,70 36,64 C38,58 32,50 24,50 Z', '#ff6b2c');
+    forme(B, 'M-30,-6 C-33,6 -31,14 -27,19 L-2,19 L0,10 L4,19 L29,19 C33,12 33,2 29,-6 Z', '#e63b2e');
+    forme(B, 'M-28,-74 C-38,-60 -36,-30 -30,-6 L29,-6 C35,-30 37,-60 27,-74 C12,-82 -14,-82 -28,-74 Z', '#ffd21f');
+    const tB = el('g', { transform: 'rotate(-10 0 -90)' }, B);           // tête tournée vers lui
+    forme(tB, 'M-7,-88 L7,-88 L7,-76 L-7,-76 Z', PEAU_B);
+    forme(tB, rond(-24, -130, 15), '#1c120c');
+    forme(tB, rond(24, -130, 15), '#1c120c');
+    forme(tB, rond(0, -106, 24, 25), PEAU_B);
+    forme(tB, 'M-25,-110 C-27,-136 27,-136 25,-110 C12,-121 -12,-121 -25,-110 Z', '#1c120c');
+    forme(tB, rond(-9, -107, 2.8), '#111', 1.5);
+    forme(tB, rond(8, -107, 2.8), '#111', 1.5);
+    trait(tB, 'M-13,-111 l-4,-3 M12,-111 l4,-3', 2);
+    el('path', { d: rond(-14, -99, 4), fill: '#f07a8a', filter: 'url(#crayon)' }, tB);
+    el('path', { d: rond(14, -99, 4), fill: '#f07a8a', filter: 'url(#crayon)' }, tB);
+    forme(tB, 'M-8,-96 Q0,-84 8,-96 Z', '#b8322b', 2.5);                  // elle rit en parlant
+    trait(tB, rond(-25, -95, 5), 2.5, '#e0a800');                        // boucle d'oreille
+    membre(B, 'M-26,-70 C-46,-64 -54,-82 -50,-98', PEAU_B);              // main qui parle
+    forme(B, rond(-50, -105, 8, 9), PEAU_B);
+    trait(B, 'M-56,-111 l-4,-7 M-50,-114 l0,-8 M-44,-111 l4,-7', 3);
+    membre(B, 'M26,-70 C42,-52 34,-36 20,-38', PEAU_B);
+    forme(B, 'M6,-48 L32,-48 L19,-16 Z', '#fff4dc');                     // cornet d'alloco
+    forme(B, rond(11, -51, 6, 5), '#ff9a2c');
+    forme(B, rond(19, -55, 6, 5), '#ff9a2c');
+    forme(B, rond(27, -51, 6, 5), '#ff9a2c');
+
+    // ── Ils discutent ──
+    bulle(120, 82, 72, 38, 'M176,98 L232,78 L184,70', 'Mmh !!');
+    bulle(640, 96, 118, 44, 'M530,104 L466,84 L536,82', 'Trop bon, hein ?');
+    coeur(scene, 500, 30, 1.1);
+    coeur(scene, 535, 14, .8);
+    trait(scene, 'M336,34 l4,-16 M352,38 l10,-12 M320,42 l-6,-14', 3);     // petits traits « ça parle »
+
+    // ── Food truck minimaliste sous le G ──
+    const T = el('g', { transform: 'translate(150,704)' });
+    forme(T, 'M8,0 L224,0 Q232,0 232,8 L232,78 L0,78 L0,8 Q0,0 8,0 Z', '#ffd21f');
+    forme(T, 'M232,22 L268,22 L290,50 L290,78 L232,78 Z', '#ffd21f');
+    forme(T, 'M240,30 L264,30 L280,50 L240,50 Z', '#bfe6ff', 2.5);
+    forme(T, 'M24,22 L140,22 L140,52 L24,52 Z', '#2a1a12');
+    for (let i = 0; i < 6; i++) forme(T, 'M' + (18 + i * 22) + ',8 l22,0 l0,14 l-22,0 Z', i % 2 ? '#ff6b2c' : '#00b862', 2.2);
+    forme(T, 'M18,52 L146,52 L146,60 L18,60 Z', '#ff6b2c', 2.5);
+    const nom = el('text', { x: 188, y: 48, 'text-anchor': 'middle', 'font-family': 'Bungee', 'font-size': 18, fill: '#111' }, T);
+    nom.textContent = 'GRAMO';
+    forme(T, rond(56, 82, 17), '#111');
+    forme(T, rond(56, 82, 6), '#cfcfcf', 2);
+    forme(T, rond(246, 82, 17), '#111');
+    forme(T, rond(246, 82, 6), '#cfcfcf', 2);
+    trait(T, 'M-40,100 L340,100', 3);
+    trait(T, 'M60,-10 c-6,-8 6,-14 0,-22 M90,-12 c-6,-8 6,-14 0,-22', 2.5);   // bonne odeur qui sort
+</script>
+</body>
+</html>
