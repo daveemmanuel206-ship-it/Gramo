@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRAMO · Gestion</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="fonts/fonts.css?v=1">
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        :root { --fond: #14100c; --carte: #201912; --trait: #3a2f25; --texte: #f6efe6; --doux: #b8a998; --orange: #ff6b35; --jaune: #ffd600; --vert: #00c46a; }
+        body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+        h1, h2 { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; margin: 0; }
+        header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 20px; background: var(--carte); border-bottom: 2px solid var(--orange); }
+        header h1 { font-size: 1.2rem; color: var(--orange); flex: 1; }
+        header span { font-size: .85rem; color: var(--doux); }
+        button, select { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+        select { background: var(--trait); color: var(--texte); }
+        .petit { background: var(--trait); color: var(--texte); }
+        #connexion { max-width: 340px; margin: 12vh auto; display: grid; gap: 10px; padding: 0 16px; }
+        #connexion input { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid #5a4a3a; background: var(--carte); color: inherit; }
+        #connexion button { background: var(--orange); color: #fff; padding: 12px; }
+        .erreur { color: #ff8a7a; min-height: 1.2em; margin: 0; }
+        main { max-width: 1200px; margin: 0 auto; padding: 18px; display: grid; gap: 16px; }
+        .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+        .chiffre { background: var(--carte); border-radius: 14px; padding: 14px 16px; }
+        .chiffre small { display: block; font-size: .78rem; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; }
+        .chiffre b { display: block; font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 1.5rem; margin-top: 4px; }
+        .chiffre.vedette b { color: var(--jaune); }
+        .grille { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        @media (max-width: 860px) { .grille { grid-template-columns: 1fr; } }
+        .carte { background: var(--carte); border-radius: 16px; padding: 16px 18px; }
+        .carte h2 { font-size: .95rem; margin-bottom: 14px; }
+        .courbe { display: flex; align-items: flex-end; gap: 3px; height: 180px; border-bottom: 1px solid var(--trait); }
+        .courbe div { flex: 1; min-width: 4px; background: linear-gradient(180deg, var(--orange), #c4471d); border-radius: 4px 4px 0 0; position: relative; }
+        .courbe div:hover { filter: brightness(1.3); }
+        .axe { display: flex; justify-content: space-between; font-size: .75rem; color: var(--doux); margin-top: 6px; }
+        .liste { display: grid; gap: 10px; }
+        .ligne .nom { display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; margin-bottom: 4px; }
+        .ligne .nom b { color: var(--doux); font-weight: 600; white-space: nowrap; }
+        .jauge { height: 8px; background: var(--trait); border-radius: 99px; overflow: hidden; }
+        .jauge i { display: block; height: 100%; background: var(--orange); border-radius: 99px; }
+        .pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pastille { background: var(--trait); border-radius: 99px; padding: 6px 12px; font-size: .88rem; }
+        .pastille b { color: var(--jaune); }
+        table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--trait); }
+        th { font-size: .75rem; color: var(--doux); text-transform: uppercase; letter-spacing: .04em; }
+        td.prix { text-align: right; white-space: nowrap; }
+        .statut { font-size: .78rem; border-radius: 99px; padding: 2px 8px; background: var(--trait); white-space: nowrap; }
+        .vide { color: var(--doux); font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📊 GRAMO · Gestion</h1>
+        <span id="etat"></span>
+        <select id="periode" hidden aria-label="Période">
+            <option value="7">7 derniers jours</option>
+            <option value="30" selected>30 derniers jours</option>
+            <option value="90">90 derniers jours</option>
+        </select>
+        <button class="petit" id="actualiser" hidden>↻</button>
+        <button class="petit" id="deconnexion" hidden>Se déconnecter</button>
+    </header>
+
+    <form id="connexion" hidden>
+        <h2>Espace administrateur</h2>
+        <input type="email" id="email" placeholder="Email" required autocomplete="username">
+        <input type="password" id="mdp" placeholder="Mot de passe" required autocomplete="current-password">
+        <button type="submit">Entrer</button>
+        <p class="erreur" id="erreur"></p>
+    </form>
+
+    <main id="tableau" hidden>
+        <section class="chiffres" id="chiffres"></section>
+        <div class="grille">
+            <section class="carte">
+                <h2>Chiffre d'affaires par jour</h2>
+                <div class="courbe" id="courbe"></div>
+                <div class="axe" id="axe"></div>
+            </section>
+            <section class="carte">
+                <h2>Plats les plus vendus</h2>
+                <div class="liste" id="top"></div>
+            </section>
+        </div>
+        <div class="grille">
+            <section class="carte">
+                <h2>Dernières commandes</h2>
+                <div id="dernieres"></div>
+            </section>
+            <section class="carte">
+                <h2>En ce moment</h2>
+                <div class="pastilles" id="encours"></div>
+                <h2 style="margin-top:20px">Comment ils commandent</h2>
+                <div class="liste" id="modes"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js?v=1"></script>
+    <script src="js/admin.js?v=1"></script>
+</body>
+</html>

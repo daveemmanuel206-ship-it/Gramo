@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAMO · Tableau de bord du projet</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<!--
+  Tableau de bord du PROJET (pas de l'app) : lit en direct docs/A-FAIRE.md,
+  docs/DECISIONS.md et la liste des dossiers de labs/.
+  À ouvrir via le serveur local : http://localhost:8125/docs/tableau-de-bord.html
+  (en double-cliquant le fichier, le navigateur bloque la lecture des .md).
+-->
+<style>
+  :root { --orange:#ff6b35; --vert:#00c46a; --jaune:#ffd600; --rouge:#e53935; --encre:#2d2d2d; --doux:#6b5d50; --fond:#fff8f2; --carte:#fff; --trait:#f0e2d4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Poppins', system-ui, sans-serif; color:var(--encre); background:var(--fond); }
+  h1, h2 { font-family:'Bungee', 'Arial Black', sans-serif; font-weight:400; margin:0; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding:20px 24px; background:var(--encre); color:#fff; }
+  header h1 { font-size:22px; color:var(--orange); }
+  header span { opacity:.75; font-size:14px; flex:1; }
+  header button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:8px 14px; background:var(--orange); color:#fff; cursor:pointer; }
+  main { max-width:1180px; margin:0 auto; padding:22px; display:grid; gap:18px; }
+  .carte { background:var(--carte); border:1px solid var(--trait); border-radius:18px; padding:18px 20px; }
+  .carte h2 { font-size:15px; margin-bottom:12px; }
+  .global { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:center; }
+  .global .grand { font-family:'Bungee', sans-serif; font-size:44px; color:var(--orange); line-height:1; grid-row:span 2; }
+  .barre { height:12px; background:#f3e6d8; border-radius:99px; overflow:hidden; }
+  .barre i { display:block; height:100%; background:linear-gradient(90deg, var(--orange), var(--jaune)); border-radius:99px; transition:width .6s; }
+  .petit { font-size:13px; color:var(--doux); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:18px; }
+  .cat .tete { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .cat .tete b { font-size:13px; color:var(--doux); white-space:nowrap; }
+  .cat ul { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:7px; }
+  .cat li { display:flex; gap:8px; font-size:14px; line-height:1.4; }
+  .cat li::before { content:'○'; color:var(--orange); flex:none; }
+  .cat li.fait { color:#9a8d80; text-decoration:line-through; }
+  .cat li.fait::before { content:'✓'; color:var(--vert); text-decoration:none; }
+  .prochain { border-left:6px solid var(--orange); }
+  .prochain ol { margin:0; padding-left:20px; display:grid; gap:6px; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--trait); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--doux); }
+  td:first-child { white-space:nowrap; color:var(--doux); }
+  .liens { display:flex; flex-wrap:wrap; gap:10px; }
+  .liens a { text-decoration:none; color:var(--encre); background:#fff3ea; border:1px solid #ffd6c2; border-radius:12px; padding:9px 13px; font-size:14px; font-weight:600; }
+  .liens a:hover { background:#ffe6d6; }
+  .labs ul { margin:0; padding-left:18px; display:grid; gap:6px; font-size:14px; }
+  .erreur { background:#fff0ee; border:1px solid #ffc9c2; color:#a0281c; border-radius:14px; padding:14px 16px; font-size:14px; }
+  code { background:#f6ece2; border-radius:6px; padding:1px 6px; font-size:13px; overflow-wrap:anywhere; }
+  .cat li span { min-width:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GRAMO · Projet</h1>
+  <span id="maj">Chargement…</span>
+  <button id="actualiser" type="button">↻ Actualiser</button>
+</header>
+
+<main>
+  <div id="erreur" class="erreur" hidden></div>
+
+  <section class="carte global">
+    <div class="grand" id="pct">–</div>
+    <div><b id="resume">–</b></div>
+    <div class="barre"><i id="barre" style="width:0"></i></div>
+  </section>
+
+  <section class="carte prochain">
+    <h2>À faire en premier</h2>
+    <ol id="prochain"></ol>
+  </section>
+
+  <section class="grille" id="categories"></section>
+
+  <div class="grille">
+    <section class="carte labs">
+      <h2>Labs</h2>
+      <div id="labs" class="petit">–</div>
+    </section>
+    <section class="carte">
+      <h2>Liens utiles</h2>
+      <div class="liens">
+        <a href="https://daveemmanuel206-ship-it.github.io/Gramo/" target="_blank" rel="noopener">🌐 Site en ligne</a>
+        <a href="../index.html" target="_blank">🧪 App en local</a>
+        <a href="../cuisine.html" target="_blank">🍳 Écran cuisine</a>
+        <a href="../admin.html" target="_blank">📊 Gestion du business</a>
+        <a href="https://github.com/daveemmanuel206-ship-it/Gramo" target="_blank" rel="noopener">💾 Code GitHub</a>
+        <a href="https://supabase.com/dashboard/project/ineacixdpycedqajijkn" target="_blank" rel="noopener">🗄️ Supabase</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="carte">
+    <h2>Décisions prises</h2>
+    <div id="decisions" class="petit">–</div>
+  </section>
+</main>
+
+<script>
+const $ = function(id) { return document.getElementById(id); };
+function echapper(t) {
+  return String(t).replace(/[&<>"']/g, function(c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; });
+}
+// Un peu de mise en forme Markdown : **gras**, `code`, et rien d'autre (le texte reste échappé)
+function enLigne(t) {
+  return echapper(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+}
+async function lire(url) {
+  const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error(url + ' : ' + r.status);
+  return r.text();
+}
+
+// docs/A-FAIRE.md → [{ titre, taches: [{ texte, fait }] }]
+function lireAFaire(md) {
+  const cats = [];
+  let maj = '';
+  md.split(/\r?\n/).forEach(function(l) {
+    const m = l.match(/^Mise à jour\s*:\s*(.+?)\./); if (m) maj = m[1];
+    const h = l.match(/^##\s+(.+)/); if (h) { cats.push({ titre: h[1].trim(), taches: [] }); return; }
+    const t = l.match(/^\s*-\s*\[( |x|X)\]\s+(.+)/);
+    if (t && cats.length) cats[cats.length - 1].taches.push({ texte: t[2].trim(), fait: t[1] !== ' ' });
+  });
+  return { cats: cats, maj: maj };
+}
+
+function afficherAFaire(donnees) {
+  const toutes = donnees.cats.flatMap(function(c) { return c.taches; });
+  const faites = toutes.filter(function(t) { return t.fait; }).length;
+  const pct = toutes.length ? Math.round(faites / toutes.length * 100) : 0;
+  $('pct').textContent = pct + ' %';
+  $('barre').style.width = pct + '%';
+  const s = function(n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
+  $('resume').textContent = s(faites, 'tâche') + ' faite' + (faites > 1 ? 's' : '') + ' sur ' + toutes.length + ' · il en reste ' + (toutes.length - faites);
+
+  // Les 3 premières tâches non faites, dans l'ordre des priorités du fichier
+  $('prochain').innerHTML = toutes.filter(function(t) { return !t.fait; }).slice(0, 3)
+    .map(function(t) { return '<li>' + enLigne(t.texte) + '</li>'; }).join('') || '<li>Tout est fait 🎉</li>';
+
+  $('categories').innerHTML = donnees.cats.map(function(c) {
+    const f = c.taches.filter(function(t) { return t.fait; }).length;
+    const p = c.taches.length ? Math.round(f / c.taches.length * 100) : 0;
+    return '<section class="carte cat"><div class="tete"><h2>' + echapper(c.titre) + '</h2><b>' + f + ' / ' + c.taches.length + '</b></div>' +
+      '<div class="barre"><i style="width:' + p + '%"></i></div><ul>' +
+      c.taches.map(function(t) { return '<li class="' + (t.fait ? 'fait' : '') + '"><span>' + enLigne(t.texte) + '</span></li>'; }).join('') +
+      '</ul></section>';
+  }).join('');
+  $('maj').textContent = 'Liste mise à jour le ' + (donnees.maj || '?') + ' · lue à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// docs/DECISIONS.md : le tableau Markdown → tableau HTML
+function afficherDecisions(md) {
+  const lignes = md.split(/\r?\n/).filter(function(l) { return /^\|/.test(l) && !/^\|\s*-/.test(l); })
+    .map(function(l) { return l.replace(/^\||\|$/g, '').split('|').map(function(c) { return c.trim(); }); });
+  if (lignes.length < 2) { $('decisions').textContent = 'Aucune décision notée.'; return; }
+  $('decisions').innerHTML = '<table><thead><tr>' + lignes[0].map(function(c) { return '<th>' + echapper(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    lignes.slice(1).reverse().map(function(l) { return '<tr>' + l.map(function(c) { return '<td>' + enLigne(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table>';
+}
+
+// labs/ : le serveur local liste les dossiers ; on garde ceux nommés AAAA-MM-JJ-sujet
+async function afficherLabs() {
+  try {
+    const html = await lire('../labs/');
+    const noms = Array.from(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a'))
+      .map(function(a) { return decodeURIComponent(a.getAttribute('href') || '').replace(/\/$/, ''); })
+      .filter(function(n) { return /^\d{4}-\d{2}-\d{2}-/.test(n); }).sort().reverse();
+    $('labs').innerHTML = noms.length
+      ? '<ul>' + noms.map(function(n) { return '<li><a href="../labs/' + encodeURIComponent(n) + '/notes.md" target="_blank">' + echapper(n) + '</a></li>'; }).join('') + '</ul>'
+      : 'Aucun lab pour l’instant. Le prochain : l’app que tu vas m’envoyer.';
+  } catch (e) { $('labs').textContent = 'Liste des labs indisponible.'; }
+}
+
+async function charger() {
+  $('erreur').hidden = true;
+  try {
+    const [aFaire, decisions] = await Promise.all([lire('A-FAIRE.md'), lire('DECISIONS.md')]);
+    afficherAFaire(lireAFaire(aFaire));
+    afficherDecisions(decisions);
+  } catch (e) {
+    $('erreur').hidden = false;
+    $('erreur').innerHTML = 'Impossible de lire les fichiers du projet. Ouvre cette page avec le serveur local : <code>http://localhost:8125/docs/tableau-de-bord.html</code>';
+  }
+  afficherLabs();
+}
+$('actualiser').addEventListener('click', charger);
+charger();
+</script>
+</body>
+</html>

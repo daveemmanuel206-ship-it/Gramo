@@ -1,0 +1,14 @@
+# GRAMO — nos décisions et pourquoi
+
+Une ligne par décision : la date, le choix, la raison. Ça évite de rediscuter ce qui est déjà tranché.
+
+| Date | Décision | Pourquoi |
+|---|---|---|
+| 2026-12 | **Supabase** pour la base de données, pas MySQL + PHP | Déjà en place (comptes, commandes, chat) ; pas de serveur à gérer ; règles de sécurité (RLS) dans la base |
+| 2026-12 | App **hybride Capacitor** (web + Android) | Un seul code pour le site et l'app Android |
+| 2026-12-14 | Emails de code via **Brevo** (SMTP), blocage d'IP **désactivé pour les clés SMTP** | Les serveurs Supabase changent d'adresse IP ; les clés API Brevo restent protégées |
+| 2026-12-14 | **Pseudo unique** par joueur, sans tenir compte des majuscules | Éviter les confusions et l'usurpation dans le chat |
+| 2026-12-14 | **Polices intégrées** dans `fonts/` (Poppins, Bungee) | L'app doit marcher hors-ligne ; licence libre SIL OFL |
+| 2026-12-14 | **Prix et Kermones calculés par la base**, jamais par le téléphone | Un client ne doit pas pouvoir envoyer un faux total ni s'offrir des Kermones |
+| 2026-12-14 | Paiement via une **plateforme** (CinetPay, PayDunya, Wave Business…), **à la fin, sur le terrain** | Ne pas recevoir l'argent directement : la plateforme gère les moyens de paiement et la fraude |
+| 2026-12 | Visuels : plats en **photo réaliste**, logos **rétro années 70-80**, persos style **années 90** ; scènes riches générées avec **Gemini** | Choix du propriétaire ; le code ne rivalise pas avec une IA d'image pour les illustrations détaillées |
