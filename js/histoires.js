@@ -12,9 +12,14 @@ const HISTOIRES = {
         histoire: 'Le Combo Solo, c’est la pause déjeuner idéale entre deux cours. On a réuni nos trois best-sellers : l’alloco doré au piment maison, un bissap bien frais et des beignets tout chauds pour finir sur une note sucrée. Tu commandes en un geste, tu manges bien, tu repars en forme.',
         compo: ['Alloco Signature', 'Bissap citron vert', 'Beignets maison'],
     },
+    'mini-burgers': {
+        accroche: 'Six mini burgers bien fromagés, dans une boîte à partager.',
+        histoire: 'La boîte Maxi Cheese, c’est six petits burgers street GRAMO, chacun avec sa garniture : bœuf grillé, poulet croustillant, fromage fondant qui coule. Parfaite pour goûter un peu de tout, ou pour régaler la bande devant un match.',
+        compo: ['6 mini burgers', 'Bœuf ou poulet', 'Fromage fondu', 'Salade', 'Sauce maison'],
+    },
     'combo-duo': {
         accroche: 'À deux, c’est meilleur… et moins cher.',
-        histoire: 'Pensé pour partager avec un ami, un collègue ou ta moitié. Deux Attiéké Royal avec leur poisson braisé, deux boissons au choix, et une réduction rien que pour vous. Le genre de repas qui se termine toujours par « on revient quand ? ».',
+        histoire: 'Pensé pour partager avec un ami, un collègue ou ta moitié. Deux Attiéké Royal avec leur poulet braisé, deux boissons au choix, et une réduction rien que pour vous. Le genre de repas qui se termine toujours par « on revient quand ? ».',
         compo: ['2 Attiéké Royal', '2 boissons au choix'],
     },
     'combo-street': {
@@ -41,8 +46,8 @@ const HISTOIRES = {
     },
     'attieke-royal': {
         accroche: 'Le grand classique ivoirien, en version royale.',
-        histoire: 'L’attiéké, semoule de manioc légère et un peu acidulée, est la fierté de la cuisine lagunaire. On le sert avec un poisson braisé entier, une salade de tomates et d’oignons et un filet de citron. Un plat frais et complet, qui se mange avec les doigts ou à la fourchette.',
-        compo: ['Attiéké', 'Poisson braisé', 'Tomates', 'Oignons', 'Piment'],
+        histoire: 'L’attiéké, semoule de manioc légère et un peu acidulée, est la fierté de la cuisine lagunaire. En version royale, on le sert avec du poulet braisé bien doré, de l’alloco et une salade de tomates, oignons et concombre. Un plat frais et complet, qui se mange avec les doigts ou à la fourchette.',
+        compo: ['Attiéké', 'Poulet braisé', 'Alloco', 'Tomates-oignons', 'Sauce piment'],
     },
     'poisson-braise': {
         accroche: 'La carpe grillée et son riz parfumé.',
@@ -142,14 +147,14 @@ const HISTOIRES = {
         compo: ['Fruit de la passion', 'Eau', 'Sucre'],
     },
     'cola': {
-        accroche: 'La canette bien glacée.',
+        accroche: 'La bouteille bien glacée.',
         histoire: 'Le grand classique pour accompagner un burger ou des frites. Servi bien frais, directement sorti du frigo du truck.',
-        compo: ['Canette 33 cl'],
+        compo: ['Pepsi', 'Bouteille 30 cl'],
     },
     'canette': {
-        accroche: 'Orange ou citron, à toi de choisir.',
-        histoire: 'Un soda pétillant et rafraîchissant, au goût orange ou citron. Idéal pour accompagner n’importe quel plat du menu.',
-        compo: ['Canette 33 cl', 'Orange ou citron'],
+        accroche: 'Le soda orange qu’on aime depuis toujours.',
+        histoire: 'Un Fanta orange pétillant et rafraîchissant, servi bien frais. Idéal pour accompagner n’importe quel plat du menu.',
+        compo: ['Fanta orange', 'Bouteille 30 cl'],
     },
     'bubble-tea': {
         accroche: 'Le thé au lait et ses perles à mâcher.',
