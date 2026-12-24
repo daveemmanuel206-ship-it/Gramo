@@ -19,7 +19,7 @@ const HISTOIRES = {
     },
     'combo-duo': {
         accroche: 'À deux, c’est meilleur… et moins cher.',
-        histoire: 'Pensé pour partager avec un ami, un collègue ou ta moitié. Deux Attiéké Royal avec leur poulet braisé, deux boissons au choix, et une réduction rien que pour vous. Le genre de repas qui se termine toujours par « on revient quand ? ».',
+        histoire: 'Pensé pour partager avec un ami, un collègue ou ta moitié. Deux Attiéké Royal avec leur poisson braisé, deux boissons au choix, et une réduction rien que pour vous. Le genre de repas qui se termine toujours par « on revient quand ? ».',
         compo: ['2 Attiéké Royal', '2 boissons au choix'],
     },
     'combo-street': {
@@ -46,8 +46,8 @@ const HISTOIRES = {
     },
     'attieke-royal': {
         accroche: 'Le grand classique ivoirien, en version royale.',
-        histoire: 'L’attiéké, semoule de manioc légère et un peu acidulée, est la fierté de la cuisine lagunaire. En version royale, on le sert avec du poulet braisé bien doré, de l’alloco et une salade de tomates, oignons et concombre. Un plat frais et complet, qui se mange avec les doigts ou à la fourchette.',
-        compo: ['Attiéké', 'Poulet braisé', 'Alloco', 'Tomates-oignons', 'Sauce piment'],
+        histoire: 'L’attiéké, semoule de manioc légère et un peu acidulée, est la fierté de la cuisine lagunaire. En version royale, on le sert avec un poisson braisé entier, de l’alloco et une salade de tomates, oignons et concombre. Un plat frais et complet, qui se mange avec les doigts ou à la fourchette.',
+        compo: ['Attiéké', 'Poisson braisé', 'Alloco', 'Tomates-oignons', 'Sauce piment'],
     },
     'poisson-braise': {
         accroche: 'La carpe grillée et son riz parfumé.',

@@ -23,7 +23,34 @@
         return r ? r.titre : 'Menu';
     }
 
+    // Plat à variantes : la liste des choix, chacun avec son prix et ses boutons − / +
+    function htmlVariantes(plat) {
+        const total = quantiteDe(plat);
+        return '<div class="fiche-variantes" id="ficheVariantes"><h3>Choisis ' + (plat.cat === 'alcool' || plat.cat === 'boissons' ? 'ta boisson' : 'ta variante') + '</h3>' +
+            plat.variantes.map(function(v) {
+                const q = panier[v.id] || 0;
+                return '<div class="variante' + (q ? ' choisie' : '') + '" data-photo="' + (v.photo || '') + '">' +
+                    (v.photo ? '<img class="variante-img" src="' + v.photo + '" alt="" loading="lazy">' : '') +
+                    '<div class="variante-info"><b>' + v.nomCourt + '</b>' + (v.desc ? '<small>' + v.desc + '</small>' : '') + '</div>' +
+                    '<span class="variante-prix">' + formatPrix(prixFinal(v)) + '</span>' +
+                    '<div class="variante-qte">' +
+                        (q ? '<button type="button" data-fiche="moins" data-var="' + v.id + '" aria-label="Retirer un ' + v.nom + '">−</button><span>' + q + '</span>' : '') +
+                        '<button type="button" data-fiche="plus" data-var="' + v.id + '" aria-label="Ajouter un ' + v.nom + '">+</button>' +
+                    '</div></div>';
+            }).join('') + '</div>' +
+            (total ? '<a href="#/panier" class="btn-ghost fiche-voir">Voir mon panier (' + total + ')</a>' : '');
+    }
+
     function htmlBouton(plat) {
+        // Plat pas encore lancé : un cadenas et le compte à rebours, pas de bouton
+        if (estVerrouille(plat)) {
+            const l = lancementDe(plat);
+            return '<div class="fiche-verrou"><span>🔒</span><div><b>' + l.emoji + ' ' + l.titre + '</b>' +
+                '<small>Débloqué le ' + dateLisible(plat) + ' · dans ' + tempsAvantLancement(plat) + '</small>' +
+                (plat.variantes ? '<small>Au choix : ' + plat.variantes.map(function(v) { return v.nomCourt; }).join(', ') + '</small>' : '') +
+                '</div></div>';
+        }
+        if (plat.variantes) return htmlVariantes(plat);
         const qte = panier[plat.id] || 0;
         if (!qte) {
             return '<button type="button" class="btn-primary fiche-ajouter" data-fiche="plus">Ajouter au panier · ' + formatPrix(prixFinal(plat)) + '</button>';
@@ -49,7 +76,7 @@
 
     function dessiner(plat) {
         const h = (typeof HISTOIRES !== 'undefined' && HISTOIRES[plat.id]) || null;
-        let prix = '<span class="fiche-prix">' + formatPrix(prixFinal(plat)) + '</span>';
+        let prix = '<span class="fiche-prix">' + (plat.variantes ? 'Dès ' : '') + formatPrix(prixMini(plat)) + '</span>';
         if (plat.promo) prix += ' <s>' + formatPrix(plat.prix) + '</s>';
 
         fiche.innerHTML =
@@ -85,7 +112,7 @@
             '</div>';
     }
 
-    window.ouvrirFiche = function(id) {
+    window.ouvrirFiche = function(id, versChoix) {
         const plat = trouverPlat(id);
         if (!plat || !plat.nom) return;
         idOuvert = id;
@@ -97,6 +124,9 @@
         history.pushState({ fiche: id }, '', location.href);
         const retour = fiche.querySelector('.fiche-retour');
         if (retour) retour.focus({ preventScroll: true });
+        // Touché depuis le « + » : on descend directement aux choix
+        const choix = versChoix && document.getElementById('ficheVariantes');
+        if (choix) setTimeout(function() { choix.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
     };
 
     function fermer(depuisRetour) {
@@ -110,6 +140,13 @@
     fiche.addEventListener('click', function(e) {
         const b = e.target.closest('[data-fiche]');
         if (e.target === fiche) return fermer();
+        // Toucher une variante (ou l'ajouter) : sa photo prend la place de la grande photo
+        const ligne = e.target.closest('.variante');
+        const grande = fiche.querySelector('.fiche-photo.vraie img');
+        if (ligne && grande && ligne.dataset.photo && grande.getAttribute('src') !== ligne.dataset.photo) {
+            grande.src = ligne.dataset.photo;
+            grande.animate([{ opacity: 0.3, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+        }
         if (!b) {
             if (e.target.closest('.fiche-voir')) fermer(true);   // le lien change déjà l'écran
             return;
@@ -129,8 +166,9 @@
         }
         if (action === 'aime') return AVIS.basculerAime(idOuvert);
         if (action === 'favori') return AVIS.basculerFavori(idOuvert);
-        if (action === 'plus') { changerQuantite(idOuvert, +1); if (navigator.vibrate) navigator.vibrate(12); }
-        if (action === 'moins') changerQuantite(idOuvert, -1);
+        const cible = b.dataset.var || idOuvert;   // une variante, ou le plat lui-même
+        if (action === 'plus') { changerQuantite(cible, +1); if (navigator.vibrate) navigator.vibrate(12); }
+        if (action === 'moins') changerQuantite(cible, -1);
     });
 
     // Le panier change (ici ou ailleurs) : on met à jour le bouton de la fiche

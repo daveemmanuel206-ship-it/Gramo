@@ -628,6 +628,56 @@ body.fiche-ouverte { overflow: hidden; }
 .fiche-qte span { font-size: 14px; }
 .fiche-voir { padding: 12px 20px; text-decoration: none; }
 
+/* Variantes (goûts, garnitures, cocktails…) : une carte de bar dans la fiche */
+.fiche-variantes { width: 100%; display: grid; gap: 8px; }
+.fiche-variantes h3 { font-size: 17px; margin-bottom: 4px; }
+.variante {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    cursor: pointer;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 16px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 14px rgba(26, 26, 26, 0.07);
+    transition: border-color .2s, transform .2s;
+}
+.variante.choisie { border-color: #ff6b35; }
+/* Plats pas encore lancés (LANCEMENTS) : grisés, cadenas et compte à rebours */
+.plat-verrou { cursor: pointer; }
+.plat-verrou .plat-img img, .plat-verrou .plat-img .plat-emoji { filter: grayscale(.9) brightness(.75); }
+.plat-cadenas {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 30px; z-index: 2; pointer-events: none; translate: 0 0 60px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.4));
+}
+.plat-badge.verrou { background: #1a1a1a; color: #ffd36b; }
+.plat-minuteur { font-size: 13px; color: #6b5a4d; margin-top: 4px; }
+.plat-minuteur b { color: #ff6b35; }
+.minuteur-saison b { color: #ff6b35; }
+.fiche-verrou {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 14px 18px; border-radius: 18px; background: #1a1a1a; color: #fff;
+}
+.fiche-verrou > span { font-size: 30px; }
+.fiche-verrou b { display: block; color: #ffd36b; font-size: 16px; }
+.fiche-verrou small { display: block; font-size: 13px; color: #e8ded5; margin-top: 3px; }
+.variante-img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.variante:not(:has(.variante-img)) { grid-template-columns: 1fr auto auto; }
+.variante-info b { display: block; font-size: 15px; color: #1a1a1a; }
+.variante-info small { display: block; font-size: 12.5px; color: #7a6f66; margin-top: 2px; }
+.variante-prix { font-weight: 800; color: #ff6b35; font-size: 14px; white-space: nowrap; }
+.variante-qte { display: flex; align-items: center; gap: 8px; }
+.variante-qte span { min-width: 16px; text-align: center; font-weight: 800; }
+.variante-qte button {
+    width: 36px; height: 36px; border: none; border-radius: 50%;
+    background: #ff6b35; color: #fff; font-size: 20px; font-weight: 700; cursor: pointer;
+}
+.variante-qte button[data-fiche="moins"] { background: #1a1a1a; }
+.variante-qte button:active { transform: scale(.9); }
+
 .fiche-compo { margin-top: 50px; text-align: center; }
 .fiche-compo h3 { font-size: 24px; margin-bottom: 16px; }
 .fiche-compo ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

@@ -175,8 +175,7 @@ create or replace function public.passer_commande(
     p_reference text default null,
     p_note      text default null,
     p_adresse   text default null,
-    p_telephone text default null
-) returns bigint language plpgsql security definer set search_path = '' as $$
+    p_telepc'ersns bigint language plpgsql security definer set search_path = '' as $$
 declare
     moi uuid := auth.uid();
     num bigint;
@@ -205,8 +204,8 @@ begin
     return num;
 end $$;
 
-revoke all on function public.passer_commande from public, anon;
-grant execute on function public.passer_commande to authenticated;
+revoke all on function public.passer_commande(jsonb, integer, integer, text, text, text, text, text, text, text) from public, anon;
+grant execute on function public.passer_commande(jsonb, integer, integer, text, text, text, text, text, text, text) to authenticated;
 revoke all on function public.mon_role from public, anon;
 grant execute on function public.mon_role to authenticated;
 

@@ -37,6 +37,63 @@ Object.keys(MENU).forEach(function(cat) {
         TOUS.push(plat);
     });
 });
+// Variantes (goûts, garnitures, cocktails…) : chacune devient un article à part entière,
+// avec son prix, pour le panier et pour la base. Elles n'ont pas de case dans le menu :
+// on les choisit dans la fiche du plat (js/fiche.js).
+Object.keys(MENU).forEach(function(cat) {
+    MENU[cat].forEach(function(plat) {
+        (plat.variantes || []).forEach(function(v) {
+            v.cat = cat;
+            v.parent = plat.id;
+            v.nomCourt = v.nom;
+            v.nom = plat.nom + ' · ' + v.nom;   // ex : « Donut glacé · Nutella »
+            if (!v.image) v.image = plat.image;
+            if (!v.photo && plat.photo) v.photo = plat.photo;
+            if (v.promo === undefined && plat.promo) v.promo = plat.promo;   // la promo du plat vaut pour ses variantes
+            TOUS.push(v);
+        });
+    });
+});
+
+// ---------- Lancements par saison (LANCEMENTS dans menu-data.js) ----------
+// Pour tester : localStorage.setItem('gramo-date-test', '2027-03-02') fait croire à l'app qu'on est à cette date
+function maintenant() {
+    const test = localStorage.getItem('gramo-date-test');
+    return test ? new Date(test) : new Date();
+}
+function lancementDe(plat) {
+    const p = plat && plat.parent ? trouverPlat(plat.parent) : plat;
+    return p && p.lancement ? LANCEMENTS[p.lancement] : null;
+}
+function dateLancement(l) { return new Date(l.date + 'T00:00:00'); }
+function estVerrouille(plat) {
+    const l = lancementDe(plat);
+    return !!l && maintenant() < dateLancement(l);
+}
+// « 16 j 4 h », « 3 h 12 min », « 8 min »
+function tempsAvantLancement(plat) {
+    let ms = dateLancement(lancementDe(plat)) - maintenant();
+    const j = Math.floor(ms / 86400000); ms -= j * 86400000;
+    const h = Math.floor(ms / 3600000);  ms -= h * 3600000;
+    const m = Math.max(1, Math.ceil(ms / 60000));
+    if (j > 0) return j + ' j ' + h + ' h';
+    if (h > 0) return h + ' h ' + m + ' min';
+    return m + ' min';
+}
+function dateLisible(plat) {
+    return dateLancement(lancementDe(plat)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}
+
+// Quantité d'un plat dans le panier ; pour un plat à variantes, la somme de ses variantes
+function quantiteDe(plat) {
+    if (!plat.variantes) return panier[plat.id] || 0;
+    return plat.variantes.reduce(function(t, v) { return t + (panier[v.id] || 0); }, 0);
+}
+// Prix affiché : pour un plat à variantes, le moins cher (« Dès … »)
+function prixMini(plat) {
+    if (!plat.variantes) return prixFinal(plat);
+    return Math.min.apply(null, plat.variantes.map(prixFinal));
+}
 
 function trouverPlat(id) {
     return TOUS.find(function(p) { return p.id === id; });
@@ -67,7 +124,10 @@ setInterval(function() {
 
 // Retourne la liste des plats d'une rubrique
 function platsDeRubrique(id) {
-    if (id === 'promotions') return TOUS.filter(function(p) { return p.nom && p.promo; });
+    if (id === 'promotions') return TOUS.filter(function(p) { return p.nom && p.promo && !p.parent && !estVerrouille(p); });
+    // Saisons à venir : les plats verrouillés, du plus proche au plus lointain
+    if (id === 'bientot') return TOUS.filter(function(p) { return p.nom && !p.parent && estVerrouille(p); })
+        .sort(function(a, b) { return dateLancement(lancementDe(a)) - dateLancement(lancementDe(b)); });
     if (id === 'saison') return SAISONS[SAISON_ACTUELLE].ids.map(trouverPlat).filter(Boolean);
     if (id === 'favoris') return typeof AVIS === 'undefined' ? [] : AVIS.favoris().map(trouverPlat).filter(function(p) { return p && p.nom; });
     return MENU[id];
@@ -94,12 +154,26 @@ function htmlPlat(plat) {
                '<div class="plat-info"><h3>Bientôt</h3><p class="plat-desc">Nouveau plat à venir</p></div></div>';
     }
 
-    const qte = panier[plat.id] || 0;
-    let prix = '<span class="plat-prix">' + formatPrix(prixFinal(plat)) + '</span>';
+    const qte = quantiteDe(plat);
+    let prix = '<span class="plat-prix">' + (plat.variantes ? 'Dès ' : '') + formatPrix(prixMini(plat)) + '</span>';
     if (plat.promo) prix += ' <s>' + formatPrix(plat.prix) + '</s>';
 
     const ferme = plat.drop && !dropOuvert(plat);
-    return '<div class="plat' + (qte ? ' dans-panier' : '') + (plat.drop ? ' plat-drop' : '') + (ferme ? ' plat-ferme' : '') + '" data-id="' + plat.id + '" data-nom="' + plat.nom.toLowerCase() + '">' +
+    const verrou = estVerrouille(plat);
+    if (verrou) {
+        const l = lancementDe(plat);
+        return '<div class="plat plat-verrou" data-id="' + plat.id + '" data-nom="' + plat.nom.toLowerCase() + '">' +
+            '<div class="plat-info">' +
+                '<span class="plat-badge verrou">' + l.emoji + ' ' + l.titre + '</span>' +
+                '<h3>' + plat.nom + '</h3>' +
+                '<p class="plat-desc">' + (plat.desc || '') + '</p>' +
+                '<p class="plat-minuteur">🔒 Débloqué dans <b>' + tempsAvantLancement(plat) + '</b></p>' +
+            '</div>' +
+            '<div class="plat-img">' + htmlImage(plat) + '<span class="plat-cadenas" aria-hidden="true">🔒</span></div>' +
+            '<div class="plat-qte"><button type="button" class="plus attente" aria-label="Verrouillé jusqu’au ' + dateLisible(plat) + '" disabled>🔒</button></div>' +
+        '</div>';
+    }
+    return '<div class="plat' + (qte ? ' dans-panier' : '') + (plat.drop ? ' plat-drop' : '') + (ferme ? ' plat-ferme' : '') + '" data-id="' + plat.id + '" data-nom="' + (plat.nom + ' ' + (plat.variantes || []).map(function(v) { return v.nomCourt || v.nom; }).join(' ')).toLowerCase() + '">' +
         '<div class="plat-info">' +
             (plat.badge ? '<span class="plat-badge' + (plat.drop ? ' drop' : '') + '">' + plat.badge + '</span>' : '') +
             (plat.drop ? '<span class="plat-drop-info">' + texteDrop(plat) + '<small>📍 ' + plat.drop.lieu + '</small></span>' : '') +
@@ -113,7 +187,7 @@ function htmlPlat(plat) {
             (typeof AVIS !== 'undefined' ? '<button type="button" class="plat-fav' + (AVIS.estFavori(plat.id) ? ' actif' : '') + '" aria-pressed="' + AVIS.estFavori(plat.id) + '" aria-label="' + (AVIS.estFavori(plat.id) ? 'Retirer des favoris' : 'Ajouter aux favoris') + '">' + ICONE_COEUR + '</button>' : '') +
         '</div>' +
         '<div class="plat-qte">' +
-            (qte ? '<button type="button" class="moins" aria-label="Retirer">−</button><span>' + qte + '</span>' : '') +
+            (qte ? (plat.variantes ? '' : '<button type="button" class="moins" aria-label="Retirer">−</button>') + '<span>' + qte + '</span>' : '') +
             (ferme ? '<button type="button" class="plus attente" aria-label="Pas encore servi" disabled>⏰</button>'
                    : '<button type="button" class="plus" aria-label="Ajouter">+</button>') +
         '</div>' +
@@ -130,8 +204,10 @@ function afficherMenu() {
     sectionsEl.innerHTML = RUBRIQUES.map(function(r) {
         const plats = platsDeRubrique(r.id);
         // Promotions, combos et saison = carrousel horizontal ; le reste = liste
-        const carrousel = ['favoris', 'promotions', 'combos', 'saison'].includes(r.id);
-        const note = r.id === 'alcool'
+        const carrousel = ['favoris', 'promotions', 'combos', 'saison', 'bientot'].includes(r.id);
+        const note = r.id === 'bientot' && plats.length
+            ? '<p class="menu-note minuteur-saison">' + texteProchaineSaison() + '</p>'
+            : r.id === 'alcool'
             ? '<p class="menu-note">🔞 Réservé aux plus de 18 ans. L\'abus d\'alcool est dangereux pour la santé. Pas de Kermones sur l\'alcool.</p>'
             : '';
         return '<section class="rubrique" id="rub-' + r.id + '">' +
@@ -148,6 +224,32 @@ function afficherMenu() {
     observerRubriques();
     majOngletFavoris();
 }
+
+// Bandeau de « Saisons à venir » : la prochaine saison et son compte à rebours
+function texteProchaineSaison() {
+    const prochain = platsDeRubrique('bientot')[0];
+    if (!prochain) return '';
+    const l = lancementDe(prochain);
+    return l.emoji + ' <b>' + l.titre + '</b> débloquée le ' + dateLisible(prochain) + ' · dans <b>' + tempsAvantLancement(prochain) + '</b>. Les nouveaux plats arrivent saison après saison !';
+}
+
+// Chaque minute : les comptes à rebours avancent ; quand une saison arrive, ses plats se débloquent
+let dejaVerrouilles = TOUS.filter(estVerrouille).length;
+setInterval(function() {
+    const n = TOUS.filter(estVerrouille).length;
+    if (n !== dejaVerrouilles) {   // une saison vient de s'ouvrir : on redessine tout le menu
+        dejaVerrouilles = n;
+        afficherMenu();
+        if (typeof showToast === 'function') showToast('🔓 Nouvelle saison : de nouveaux plats sont débloqués !');
+        return;
+    }
+    document.querySelectorAll('.plat-verrou .plat-minuteur b').forEach(function(b) {
+        const p = trouverPlat(b.closest('.plat').dataset.id);
+        if (p) b.textContent = tempsAvantLancement(p);
+    });
+    const bandeau = document.querySelector('.minuteur-saison');
+    if (bandeau) bandeau.innerHTML = texteProchaineSaison();
+}, 30000);
 
 // « Mes favoris » : l'onglet n'apparaît que s'il y a des favoris
 function majOngletFavoris() {
@@ -204,6 +306,10 @@ function fixerQuantite(id, quantite) {
 function changerQuantite(id, delta) {
     // Pas de compte : on ne remplit pas le panier, on propose de créer un compte (createur.js)
     const platVise = trouverPlat(id);
+    if (delta > 0 && platVise && estVerrouille(platVise)) {
+        showToast('🔒 ' + platVise.nom + ' arrive le ' + dateLisible(platVise) + ' : encore ' + tempsAvantLancement(platVise) + ' !');
+        return;
+    }
     if (delta > 0 && platVise && !dropOuvert(platVise)) {
         showToast('🍥 ' + platVise.nom + ' : servi chaque soir de ' + platVise.drop.debut.replace(':', 'h') + ' à ' + platVise.drop.fin.replace(':', 'h') + ', ' + platVise.drop.lieu);
         return;
@@ -214,9 +320,11 @@ function changerQuantite(id, delta) {
 
     // Un même plat peut apparaître dans plusieurs rubriques (ex : Plats + Promotions)
     // → on met à jour toutes ses cases
+    // Une variante : c'est la case de son plat qu'on redessine
     const plat = trouverPlat(id);
-    document.querySelectorAll('.plat[data-id="' + id + '"]').forEach(function(el) {
-        el.outerHTML = htmlPlat(plat);
+    const affiche = plat.parent ? trouverPlat(plat.parent) : plat;
+    document.querySelectorAll('.plat[data-id="' + affiche.id + '"]').forEach(function(el) {
+        el.outerHTML = htmlPlat(affiche);
     });
     updateCart();
 }
@@ -228,6 +336,9 @@ sectionsEl.addEventListener('click', function(e) {
     if (!carte) return;
     const id = carte.dataset.id;
     if (e.target.closest('.plat-fav')) { AVIS.basculerFavori(id); return; }   // cœur = favori, sans ouvrir la fiche
+    // Plat à variantes : on ouvre toujours la fiche, pour choisir le goût
+    const p = trouverPlat(id);
+    if (p && p.variantes && typeof ouvrirFiche === 'function') { ouvrirFiche(id, true); return; }
     if (e.target.closest('.moins')) changerQuantite(id, -1);
     else if (e.target.closest('.plus')) changerQuantite(id, +1);         // « + » = ajouter directement
     else if (typeof ouvrirFiche === 'function') ouvrirFiche(id);        // le reste de la carte = sa fiche (js/fiche.js)

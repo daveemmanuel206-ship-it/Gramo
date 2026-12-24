@@ -28,8 +28,17 @@ on conflict (id) do update
     set nom = excluded.nom, categorie = excluded.categorie,
         prix = excluded.prix, kermones = excluded.kermones;
 
--- 2. L'ancienne fonction (qui acceptait n'importe quel total) disparaît
-drop function if exists public.passer_commande(jsonb, integer, integer, text, text, text, text, text, text, text);
+-- 2. Toutes les anciennes versions de la fonction disparaissent (quelle que soit leur liste d'arguments),
+--    pour qu'il n'en reste qu'une : sinon Postgres répond « function name is not unique ».
+do $$
+declare f regprocedure;
+begin
+    for f in select oid::regprocedure from pg_proc
+             where proname = 'passer_commande' and pronamespace = 'public'::regnamespace
+    loop
+        execute 'drop function ' || f;
+    end loop;
+end $$;
 
 -- 3. La nouvelle : p_articles = [{ "id": "alloco", "quantite": 2 }, ...]
 create or replace function public.passer_commande(

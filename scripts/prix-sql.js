@@ -21,6 +21,12 @@ Object.keys(bac.MENU).forEach(function(cat) {
         // même arrondi que prixFinal() dans js/menu.js
         const prix = p.promo ? Math.round(p.prix * (1 - p.promo / 100) / 50) * 50 : p.prix;
         lignes.push('    (' + [sql(p.id), sql(p.nom), sql(cat), prix, p.kermones || 0].join(', ') + ')');
+        // Variantes : chacune a son prix (même nom complet que dans js/menu.js)
+        (p.variantes || []).forEach(function(v) {
+            const promo = v.promo !== undefined ? v.promo : p.promo;   // la promo du plat vaut pour ses variantes
+            const pv = promo ? Math.round(v.prix * (1 - promo / 100) / 50) * 50 : v.prix;
+            lignes.push('    (' + [sql(v.id), sql(p.nom + ' · ' + v.nom), sql(cat), pv, v.kermones || 0].join(', ') + ')');
+        });
     });
 });
 
