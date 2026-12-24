@@ -14,7 +14,8 @@
         // 1) on MESURE tous les plats, 2) puis on les MODIFIE : mélanger les deux
         //    forcerait le téléphone à recalculer la page à chaque plat (très lent)
         const aFaire = [];
-        document.querySelectorAll('.plat.visible .plat-img img, .plat.visible .plat-img .plat-emoji').forEach(function(el) {
+        // (aussi les plats posés sur le Comptoir : js/comptoir.js)
+        document.querySelectorAll('.plat.visible .plat-img img, .plat.visible .plat-img .plat-emoji, .cpt-assiette > img, .cpt-assiette > .plat-emoji, .cpt-assiette .plat-trio').forEach(function(el) {
             const r = el.getBoundingClientRect();
             if (r.bottom < -60 || r.top > h + 60 || r.width === 0) return;   // hors écran : on ne calcule pas
             const dy = (r.top + r.height / 2 - h / 2) / h;    // -0,5 (en haut) … +0,5 (en bas)

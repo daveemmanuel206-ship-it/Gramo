@@ -81,6 +81,8 @@ function htmlImage(plat) {
     // Menus combo : plusieurs images assemblées (2 ou 3), pour ne pas répéter l'image d'un seul plat
     if (Array.isArray(plat.image)) return '<span class="plat-trio n' + plat.image.length + '">' +
         plat.image.map(function(src, i) { return '<img src="' + src + '" alt="" loading="lazy" style="--i:' + i + '">'; }).join('') + '</span>';
+    // Vraie photo (champ « photo ») : on la préfère au sticker, recadrée en carré arrondi
+    if (plat.photo) return '<img class="plat-photo" src="' + plat.photo + '" alt="" loading="lazy">';
     if (plat.image) return '<img src="' + plat.image + '" alt="" loading="lazy">';
     return '<span class="plat-emoji">' + (EMOJI_CATEGORIE[plat.cat] || '🍽️') + '</span>';
 }

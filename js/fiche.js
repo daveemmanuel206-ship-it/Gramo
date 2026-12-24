@@ -61,7 +61,10 @@
                     '<b>' + plat.nom + '</b>' +
                 '</nav>' +
                 '<div class="fiche-corps">' +
-                    '<div class="fiche-photo">' + htmlImage(plat) + '</div>' +
+                    // « photo » (si le plat en a une) : une vraie photo dans la fiche ; sinon le sticker du menu
+                    (plat.photo
+                        ? '<div class="fiche-photo vraie"><img src="' + plat.photo + '" alt="' + plat.nom + '" loading="lazy"></div>'
+                        : '<div class="fiche-photo">' + htmlImage(plat) + '</div>') +
                     '<div class="fiche-texte">' +
                         '<div class="fiche-badges">' +
                             (plat.badge ? '<span class="plat-badge">' + plat.badge + '</span>' : '') +

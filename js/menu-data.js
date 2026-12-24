@@ -91,7 +91,7 @@ const MENU = {
     ],
 
     desserts: [
-        { id: 'beignets',      nom: 'Beignets maison',    desc: 'Les « gbofloto », chauds et sucrés', prix: 500, kermones: 10, image: 'images/sticker-beignets.png' },
+        { id: 'beignets',      nom: 'Beignets maison',    desc: 'Les « gbofloto », chauds et sucrés', prix: 500, kermones: 10, image: 'images/sticker-beignets.png', photo: 'images/plats/beignets.jpg' },
         { id: 'donut',         nom: 'Donut glacé',        desc: 'Glaçage au choix', prix: 800, kermones: 8, image: 'images/donut.gif' },
         { id: 'fraisier',      nom: 'Fraisier',           desc: 'Génoise, crème et fraises', prix: 1500, kermones: 12, image: 'images/strawberryshortcake.gif', promo: 25 },
         { id: 'degue',         nom: 'Dêguê',              desc: 'Mil et yaourt sucré', prix: 700, kermones: 7, image: null },

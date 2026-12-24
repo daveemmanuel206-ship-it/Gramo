@@ -767,7 +767,7 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .cpt-assiette::after { content: ''; position: absolute; bottom: -4px; left: 15%; right: 15%; height: 8px; border-radius: 50%; background: rgba(0,0,0,.12); filter: blur(3px); z-index: -1; }
 .cpt-assiette > img { width: 76px; height: 76px; object-fit: contain; }
 .cpt-assiette .plat-emoji { font-size: 44px; }
-.cpt-assiette .plat-trio { transform: scale(.8); }
+.cpt-assiette .plat-trio { scale: .8; }   /* « scale » et pas « transform » : le flottement utilise transform */
 .cpt-nom { font-size: 14px; line-height: 1.2; text-align: center; }
 .cpt-prix { font-size: 13px; font-weight: 700; color: #ff6b35; }
 .cpt-prix em { font-style: normal; color: #00a352; }
@@ -868,3 +868,24 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
     .cpt-combo { top: -46px; }
 }
 @media (prefers-reduced-motion: reduce) { .cpt-combo { animation: none; } }
+
+/* Les plats du Comptoir flottent et penchent quand on fait défiler, comme dans la vue Liste
+   (--flot et --tourne calculés par js/flottant.js ; animation plat-flotte de flottant.css) */
+.cpt-assiette > img, .cpt-assiette > .plat-emoji, .cpt-assiette .plat-trio {
+    position: relative; z-index: 1;
+    translate: 0 var(--flot, 0px);
+    rotate: var(--tourne, 0deg);
+    transition: translate .3s ease-out, rotate .3s ease-out;
+    filter: drop-shadow(0 10px 8px rgba(90, 45, 10, .28));
+    animation: plat-flotte 4s ease-in-out infinite;
+}
+.cpt-plat:nth-child(3n+2) .cpt-assiette > *, .cpt-plat:nth-child(3n+2) .cpt-assiette .plat-trio { animation-delay: -1.3s; }
+.cpt-plat:nth-child(3n) .cpt-assiette > *, .cpt-plat:nth-child(3n) .cpt-assiette .plat-trio { animation-delay: -2.6s; }
+/* Au survol, le plat tourne un peu sur lui-même dans l'assiette */
+.cpt-servir:hover .cpt-assiette > img, .cpt-servir:hover .cpt-assiette > .plat-emoji { rotate: calc(var(--tourne, 0deg) + 12deg); scale: 1.08; }
+@media (prefers-reduced-motion: reduce) {
+    .cpt-assiette > img, .cpt-assiette > .plat-emoji, .cpt-assiette .plat-trio { animation: none; translate: none; rotate: none; }
+}
+
+/* ---------- Fond animé de l'accueil (js/hero-feu.js) ---------- */
+.hero .hero-feu { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }

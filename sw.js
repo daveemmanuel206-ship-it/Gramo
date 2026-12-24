@@ -1,5 +1,5 @@
 // Service Worker GRAMO — permet l'installation (icône sur l'écran) et un accès hors-ligne basique
-const CACHE_NAME = 'gramo-v64';
+const CACHE_NAME = 'gramo-v77';
 const ASSETS = [
     './',
     './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
     './flottant.css',
     './jeux.css',
     './js/entree.js',
+  './js/hero-feu.js',
+  './images/plats/beignets.jpg',
     './js/comptoir.js',
     './js/effets.js',
     './effets.css',
