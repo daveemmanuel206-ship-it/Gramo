@@ -27,5 +27,13 @@ Mise à jour : 2026-12-23. Cocher `[x]` quand c'est fait.
 - [ ] Classement entre vrais amis (aujourd'hui des joueurs de démonstration)
 - [ ] Liens du pied de page (FAQ, contact, réseaux sociaux, devenir livreur…)
 
+## 💡 Idées du lab Persil (labs/2026-12-23-analyse-persil)
+- [ ] Commander par WhatsApp (message pré-rempli avec le panier)
+- [x] Écran d'entrée à toucher (fumée du grill / couvercle du truck)
+- [x] Commander depuis le comptoir illustré du truck
+- [ ] Frise « La tournée des trucks » par quartier
+- [ ] Preuve sociale réelle (commandes servies, avis, vidéos TikTok)
+- [ ] Bouton « Commander » toujours visible sur mobile
+
 ## 🗂️ Rangement
 - [ ] Sortir `Campus_Troc`, `CAMPUS_TROC_TP`, `Diagnostic`, `Revisions_Maths` du dossier Gramo

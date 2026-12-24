@@ -588,5 +588,12 @@ if (estInscrit()) {
     fermerCreateur();
 } else {
     applyUserProfile('Invité');
-    ouvrirCreateur();   // première visite : on propose de créer son avatar
+    // Première visite : on propose de créer son compte, mais APRÈS l'écran d'entrée
+    // (sinon on découvrirait la fenêtre blanche sous la fumée au lieu de l'accueil)
+    fermerCreateur();
+    if (document.getElementById('splash') && window.entreeActive) {
+        document.addEventListener('entree:finie', function() { setTimeout(ouvrirCreateur, 500); }, { once: true });
+    } else {
+        ouvrirCreateur();
+    }
 }

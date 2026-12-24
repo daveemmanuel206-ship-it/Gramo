@@ -7,6 +7,7 @@ const ECRANS = ['accueil', 'menu', 'panier', 'jeux', 'profil', 'abonnements', 'c
 const PARENT = { abonnements: 'profil', truck: 'jeux' };
 const TITRES = { accueil: 'GRAMO', menu: 'Menu · GRAMO', panier: 'Panier · GRAMO', jeux: 'Jeux · GRAMO', profil: 'Profil · GRAMO', abonnements: 'Les Pass · GRAMO', chat: 'Le Maquis · GRAMO', truck: 'Mon Food Truck · GRAMO' };
 let ecranActuel = null;
+let ecranPrecedent = null;   // pour savoir de quel côté le nouvel écran arrive
 let cibleApresRoute = null;   // élément vers lequel défiler après le changement d'écran
 
 function montrerEcran(nom) {
@@ -30,11 +31,16 @@ function montrerEcran(nom) {
         window.scrollTo(0, 0);
     }
     if (change) {
+        // L'écran arrive du côté de son onglet : vers la droite si on avance dans la barre, vers la gauche si on recule
+        const ordre = ['accueil', 'menu', 'panier', 'jeux', 'profil', 'chat'];
+        const i = function(n) { return ordre.indexOf(PARENT[n] || n); };
         const ecran = document.getElementById('ecran-' + nom);
-        ecran.classList.remove('entree');
+        ecran.classList.remove('entree', 'depuis-droite', 'depuis-gauche');
         void ecran.offsetWidth;          // relance l'animation d'apparition
+        if (ecranPrecedent !== null) ecran.classList.add(i(nom) < i(ecranPrecedent) ? 'depuis-gauche' : 'depuis-droite');
         ecran.classList.add('entree');
     }
+    ecranPrecedent = nom;
     // Les écrans qui ont besoin de se mettre à jour écoutent cet événement (panier, profil…)
     document.dispatchEvent(new CustomEvent('ecran:affiche', { detail: nom }));
 }

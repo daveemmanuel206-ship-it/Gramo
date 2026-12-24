@@ -50,6 +50,12 @@ function getPalier(kermones) {
     return { actuel: actuel, suivant: suivant };
 }
 
+// Nouveau palier : on prévient le reste de l'app (js/effets.js affiche l'écran « NIVEAU SUPÉRIEUR ! »)
+function annoncerPalier(avant, apres) {
+    if (apres === avant) return;
+    document.dispatchEvent(new CustomEvent('joueur:palier', { detail: { palier: apres, avant: avant } }));
+}
+
 const HISTORIQUE_MAX = 20;   // on garde les 20 dernières commandes
 
 // Une commande validée fait progresser le joueur.
@@ -88,6 +94,7 @@ function ajouterCommande(commande) {
     renderJoueur();
 
     const palierApres = getPalier(joueur.kermones).actuel.nom;
+    annoncerPalier(palierAvant, palierApres);
     return {
         nouveauPalier: palierApres !== palierAvant ? palierApres : null,
         repasOfferts: offerts
@@ -101,6 +108,7 @@ function ajouterKermones(nombre) {
     sauverJoueur();
     renderJoueur();
     const palierApres = getPalier(joueur.kermones).actuel.nom;
+    annoncerPalier(palierAvant, palierApres);
     return { nouveauPalier: palierApres !== palierAvant ? palierApres : null };
 }
 

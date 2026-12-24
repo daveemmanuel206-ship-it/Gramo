@@ -716,3 +716,155 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .retour-page.rond { width: 38px; height: 38px; margin: 0 10px 0 0; padding: 0; justify-content: center; font-size: 26px; line-height: 1; }
 .mq-liste-tete h1 { flex: 1; }
 .tk-quitter { border: none; cursor: pointer; font-family: inherit; }
+
+/* ══════════════════════════════════════════════════════════════
+   LE COMPTOIR (js/comptoir.js) : commander comme au food truck
+   ══════════════════════════════════════════════════════════════ */
+.vue-menu { display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 18px; background: #f1ebe4; border-radius: 999px; }
+.menu > .vue-menu { display: flex; width: max-content; }
+.vue-menu button { border: 0; background: none; padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; color: #6b5d50; cursor: pointer; }
+.vue-menu button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+
+/* Mode comptoir : on cache la liste classique, et inversement */
+.comptoir { display: none; }
+.menu.mode-comptoir .comptoir { display: grid; }
+.menu.mode-comptoir .menu-tools,
+.menu.mode-comptoir .menu-tabs,
+.menu.mode-comptoir .menu-sections,
+.menu.mode-comptoir .cart-box { display: none !important; }
+
+.comptoir { grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; align-items: start; text-align: left; }
+
+/* La scène : auvent rayé, ton avatar, puis le comptoir en bois */
+.cpt-scene { position: relative; border-radius: 22px; overflow: hidden; background: linear-gradient(#ffe6c7, #fff3e3 210px, #fff8f0 211px); box-shadow: 0 10px 30px rgba(45, 30, 15, .12); }
+.cpt-auvent { height: 34px; background: repeating-linear-gradient(90deg, #ff6b35 0 34px, #fff8f0 34px 68px); position: relative; }
+.cpt-auvent::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px;
+    background: radial-gradient(circle at 17px 0, #ff6b35 16px, transparent 17px) 0 0 / 68px 14px repeat-x,
+                radial-gradient(circle at 51px 0, #fff8f0 16px, transparent 17px) 0 0 / 68px 14px repeat-x; }
+.cpt-serveur { display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 22px 16px 0; min-height: 170px; }
+.cpt-avatar { width: 150px; height: 160px; flex-shrink: 0; margin-bottom: -6px; }
+.cpt-avatar svg { width: 100%; height: 100%; display: block; }
+.cpt-bulle { position: relative; align-self: center; max-width: 230px; margin: 0 0 40px; padding: 10px 14px; background: #fff; border: 3px solid #2d2d2d; border-radius: 16px; font-weight: 700; font-size: 14px; color: #2d2d2d; box-shadow: 3px 3px 0 #2d2d2d; }
+.cpt-bulle::before { content: ''; position: absolute; left: -12px; bottom: 14px; border: 8px solid transparent; border-right: 10px solid #2d2d2d; border-left: 0; }
+.cpt-bulle.parle { animation: cpt-parle .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cpt-parle { 0% { transform: scale(.85) rotate(-3deg); } 100% { transform: none; } }
+
+.cpt-cats { display: flex; justify-content: flex-start; gap: 8px; overflow-x: auto; padding: 14px 14px 12px; background: #8a4b22; scrollbar-width: none;
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px); box-shadow: inset 0 4px 0 #a65d2c; }
+.cpt-cats::-webkit-scrollbar { display: none; }
+.cpt-cats button { flex-shrink: 0; border: 2px solid #2d2d2d; background: #fff8f0; color: #2d2d2d; padding: 7px 13px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 #2d2d2d; }
+.cpt-cats button[aria-pressed="true"] { background: #ffd600; transform: translateY(-2px); box-shadow: 2px 4px 0 #2d2d2d; }
+
+.cpt-planche { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 18px 14px 20px; background: #fff8f0; }
+.cpt-note, .cpt-vide { grid-column: 1 / -1; font-size: 13px; color: #8a5a2b; margin: 0; }
+
+/* Un plat posé sur le comptoir : toute la carte est un gros bouton */
+.cpt-plat { position: relative; }
+.cpt-servir { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px 14px; border: 2px solid #2d2d2d; border-radius: 18px; background: #fff; font: inherit; color: #2d2d2d; cursor: pointer; box-shadow: 3px 3px 0 #2d2d2d; transition: transform .15s ease, box-shadow .15s ease; }
+.cpt-servir:hover { transform: translateY(-3px); box-shadow: 3px 6px 0 #2d2d2d; }
+.cpt-servir:active { transform: translateY(1px) scale(.97); box-shadow: 1px 1px 0 #2d2d2d; }
+.cpt-assiette { position: relative; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, #fff 55%, #f1e6da 56%, #fff 70%); }
+.cpt-assiette::after { content: ''; position: absolute; bottom: -4px; left: 15%; right: 15%; height: 8px; border-radius: 50%; background: rgba(0,0,0,.12); filter: blur(3px); z-index: -1; }
+.cpt-assiette > img { width: 76px; height: 76px; object-fit: contain; }
+.cpt-assiette .plat-emoji { font-size: 44px; }
+.cpt-assiette .plat-trio { transform: scale(.8); }
+.cpt-nom { font-size: 14px; line-height: 1.2; text-align: center; }
+.cpt-prix { font-size: 13px; font-weight: 700; color: #ff6b35; }
+.cpt-prix em { font-style: normal; color: #00a352; }
+.cpt-plus { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #ff6b35; color: #fff; font-size: 22px; font-weight: 800; border: 2px solid #2d2d2d; }
+.cpt-promo { position: absolute; top: 10px; left: 10px; background: #e53935; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.cpt-qte { position: absolute; top: -8px; left: 50%; translate: -50% 0; min-width: 26px; height: 26px; padding: 0 7px; display: grid; place-items: center; border-radius: 999px; background: #00c853; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #2d2d2d; animation: cpt-pop .3s cubic-bezier(.34, 1.56, .64, 1); }
+.cpt-qte[hidden] { display: none; }
+.cpt-info { position: absolute; bottom: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #c9b9a8; background: #fff; color: #8a7a6a; font: italic 700 13px Georgia, serif; cursor: pointer; }
+.cpt-plat.ferme .cpt-servir { opacity: .55; cursor: not-allowed; }
+.cpt-plat.ferme .cpt-plus { background: #8a8a8a; font-size: 15px; }
+.cpt-gain { position: absolute; top: 20px; left: 50%; translate: -50% 0; pointer-events: none; font-weight: 800; color: #00a352; font-size: 15px; text-shadow: 0 2px 0 #fff; animation: cpt-gain 1s ease-out forwards; }
+@keyframes cpt-gain { to { transform: translateY(-46px); opacity: 0; } }
+@keyframes cpt-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+
+/* Le plat qui vole jusqu'au plateau */
+.cpt-vol { position: fixed; z-index: 9000; pointer-events: none; display: grid; place-items: center; }
+.cpt-vol img { width: 80%; height: 80%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.cpt-vol .plat-emoji { font-size: 44px; }
+.cpt-vol .plat-trio { transform: scale(.8); }
+
+/* Le plateau */
+.cpt-plateau { position: sticky; top: calc(var(--header-h, 80px) + 16px); display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 22px; background: #1a1a1a; color: #fff; box-shadow: 0 14px 30px rgba(26, 26, 26, .3); }
+.cpt-plateau h3 { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; font-size: 20px; color: #ffd600; margin: 0; }
+.cpt-plats { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.cpt-plateau-vide { margin: 0; padding: 26px 10px; text-align: center; border: 2px dashed #4a4a4a; border-radius: 14px; color: #bfb5aa; font-size: 14px; }
+.cpt-ligne { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; background: #2a2a2a; animation: cpt-pose .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cpt-pose { 0% { transform: translateY(-10px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.cpt-mini { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; background: #fff; border-radius: 10px; overflow: hidden; }
+.cpt-mini img { width: 34px; height: 34px; object-fit: contain; }
+.cpt-mini .plat-emoji { font-size: 22px; }
+.cpt-mini .plat-trio { transform: scale(.4); }
+.cpt-ligne-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.cpt-ligne-nom small { color: #ff9a6b; font-weight: 700; }
+.cpt-ligne-qte { display: flex; align-items: center; gap: 6px; }
+.cpt-ligne-qte button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #444; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+.cpt-ligne-qte button[data-delta="1"] { background: #ff6b35; }
+.cpt-addition { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding-top: 10px; border-top: 1px solid #3a3a3a; }
+.cpt-addition > span { font-size: 13px; color: #bfb5aa; }
+.cpt-k-court { display: none; }
+.cpt-addition > b { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; font-size: 26px; }
+.cpt-addition small { grid-column: 1 / -1; color: #7ee2a8; font-weight: 700; font-size: 13px; }
+.cpt-plateau .btn-primary { width: 100%; border-radius: 999px; padding: 13px; font-size: 15px; }
+.cpt-plateau .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.cpt-plateau.recoit { animation: cpt-recoit .4s ease; }
+@keyframes cpt-recoit { 40% { transform: scale(1.03) rotate(-1deg); } }
+
+/* Téléphone : le plateau devient une barre en bas, au-dessus des onglets */
+@media (max-width: 900px) {
+    .comptoir { grid-template-columns: 1fr; padding-bottom: 150px; }
+    .cpt-serveur { min-height: 140px; padding-top: 16px; }
+    .cpt-avatar { width: 118px; height: 128px; }
+    .cpt-bulle { font-size: 13px; margin-bottom: 30px; }
+    .cpt-planche { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 12px; }
+    .cpt-assiette { width: 80px; height: 80px; }
+    .cpt-assiette > img { width: 66px; height: 66px; }
+    .cpt-plateau { position: fixed; z-index: 700; left: 10px; right: 10px; top: auto; bottom: calc(84px + env(safe-area-inset-bottom));
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "plats bouton" "addition bouton"; gap: 4px 10px; padding: 10px 10px 10px 14px; border-radius: 20px; }
+    .cpt-plateau h3 { display: none; }
+    .cpt-plats { grid-area: plats; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .cpt-plats::-webkit-scrollbar { display: none; }
+    .cpt-plateau-vide { padding: 4px 0; border: 0; text-align: left; font-size: 13px; }
+    .cpt-ligne { padding: 0; background: none; position: relative; flex-shrink: 0; }
+    .cpt-ligne-nom, .cpt-ligne-qte button { display: none; }
+    .cpt-ligne-qte b { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: #00c853; font-size: 11px; }
+    .cpt-mini { width: 34px; height: 34px; }
+    .cpt-mini img { width: 28px; height: 28px; }
+    .cpt-addition { grid-area: addition; grid-template-columns: auto auto 1fr; gap: 8px; padding-top: 0; border: 0; }
+    .cpt-addition > span, .cpt-k-mot { display: none; }
+    .cpt-k-court { display: inline; }
+    .cpt-addition > b { font-size: 18px; }
+    .cpt-addition small { grid-column: auto; font-size: 12px; white-space: nowrap; }
+    .cpt-plateau .btn-primary { grid-area: bouton; width: auto; padding: 12px 16px; font-size: 14px; align-self: center; }
+}
+@media (max-width: 380px) { .cpt-plateau .btn-primary { font-size: 0; } .cpt-plateau .btn-primary::after { content: 'Commander ›'; font-size: 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .cpt-bulle.parle, .cpt-qte, .cpt-ligne, .cpt-plateau.recoit { animation: none; }
+}
+
+/* COMBO : plat + boisson + dessert → le plateau brille */
+.cpt-plateau.combo { box-shadow: 0 0 0 3px #ffd600, 0 0 28px rgba(255, 214, 0, .55), 0 14px 30px rgba(26, 26, 26, .3); }
+.cpt-combo { position: absolute; left: 50%; top: -18px; translate: -50% 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 8px 18px; background: #e53935; color: #fff; border: 3px solid #2d2d2d; border-radius: 14px; box-shadow: 4px 4px 0 #2d2d2d; pointer-events: none; animation: cpt-combo 2.2s cubic-bezier(.34, 1.56, .64, 1) forwards; white-space: nowrap; }
+.cpt-combo b { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; font-size: 26px; line-height: 1; }
+.cpt-combo span { font-size: 11px; font-weight: 700; }
+@keyframes cpt-combo { 0% { transform: scale(0) rotate(-20deg); } 15% { transform: scale(1.15) rotate(4deg); } 25%, 85% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: scale(.8) translateY(-20px); opacity: 0; } }
+.cpt-confetti { position: fixed; z-index: 9001; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
+
+/* Partager mon plateau */
+.cpt-partager { display: none; border: 2px solid #4a4a4a; background: none; color: #fff; padding: 10px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cpt-partager:hover { border-color: #ffd600; color: #ffd600; }
+.cpt-plateau.plein .cpt-partager { display: block; }
+.cpt-partager:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 900px) {
+    .cpt-plateau { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "plats plats plats" "addition partager bouton"; align-items: center; }
+    .cpt-addition > b { white-space: nowrap; }
+    .cpt-partager { grid-area: partager; align-self: center; width: 42px; height: 42px; padding: 0; font-size: 17px; }
+    .cpt-partager span { display: none; }
+    .cpt-combo { top: -46px; }
+}
+@media (prefers-reduced-motion: reduce) { .cpt-combo { animation: none; } }

@@ -1,12 +1,12 @@
 // BASE DU SITE : écran de démarrage, service worker, messages (toast)
 // (fichier issu du découpage de script.js)
 
-// Splash screen
+// Écran d'entrée : géré par js/entree.js (on chasse la fumée).
+// Filet de sécurité : si ce script n'a pas pu démarrer, on ferme l'écran tout seul.
 window.addEventListener('load', function() {
     const splash = document.getElementById('splash');
-    setTimeout(function() {
-        splash.classList.add('hide');
-    }, 1800);
+    if (!splash || window.entreeActive) return;
+    setTimeout(function() { splash.classList.add('hide'); }, 1800);
 });
 
 // PWA : enregistrement du service worker (nécessaire pour l'installation sur l'écran)

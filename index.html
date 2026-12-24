@@ -8,10 +8,12 @@
     <link rel="preload" href="fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/bungee-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css?v=1">
-    <link rel="stylesheet" href="style.css?v=23">
+    <link rel="stylesheet" href="style.css?v=26">
     <link rel="stylesheet" href="flottant.css?v=19">
     <link rel="stylesheet" href="jeux.css?v=2">
-    <link rel="stylesheet" href="pages.css?v=5">
+    <link rel="stylesheet" href="pages.css?v=11">
+    <link rel="stylesheet" href="effets.css?v=4">
+    <script src="js/effets.js?v=3"></script>
 
     <!-- PWA : installation avec icône sur l'écran -->
     <link rel="manifest" href="manifest.json">
@@ -24,18 +26,21 @@
 </head>
 <body>
 
-    <!-- SPLASH -->
-    <div class="splash" id="splash">
-        <div class="float-emoji e1"><img src="images/sticker-elephant.png" alt="éléphant"></div>
-        <div class="float-emoji e2"><img src="images/sticker-frites.png" alt="frites croustillantes"></div>
-        <div class="float-emoji e3"><img src="images/cola.gif" alt="cola"></div>
-        <div class="float-emoji e4"><img src="images/sticker-poisson.png" alt="attiéké poisson braisé"></div>
-        <div class="float-emoji e5"><img src="images/burger.gif" alt="burger"></div>
-        <div class="float-emoji e6"><img src="images/sticker-drapeau.png" alt="drapeau Côte d'Ivoire"></div>
-        <div class="float-emoji e7"><img src="images/sticker-can.png" alt="trophée CAN"></div>
-        <div class="float-emoji e8"><img src="images/pizzaslice.gif" alt="part de pizza"></div>
-        <div class="splash-logo">GRAMO</div>
+    <!-- ÉCRAN D'ENTRÉE : on chasse la fumée du grill avec le doigt (js/entree.js) -->
+    <div class="splash entree" id="splash" role="dialog" aria-label="Bienvenue sur GRAMO">
+        <canvas class="entree-fumee" id="entreeFumee" aria-hidden="true"></canvas>
+        <div class="entree-carte">
+            <div class="splash-logo">GRAMO</div>
+            <p class="entree-titre">On est dans ça ! 🔥</p>
+            <p class="entree-sous">Pousse la fumée, ton garba t'attend.</p>
+        </div>
+        <div class="entree-main" aria-hidden="true">👆</div>
+        <div class="entree-actions">
+            <button type="button" class="btn-primary" data-entree="son">🔊 Entrer avec le son</button>
+            <button type="button" class="entree-muet" data-entree="muet">Entrer sans le son</button>
+        </div>
     </div>
+    <script src="js/entree.js?v=2"></script>
 
     <!-- ONBOARDING : création de l'avatar + du compte (js/createur.js) -->
     <div class="onboarding hide" id="onboarding">
@@ -373,6 +378,36 @@
     <section class="menu" id="menu">
         <h2>Choisis ton plat, gagne ton XP</h2>
 
+        <!-- Deux façons de commander : le Comptoir (scène du truck) ou la liste classique -->
+        <div class="vue-menu" role="group" aria-label="Affichage du menu">
+            <button type="button" data-vue="comptoir" aria-pressed="true">🍳 Comptoir</button>
+            <button type="button" data-vue="liste" aria-pressed="false">📋 Liste</button>
+        </div>
+
+        <!-- LE COMPTOIR : on touche un plat, ton avatar te le sert sur ton plateau (js/comptoir.js) -->
+        <div class="comptoir" id="comptoir">
+            <div class="cpt-scene">
+                <div class="cpt-auvent" aria-hidden="true"></div>
+                <div class="cpt-serveur">
+                    <div class="cpt-avatar" id="cptAvatar" aria-hidden="true"></div>
+                    <p class="cpt-bulle" id="cptBulle" aria-live="polite">Tu prends quoi aujourd'hui ? 😋</p>
+                </div>
+                <nav class="cpt-cats" id="cptCats" aria-label="Rayons du comptoir"></nav>
+                <div class="cpt-planche" id="cptPlanche"></div>
+            </div>
+            <aside class="cpt-plateau" id="cptPlateau" aria-label="Ton plateau">
+                <h3>Ton plateau</h3>
+                <div class="cpt-plats" id="cptPlats"></div>
+                <div class="cpt-addition">
+                    <span>Addition</span>
+                    <b id="cptTotal">0 F</b>
+                    <small>+<b id="cptK">0</b> <span class="cpt-k-mot">Kermones</span><span class="cpt-k-court">K</span> 🪙</small>
+                </div>
+                <button type="button" class="btn-primary" id="cptCommander" disabled>C'est bon, je commande ›</button>
+                <button type="button" class="cpt-partager" id="cptPartager" aria-label="Partager mon plateau">📸 <span>Partager mon plateau</span></button>
+            </aside>
+        </div>
+
         <!-- Recherche + choix de la saison mise en avant -->
         <div class="menu-tools">
             <input type="search" id="menuSearch" placeholder="🔍 Rechercher un plat, une boisson…" aria-label="Rechercher dans le menu">
@@ -585,9 +620,9 @@
     <!-- Le JavaScript, un fichier par partie du site.
          app.js passe en premier : il définit showToast, utilisé par les suivants. -->
     <script src="js/natif.js?v=9"></script>
-    <script src="js/app.js?v=8"></script>
-    <script src="js/navigation.js?v=4"></script>
-    <script src="js/joueur.js?v=11"></script>
+    <script src="js/app.js?v=9"></script>
+    <script src="js/navigation.js?v=5"></script>
+    <script src="js/joueur.js?v=12"></script>
     <script src="js/avatars.js?v=3"></script>
     <!-- Avatar v2 : moteur + pièces (l'ordre compte : le moteur d'abord) -->
     <script src="js/avatar/moteur.js?v=6"></script>
@@ -597,7 +632,7 @@
     <script src="js/avatar/pieces-tenues.js?v=5"></script>
     <script src="js/config.js?v=1"></script>
     <script src="js/serveur.js?v=6"></script>
-    <script src="js/createur.js?v=24"></script>
+    <script src="js/createur.js?v=25"></script>
     <script src="js/avis.js?v=1"></script>
     <script src="js/accueil.js"></script>
     <script src="js/menu-data.js?v=16"></script>
@@ -618,6 +653,7 @@
     <script src="js/carte.js?v=11"></script>
     <script src="js/panier.js?v=9"></script>
     <script src="js/flottant.js?v=11"></script>
-    <script src="js/profil.js?v=3"></script>
+    <script src="js/comptoir.js?v=4"></script>
+    <script src="js/profil.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,133 @@
+/* ══════════════════════════════════════════════════════════════
+   EFFETS SPÉCIAUX (js/effets.js)
+   ══════════════════════════════════════════════════════════════ */
+
+/* ---------- Écran « NIVEAU SUPÉRIEUR ! » ---------- */
+.niveau-up { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 20px; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #3a1d0c, #0d0805 70%); animation: niveau-fond .35s ease; }
+.niveau-up.part { animation: niveau-part .35s ease forwards; }
+@keyframes niveau-fond { from { opacity: 0; } }
+@keyframes niveau-part { to { opacity: 0; transform: scale(1.05); } }
+.niveau-rayons { position: absolute; left: 50%; top: 45%; width: 220vmax; height: 220vmax; translate: -50% -50%;
+    background: repeating-conic-gradient(rgba(255, 214, 0, .16) 0 9deg, transparent 9deg 18deg); animation: niveau-tourne 18s linear infinite; }
+.palier-or .niveau-rayons { background: repeating-conic-gradient(rgba(255, 200, 0, .28) 0 9deg, transparent 9deg 18deg); }
+@keyframes niveau-tourne { to { rotate: 360deg; } }
+.niveau-carte { position: relative; text-align: center; color: #fff; max-width: 360px; }
+.niveau-sur { font-family: 'Bungee', 'Arial Black', sans-serif; font-size: clamp(30px, 9vw, 44px); line-height: 1; margin: 0;
+    color: #ffd600; text-shadow: 3px 3px 0 #e53935, 6px 6px 0 #2d2d2d; animation: niveau-titre .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes niveau-titre { 0% { transform: scale(0) rotate(-12deg); } 100% { transform: none; } }
+.niveau-scene { position: relative; height: 250px; margin: 8px auto 0; width: 200px; }
+.niveau-avatar { position: absolute; inset: 0; display: block; animation: niveau-danse .9s ease-in-out .5s infinite alternate both; transform-origin: 50% 100%; }
+.niveau-avatar svg { width: 100%; height: 100%; display: block; }
+@keyframes niveau-danse { 0% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(0) translateY(-14px); } 100% { transform: rotate(5deg) translateY(0); } }
+.niveau-medaille { position: absolute; right: -14px; top: 10px; font-size: 72px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5));
+    animation: niveau-medaille 1s cubic-bezier(.34, 1.56, .64, 1) .3s both; }
+@keyframes niveau-medaille { 0% { transform: translateY(-200px) rotate(-90deg) scale(.4); opacity: 0; } 100% { transform: rotate(12deg); opacity: 1; } }
+.niveau-nom { font-size: 22px; font-weight: 800; margin: 6px 0 0; }
+.niveau-nom b { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; color: #ffd600; }
+.palier-argent .niveau-nom b { color: #e3e8ef; }
+.niveau-texte { color: #e6d6c6; font-size: 14px; margin: 4px 0 18px; }
+.niveau-ok { border-radius: 999px; padding: 14px 30px; font-size: 16px; box-shadow: 0 0 0 4px rgba(255, 107, 53, .3), 0 10px 24px rgba(0, 0, 0, .4); }
+.niveau-confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; animation: niveau-tombe linear infinite; }
+@keyframes niveau-tombe { to { transform: translate(var(--derive, 0), 110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .niveau-up, .niveau-rayons, .niveau-sur, .niveau-avatar, .niveau-medaille { animation: none; }
+}
+
+/* ---------- Ambiance « Maquis la nuit » (classe .nuit sur <html>, posée par js/effets.js) ----------
+   La page devient sombre avec des néons ; les cartes restent claires et ressortent comme des enseignes. */
+html.nuit { background: #120c09; }
+html.nuit body {
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(255, 107, 53, .22), transparent 60%),
+                radial-gradient(900px 500px at 100% 30%, rgba(0, 200, 83, .12), transparent 60%),
+                radial-gradient(800px 600px at 0% 100%, rgba(255, 214, 0, .08), transparent 60%),
+                #120c09;
+    background-attachment: fixed;
+    animation: none;
+}
+/* En-tête et barre d'onglets : vitrine sombre avec un liseré néon */
+html.nuit header { background-color: rgba(18, 12, 9, .9); border-bottom: 1px solid rgba(255, 107, 53, .45); box-shadow: 0 6px 24px rgba(255, 107, 53, .15); }
+html.nuit .nav-bureau a { color: #f3e9df; }
+html.nuit .nav-bureau a.actif { background: #ff6b35; color: #fff; box-shadow: 0 0 14px rgba(255, 107, 53, .7); }
+html.nuit .btn-panier, html.nuit .btn-lieu, html.nuit header .btn-chat { background: #24180f; color: #f3e9df; border-color: #4a3426; }
+html.nuit .barre-onglets { background-color: rgba(22, 15, 11, .95); border-top: 1px solid rgba(255, 107, 53, .35); box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); }
+html.nuit .barre-onglets a { color: #cdbcab; }
+
+/* Les grands titres posés sur la page : lettres néon qui grésillent de temps en temps */
+html.nuit .ecran > section > h2, html.nuit .ecran > section > h1,
+html.nuit .hero h1, html.nuit .mq-liste-tete h1 {
+    color: #fff;
+    text-shadow: 0 0 4px #fff, 0 0 10px #ff6b35, 0 0 22px #ff6b35, 0 0 42px rgba(255, 107, 53, .6);
+    animation: neon-gresille 7s infinite;
+}
+html.nuit .ecran > section:nth-of-type(even) > h2 { text-shadow: 0 0 4px #fff, 0 0 10px #00c853, 0 0 22px #00c853, 0 0 42px rgba(0, 200, 83, .5); animation-delay: 2.5s; }
+@keyframes neon-gresille {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: .45; text-shadow: none; }
+}
+/* Les sous-titres et petits textes directement sur la page */
+html.nuit .hero p, html.nuit .commander-sub, html.nuit .defis-sub, html.nuit .salle-sous-titre, html.nuit .classement-sub,
+html.nuit .cta > p, html.nuit .abo-note, html.nuit .ecran > section > p { color: #d4c3b2; }
+html.nuit .hero-stats span, html.nuit .hero-stats small { color: #d4c3b2; }
+html.nuit .vue-menu { background: #24180f; }
+html.nuit .vue-menu button { color: #d4c3b2; }
+html.nuit .vue-menu button[aria-pressed="true"] { background: #ff6b35; color: #fff; box-shadow: 0 0 12px rgba(255, 107, 53, .6); }
+/* Le Comptoir la nuit : le truck s'allume */
+html.nuit .cpt-scene { background: linear-gradient(#2a1a10, #20140c 210px, #fff8f0 211px); box-shadow: 0 0 0 2px rgba(255, 107, 53, .35), 0 0 40px rgba(255, 107, 53, .25); }
+html.nuit .cpt-auvent { filter: drop-shadow(0 0 8px rgba(255, 107, 53, .8)); }
+html.nuit .cpt-plateau { box-shadow: 0 0 0 1px rgba(255, 214, 0, .3), 0 0 30px rgba(255, 214, 0, .15); }
+/* Le pied de page était déjà sombre : un liseré néon */
+html.nuit footer.pied { background: #0c0806; border-top: 1px solid rgba(255, 107, 53, .4); }
+@media (prefers-reduced-motion: reduce) { html.nuit .ecran > section > h2, html.nuit .hero h1 { animation: none; } }
+/* « La bande GRAMO » (fond crème le jour) : vitrine sombre la nuit */
+html.nuit .avatars { background-color: #1a110b; box-shadow: inset 0 1px 0 rgba(255, 107, 53, .35), inset 0 -1px 0 rgba(255, 107, 53, .35); }
+html.nuit .avatar-option > p { color: #f3e9df; }
+/* Boutons secondaires de la barre des modes (Chercher sur place, Glovo, Yango) */
+html.nuit .modes-commande .mode-cmd:not(.btn-primary) { color: #f3e9df; background-color: rgba(255, 255, 255, .06); }
+/* Page des Pass : le texte est posé directement sur le fond */
+html.nuit #ecran-abonnements :is(.mot, .revele-doux, .pass-accroche, .pass-histoire, .pass-avantages li, .pass-prix) { color: #f3e9df; }
+html.nuit #ecran-abonnements .pass-histoire, html.nuit #ecran-abonnements .pass-prix s { color: #cdbcab; }
+html.nuit .tk-titre b { color: #fff; }
+/* Les autres bandes crème pleine largeur (Menu, Fidélité) : sombres la nuit */
+html.nuit section.menu, html.nuit section.fidelite { background-color: #1a110b; }
+html.nuit .rubrique-titre, html.nuit .saison-pick { color: #f3e9df; }
+html.nuit .plat-vide h3, html.nuit .plat-vide .plat-desc { color: #cdbcab; }
+html.nuit .menu-tabs a { color: #d4c3b2; }
+html.nuit #ecran-abonnements .abo-calcul .mot { color: #2d2d2d; }
+
+/* ---------- Blocs qui rebondissent à l'arrivée (js/effets.js) ---------- */
+/* « translate » et « scale » s'ajoutent aux transformations déjà utilisées (survol, gyroscope) au lieu de les écraser */
+html.rebonds .rebond-pret:not(.rebond-vu) { opacity: 0; }
+html.rebonds .rebond-vu { animation: rebond-arrivee .7s cubic-bezier(.3, 1.4, .5, 1) var(--rebond-delai, 0ms) both; }
+@keyframes rebond-arrivee {
+    0%   { opacity: 0; translate: 0 46px; scale: .92; }
+    55%  { opacity: 1; translate: 0 -8px; scale: 1.02; }
+    78%  { translate: 0 3px; scale: .995; }
+    100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+body.sans-animations .rebond-pret { opacity: 1 !important; animation: none !important; }
+/* Les écrans qui glissent ne doivent pas créer de barre de défilement horizontale */
+html, body { overflow-x: clip; }
+
+/* ---------- Texture rétro : grain de papier + trame de points façon BD pop art ---------- */
+/* Trame de points sur le fond de la page (derrière tout le contenu) */
+body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 107, 53, .16) 1.3px, transparent 1.6px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+            mask-image: linear-gradient(135deg, #000 0%, transparent 45%, transparent 60%, #000 100%);
+}
+html.nuit body::before { background-image: radial-gradient(rgba(255, 214, 0, .10) 1.3px, transparent 1.6px); }
+/* Grain très léger par-dessus tout, comme un vieux poster imprimé */
+body::after {
+    content: ''; position: fixed; inset: 0; z-index: 9990; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+html.nuit body::after { opacity: .04; filter: invert(1); }
+/* Les bandes crème reçoivent aussi la trame */
+section.avatars, section.menu, section.fidelite {
+    background-image: radial-gradient(rgba(255, 107, 53, .09) 1.2px, transparent 1.5px);
+    background-size: 14px 14px;
+    background-position: 0 0;
+}

@@ -58,6 +58,45 @@ button, input, select, textarea {
     100% { background-position: 0% 50%; }
 }
 
+/* Écran d'entrée « chasse la fumée » (js/entree.js) : la fumée est dessinée sur le canvas,
+   l'accueil est juste derrière et apparaît là où passe le doigt */
+.splash.entree {
+    background: transparent;
+    animation: none;
+    flex-direction: column;
+    gap: 28px;
+    touch-action: none;             /* le doigt chasse la fumée au lieu de faire défiler la page */
+    user-select: none;
+    -webkit-user-select: none;
+}
+.entree-fumee { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.entree-carte, .entree-actions, .entree-main { position: relative; pointer-events: none; transition: opacity .35s ease, transform .35s ease; }
+.entree-carte {
+    text-align: center;
+    background: #fff8f0;
+    border-radius: 18px;
+    padding: 18px 26px 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+    rotate: -2deg;
+}
+.entree .splash-logo { color: #ff6b35; text-shadow: 3px 3px 0 #2d2d2d; font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; font-size: 44px; letter-spacing: 2px; }
+.entree-titre { font-family: 'Bungee', 'Arial Black', sans-serif; font-size: 20px; color: #2d2d2d; margin-top: 4px; }
+.entree-sous { font-size: 15px; color: #8a5a2b; font-weight: 600; }
+.entree-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; position: absolute; bottom: max(36px, env(safe-area-inset-bottom)); }
+.entree-actions button { pointer-events: auto; }
+.entree-actions .btn-primary { border-radius: 999px; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+.entree-muet { background: none; border: 0; color: #fff; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.entree-main { font-size: 42px; animation: entreeBalaye 2.2s ease-in-out 1.2s infinite both; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+.entree.touche .entree-main { opacity: 0; animation: none; }
+.entree.part .entree-carte, .entree.part .entree-actions, .entree.part .entree-main { opacity: 0; transform: translateY(-24px); }
+@keyframes entreeBalaye {
+    0%, 100% { transform: translateX(-60px) rotate(-12deg); opacity: 0; }
+    20% { opacity: 1; }
+    60% { transform: translateX(60px) rotate(10deg); opacity: 1; }
+    80% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .entree-main { animation: none; opacity: .9; } }
+
 .splash-logo {
     font-size: 48px;
     font-weight: 900;
@@ -2478,6 +2517,22 @@ footer p {
 .ecran[hidden] { display: none !important; }
 .ecran.entree { animation: ecranEntree 0.3s ease; }
 @keyframes ecranEntree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Changement d'onglet : l'écran glisse depuis le côté de son onglet, dépasse un peu puis se cale (petit rebond) */
+.ecran.entree.depuis-droite { animation: ecranDroite 0.6s cubic-bezier(.25, .9, .3, 1); }
+.ecran.entree.depuis-gauche { animation: ecranGauche 0.6s cubic-bezier(.25, .9, .3, 1); }
+@keyframes ecranDroite {
+    0%   { opacity: 0; transform: translateX(110px) scale(.95) rotate(.6deg); }
+    55%  { opacity: 1; transform: translateX(-12px) scale(1.01) rotate(-.2deg); }
+    78%  { transform: translateX(4px) scale(1); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes ecranGauche {
+    0%   { opacity: 0; transform: translateX(-110px) scale(.95) rotate(-.6deg); }
+    55%  { opacity: 1; transform: translateX(12px) scale(1.01) rotate(.2deg); }
+    78%  { transform: translateX(-4px) scale(1); }
+    100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ecran.entree, .ecran.entree.depuis-droite, .ecran.entree.depuis-gauche { animation: none; } }
 body.sans-animations { animation: none; }
 
 header .logo { text-decoration: none; }

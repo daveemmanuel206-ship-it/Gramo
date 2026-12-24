@@ -124,10 +124,20 @@ function renderReglages() {
         interrupteur('son', 'Sons des jeux', son, 'Roue des défis, chrono') +
         interrupteur('notifications', 'Notifications de commande', reglages.notifications, 'Prévenir quand ta commande est prête') +
         interrupteur('animations', 'Animations', reglages.animations, 'Fond animé et effets') +
+        // Ambiance « Maquis la nuit » (js/effets.js) : automatique après 19 h, ou forcée
+        '<label class="reglage"><span><b>Ambiance</b><small>Mode « Maquis la nuit » avec néons</small></span>' +
+            '<select data-ambiance>' +
+                ['auto', 'jour', 'nuit'].map(function(v) {
+                    const noms = { auto: '🌗 Auto (nuit à 19 h)', jour: '☀️ Toujours jour', nuit: '🌃 Toujours nuit' };
+                    const choix = (typeof AMBIANCE !== 'undefined' ? AMBIANCE.lire() : 'auto') === v;
+                    return '<option value="' + v + '"' + (choix ? ' selected' : '') + '>' + noms[v] + '</option>';
+                }).join('') +
+            '</select></label>' +
         '<button type="button" class="btn-ghost reglage-danger" data-action="reinitialiser">🔄 Réinitialiser mes données</button>';
     document.body.classList.toggle('sans-animations', !reglages.animations);
 }
 document.getElementById('profilReglages').addEventListener('change', function(e) {
+    if (e.target.matches('[data-ambiance]')) { if (typeof AMBIANCE !== 'undefined') AMBIANCE.choisir(e.target.value); return; }
     const r = e.target.dataset.reglage;
     if (!r) return;
     if (r === 'son') { roue.son = e.target.checked; sauverRoue(); if (typeof majRoue === 'function') majRoue(); }
