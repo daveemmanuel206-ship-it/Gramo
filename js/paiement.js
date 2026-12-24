@@ -88,6 +88,11 @@ function montrerEtape(nom) {
 }
 
 function ouvrirPaiement(cart, detail) {
+    // Sans réseau, la commande ne pourrait pas partir en cuisine : on ne fait pas semblant
+    if (!navigator.onLine) {
+        showToast('📴 Pas de connexion : ta commande ne peut pas partir. Ton panier est gardé, réessaie dès que le réseau revient.');
+        return;
+    }
     commande = { cart: cart, detail: detail, reference: 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase() };
     document.getElementById('payRecap').innerHTML = detail.map(function(l) {
         return '<li' + (l.prix < 0 ? ' class="remise"' : '') + '><span>' + (l.quantite ? l.quantite + ' × ' : '') + l.nom + '</span><b>' + (l.prix < 0 ? '−' + formatPrix(-l.prix) : formatPrix(l.prix)) + '</b></li>';

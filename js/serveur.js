@@ -22,7 +22,7 @@ SERVEUR.pret = !SERVEUR.actif ? Promise.resolve(null) : new Promise(function(res
         });
         resoudre(SERVEUR.client);
     };
-    s.onerror = function() { SERVEUR.actif = false; resoudre(null); };   // hors-ligne : mode local
+    s.onerror = function() { SERVEUR.actif = false; SERVEUR.echec = true; resoudre(null); };   // hors-ligne : mode local
     document.head.appendChild(s);
 });
 
@@ -157,3 +157,32 @@ document.addEventListener('commande:payee', function(e) {
         if (s && s.total !== c.total) console.warn('Total corrigé par le serveur :', c.total, '→', s.total);
     });
 });
+
+// ══════════════════════════════════════════════════════════════
+// HORS CONNEXION : l'appli reste utilisable (menu, jeux, profil, panier),
+// grâce au service worker (sw.js) qui garde une copie des fichiers.
+// Un bandeau prévient ; les commandes et le chat attendent le retour du réseau.
+// ══════════════════════════════════════════════════════════════
+(function() {
+    let bandeau = null;
+    function maj() {
+        const hors = !navigator.onLine;
+        document.documentElement.classList.toggle('hors-ligne', hors);
+        if (hors && !bandeau) {
+            bandeau = document.createElement('div');
+            bandeau.className = 'bandeau-hors-ligne';
+            bandeau.setAttribute('role', 'status');
+            bandeau.textContent = '📴 Hors connexion : menu, jeux et profil marchent. Commandes et chat dès le retour du réseau.';
+            document.body.appendChild(bandeau);
+        }
+        if (bandeau) bandeau.hidden = !hors;
+    }
+    window.addEventListener('offline', function() { maj(); showToast('📴 Plus de connexion : tu peux continuer à regarder le menu et à jouer'); });
+    window.addEventListener('online', function() {
+        maj();
+        showToast('✅ Connexion revenue !');
+        // L'appli a démarré sans réseau : on la recharge pour retrouver ton compte (sauf en pleine partie de Food Truck)
+        if (SERVEUR.echec && location.hash !== '#/truck') setTimeout(function() { location.reload(); }, 1200);
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maj); else maj();
+})();

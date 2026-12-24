@@ -1,8 +1,28 @@
-// Service Worker GRAMO — permet l'installation (icône sur l'écran) et un accès hors-ligne basique
-const CACHE_NAME = 'gramo-v100';
+// Service Worker GRAMO — permet l'installation (icône sur l'écran) et l'utilisation hors connexion
+const CACHE_NAME = 'gramo-v102';
 const ASSETS = [
     './',
     './index.html',
+    './images/burger.gif',
+    './images/cola.gif',
+    './images/hero-fond.jpg',
+    './images/pizzaslice.gif',
+    './images/plat-garba.png',
+    './images/sticker-beignets.png',
+    './images/sticker-bissap.png',
+    './images/sticker-brochettes.png',
+    './images/sticker-can.png',
+    './images/sticker-drapeau.png',
+    './images/sticker-elephant.png',
+    './images/sticker-frites.png',
+    './images/sticker-poisson.png',
+    './images/sticker-poisson2.png',
+    './images/strawberryshortcake.gif',
+    './images/favicon-32.png',
+    './images/icon-180.png',
+    './images/logo-symbole.svg',
+    './images/donut.gif',
+    './images/hotdog.gif',
     './style.css',
     './flottant.css',
     './jeux.css',
@@ -182,12 +202,15 @@ const ASSETS = [
     './fonts/bungee-400-latin.woff2'
 ];
 
+// Bibliothèques venues d'autres sites, gardées aussi pour le hors-ligne (Supabase, QR code)
+const CDN = ['https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/'];
+
 self.addEventListener('install', function(event) {
+    // Fichier par fichier : si un seul manque, les autres sont quand même gardés
+    // (cache.addAll échoue en bloc au moindre fichier manquant)
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
-            return cache.addAll(ASSETS).catch(function() {
-                // Si un fichier manque (ex: images/*.gif pas listées), on n'empêche pas l'installation
-            });
+            return Promise.all(ASSETS.map(function(f) { return cache.add(f).catch(function() {}); }));
         })
     );
     self.skipWaiting();
@@ -205,22 +228,44 @@ self.addEventListener('activate', function(event) {
     self.clients.claim();
 });
 
-self.addEventListener('fetch', function(event) {
-    // On ne met en cache que les lectures (GET) de notre propre site :
-    // cache.put() refuse les POST, et les autres sites (Google Maps…) gèrent leur cache.
-    if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
+// Copie de secours : d'abord la version exacte (style.css?v=12), sinon le même fichier sans « ?v= »,
+// et pour une page (navigation) : l'appli elle-même (index.html)
+function secours(request) {
+    return caches.match(request).then(function(r) {
+        return r || caches.match(request, { ignoreSearch: true });
+    }).then(function(r) {
+        if (r) return r;
+        if (request.mode === 'navigate') return caches.match('./index.html', { ignoreSearch: true });
+        return new Response('', { status: 504, statusText: 'Hors connexion' });
+    });
+}
 
-    // Réseau en priorité (toujours la dernière version du site),
-    // le cache ne sert que de secours si hors-ligne.
-    event.respondWith(
-        fetch(event.request).then(function(response) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(function(cache) {
-                cache.put(event.request, copy);
+self.addEventListener('fetch', function(event) {
+    const req = event.request;
+    if (req.method !== 'GET') return;   // cache.put() refuse les POST (commandes, connexion…)
+
+    // Bibliothèques des CDN : la copie gardée d'abord (elles ne changent pas), mise à jour en fond
+    if (CDN.some(function(c) { return req.url.startsWith(c); })) {
+        event.respondWith(caches.open(CACHE_NAME).then(function(cache) {
+            return cache.match(req).then(function(garde) {
+                const frais = fetch(req).then(function(r) { if (r.ok || r.type === 'opaque') cache.put(req, r.clone()); return r; })
+                                        .catch(function() { return garde; });
+                return garde || frais;
             });
+        }));
+        return;
+    }
+    // Les autres sites (Supabase, Google Maps…) : on ne s'en mêle pas
+    if (!req.url.startsWith(self.location.origin)) return;
+
+    // Notre site : réseau en priorité (toujours la dernière version), le cache sert de secours hors-ligne
+    event.respondWith(
+        fetch(req).then(function(response) {
+            if (response.ok) {
+                const copy = response.clone();
+                caches.open(CACHE_NAME).then(function(cache) { cache.put(req, copy); });
+            }
             return response;
-        }).catch(function() {
-            return caches.match(event.request);
-        })
+        }).catch(function() { return secours(req); })
     );
 });

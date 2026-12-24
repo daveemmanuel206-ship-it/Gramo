@@ -881,3 +881,12 @@ body.fiche-ouverte .barre-onglets { z-index: 9450; }
 img.plat-photo { aspect-ratio: 1; object-fit: cover; border-radius: 22px; }
 /* Sur le Comptoir, elle devient ronde, comme posée dans l'assiette */
 .cpt-assiette > img.plat-photo { border-radius: 50%; }
+
+/* ---------- Bandeau « hors connexion » (js/serveur.js) ---------- */
+.bandeau-hors-ligne {
+    position: fixed; z-index: 9000; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); translate: -50% 0;
+    width: max-content; max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 999px;
+    background: #2d2d2d; color: #fff; font-size: 13px; font-weight: 600; text-align: center;
+    box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); animation: bandeauArrive .4s cubic-bezier(.2,1.5,.4,1);
+}
+@keyframes bandeauArrive { from { opacity: 0; translate: -50% -20px; } }
