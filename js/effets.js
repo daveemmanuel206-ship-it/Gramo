@@ -149,3 +149,31 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, 4000);
 });
+
+// ---------- 4. Effet ressort au défilement (téléphone seulement) ----------
+// On mesure la vitesse de défilement à chaque image, et on la donne au CSS (--ressort) :
+// les cartes « traînent » un peu derrière le doigt, puis reviennent en rebondissant quand on s'arrête.
+(function() {
+    const tactile = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const moinsAnim = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!tactile || moinsAnim) return;
+    const racine = document.documentElement;
+    racine.classList.add('ressorts');
+    let dernierY = window.scrollY, valeur = 0, attente = false, arret = null;
+
+    function mesurer() {
+        attente = false;
+        const y = window.scrollY, vitesse = y - dernierY;   // pixels parcourus depuis la dernière image
+        dernierY = y;
+        // On défile vers le bas → les cartes restent un peu en bas (décalage positif), et inversement
+        const cible = Math.max(-12, Math.min(12, vitesse * 0.45));
+        if (Math.abs(cible - valeur) >= 1) { valeur = Math.round(cible); racine.style.setProperty('--ressort', valeur + 'px'); }
+        clearTimeout(arret);
+        arret = setTimeout(function() { valeur = 0; racine.style.setProperty('--ressort', '0px'); }, 90);   // on s'arrête : retour en rebond
+    }
+    window.addEventListener('scroll', function() {
+        if (document.body.classList.contains('sans-animations') || attente) return;
+        attente = true;
+        requestAnimationFrame(mesurer);
+    }, { passive: true });
+})();

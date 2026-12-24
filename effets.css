@@ -98,7 +98,22 @@ html.nuit #ecran-abonnements .abo-calcul .mot { color: #2d2d2d; }
 /* ---------- Blocs qui rebondissent à l'arrivée (js/effets.js) ---------- */
 /* « translate » et « scale » s'ajoutent aux transformations déjà utilisées (survol, gyroscope) au lieu de les écraser */
 html.rebonds .rebond-pret:not(.rebond-vu) { opacity: 0; }
-html.rebonds .rebond-vu { animation: rebond-arrivee .7s cubic-bezier(.3, 1.4, .5, 1) var(--rebond-delai, 0ms) both; }
+html.rebonds .rebond-vu { animation: rebond-arrivee .7s cubic-bezier(.3, 1.4, .5, 1) var(--rebond-delai, 0ms) backwards; }
+/* « backwards » (et pas « both ») : une fois arrivé, le bloc rend la main à l'effet ressort ci-dessous */
+
+/* ---------- Effet ressort au défilement, sur téléphone (js/effets.js) ---------- */
+/* Quand on fait défiler, les cartes prennent un petit retard selon la vitesse, puis reviennent
+   en rebondissant (courbe qui dépasse un peu). Les décalages par position font une petite vague. */
+@media (hover: none) and (pointer: coarse) {
+    html.ressorts :is(.plat, .card, .jeu-carte, .truck-card, .tier, .profil-carte, .classement-ligne, .stat-box, .panier-ligne, .cpt-assiette) {
+        translate: 0 calc(var(--ressort, 0px) * var(--force, 1));
+        transition: translate .55s cubic-bezier(.25, 1.7, .5, 1) var(--retard, 0ms);
+    }
+    html.ressorts :is(.plat, .card, .jeu-carte, .truck-card, .tier, .profil-carte, .classement-ligne, .stat-box, .panier-ligne, .cpt-assiette):nth-child(3n+2) { --force: .75; --retard: 30ms; }
+    html.ressorts :is(.plat, .card, .jeu-carte, .truck-card, .tier, .profil-carte, .classement-ligne, .stat-box, .panier-ligne, .cpt-assiette):nth-child(3n) { --force: .5; --retard: 60ms; }
+}
+body.sans-animations :is(.plat, .card, .jeu-carte) { translate: none !important; }
+
 @keyframes rebond-arrivee {
     0%   { opacity: 0; translate: 0 46px; scale: .92; }
     55%  { opacity: 1; translate: 0 -8px; scale: 1.02; }

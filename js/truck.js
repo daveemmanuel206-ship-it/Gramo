@@ -69,13 +69,31 @@
         ambiance:{ nom: 'Ambiance',   e: '🎶', desc: 'Plus de clients, plus patients', max: 6, base: 400, fois: 1.8 },
         aide:    { nom: 'Assistant',  e: '🧑🏾‍🍳', desc: 'Prépare à ta place + gagne hors-ligne', max: 6, base: 900, fois: 2 },
     };
+    // Événements surprise : un par service, à un moment au hasard
+    const EVENEMENTS = [
+        { id: 'rush',        e: '🎓', titre: 'Sortie des cours !',         desc: 'Les clients arrivent en masse',            duree: 12 },
+        { id: 'delestage',   e: '⚡', titre: 'Délestage !',                desc: 'Plus de courant : on cuisine 2× moins vite', duree: 10 },
+        { id: 'pluie',       e: '🌧️', titre: 'Grosse pluie',               desc: 'Moins de monde, mais tout le monde patiente', duree: 14 },
+        { id: 'influenceur', e: '📸', titre: 'Un influenceur filme ton truck !', desc: 'Pourboires ×2',                     duree: 12 },
+        { id: 'match',       e: '⚽', titre: 'But des Éléphants !',        desc: 'Tout le monde fête ça : gains ×1,5',      duree: 10 },
+    ];
+    const ASTUCES = [
+        'Prépare en avance les plats les plus demandés : ils attendent dans la vitrine.',
+        'Pendant un délestage, ne lance que les plats rapides comme le bissap.',
+        'À la sortie des cours, garde le gril plein : les clients arrivent en masse.',
+        'Le combo augmente les pourboires jusqu’à +100 %.',
+        'Un client qui attend en rouge va partir : sers-le en premier !',
+        'Monter une recette de niveau rapporte à chaque client, pour toujours.',
+        'L’assistant cuisine pour toi et gagne de l’argent même appli fermée.',
+    ];
+    const NIV_MAX = 5;   // niveaux de recette : chaque niveau = +20 % de prix
     const PRENOMS = ['Ama', 'Kouassi', 'Fatou', 'Ibrahim', 'Aya', 'Serge', 'Mariam', 'Konan', 'Adjoua', 'Moussa', 'Grâce', 'Yannick', 'Bintou', 'Junior', 'Nadia', 'Drissa'];
     const COIFFURES = ['afro', 'box_braids', 'degrade_haut', 'locks', 'chignon', 'courts', 'bantu', 'cornrows', 'waves', 'queue', 'twist_out', 'ras'];
     const PEAUX = ['#4A2A14', '#5C3317', '#6B3E1F', '#7A4A24', '#8B5A2B', '#9C6B3F', '#B07A4A'];
     const COULEURS = ['#FF6B35', '#2962FF', '#00A86B', '#E91E63', '#FFD600', '#7C3AED', '#1A1A1A', '#FF3B5C', '#00BCD4'];
 
     // ---------- Sauvegarde ----------
-    const DEFAUT = { argent: 0, etoiles: 0, truck: 0, recettes: ['garba', 'bissap'], equip: 0, ambiance: 0, aide: 0, quartier: 'uphb', record: 0, jours: 0, persos: [], vu: Date.now() };
+    const DEFAUT = { argent: 0, etoiles: 0, truck: 0, recettes: ['garba', 'bissap'], equip: 0, ambiance: 0, aide: 0, quartier: 'uphb', record: 0, jours: 0, persos: [], niv: {}, cadeau: null, missionsFaites: 0, vu: Date.now() };
     let S = Object.assign({}, DEFAUT, lire());
     function lire() { try { return JSON.parse(localStorage.getItem('gramoTruck')) || {}; } catch (e) { return {}; } }
     function sauver() { S.vu = Date.now(); try { localStorage.setItem('gramoTruck', JSON.stringify(S)); } catch (e) {} }
@@ -84,6 +102,13 @@
     function coutAmelio(k) { const a = AMELIOS[k]; return Math.round(a.base * Math.pow(a.fois, S[k])); }
     function quartier() { return QUARTIERS.find(function(q) { return q.id === S.quartier; }) || QUARTIERS[0]; }
     function recette(id) { return RECETTES.find(function(r) { return r.id === id; }); }
+    function nivRecette(id) { return (S.niv && S.niv[id]) || 0; }
+    function prixRecette(id) { return recette(id).prix * (1 + 0.2 * nivRecette(id)); }
+    function coutNiveau(id) { return Math.round(((recette(id).cout || 150) * 0.6 + 200) * Math.pow(1.8, nivRecette(id)) / 50) * 50; }
+    function multGlobal() { return TRUCKS[S.truck].mult * quartier().mult; }
+    // Petits sons (réutilise son() de la roue, qui respecte le bouton 🔊)
+    function bip(f, d, type, vol) { if (typeof son === 'function') son(f, d, type || 'triangle', vol || 0.06); }
+    function evt(id) { return P && P.evt && P.evt.actif && P.evt.def.id === id; }
     function vibrer(m) { try { if (navigator.vibrate) navigator.vibrate(m); } catch (e) {} }
 
     // ---------- Personnages à débloquer ----------
@@ -183,13 +208,91 @@
             nom = vip.nom;
             patience *= 1.25;
         }
-        return { id: Math.random().toString(36).slice(2), nom: nom, vip: vip, commande: commande, recu: commande.map(function() { return false; }),
+        // Clients spéciaux : le pressé (peu de patience, paie bien) et le critique gastronomique (rare)
+        let type = null;
+        if (!vip && S.jours >= 3 && !P.critiqueVenu && Math.random() < 0.07) {
+            type = 'critique'; nom = 'Le critique'; P.critiqueVenu = true;
+            while (commande.length < 3) commande.push(hasard(S.recettes));
+            avatar = AV.migrer(Object.assign({}, avatar, { lunettes: 'rondes', tenue: 'costume', couleurTenue: '#1A1A1A', couAcc: 'noeud' }));
+        } else if (!vip && Math.random() < 0.13) {
+            type = 'presse'; patience *= 0.55;
+        }
+        return { id: Math.random().toString(36).slice(2), nom: nom, vip: vip, type: type, commande: commande, recu: commande.map(function() { return false; }),
                  patience: patience, reste: patience, avatar: avatar, el: null };
     }
 
+    // ---------- Missions du service (3 au hasard) ----------
+    function choisirMissions() {
+        const m = multGlobal();
+        const r = hasard(S.recettes);
+        const liste = [
+            { cle: 'servis', cible: 8 + Math.min(8, S.truck * 2) + Math.floor(Math.random() * 3), texte: function(n) { return 'Sers ' + n + ' clients'; } },
+            { cle: 'combo',  cible: 4 + Math.min(6, S.truck + Math.floor(S.jours / 8)), texte: function(n) { return 'Combo ×' + n; } },
+            { cle: 'gains',  cible: Math.round((700 + Math.min(1500, S.jours * 25)) * m / 50) * 50, texte: function(n) { return 'Gagne ' + F(n); } },
+            { cle: 'zero',   cible: 1, texte: function() { return 'Aucun client fâché'; } },
+            { cle: 'plat:' + r, cible: 3 + Math.floor(Math.random() * 3), texte: function(n) { return 'Sers ' + n + ' ' + recette(r).nom.toLowerCase(); } },
+            { cle: 'presse', cible: 1, texte: function() { return 'Sers un client pressé ⚡'; } },
+        ];
+        if (S.persos.length) liste.push({ cle: 'vip', cible: 1, texte: function() { return 'Sers un client 👑'; } });
+        liste.sort(function() { return Math.random() - 0.5; });
+        return liste.slice(0, 3).map(function(x) {
+            return { cle: x.cle, cible: x.cible, texte: x.texte(x.cible), recompense: Math.round(150 * m / 10) * 10, fait: false };
+        });
+    }
+    function valeurMission(mi) {
+        if (mi.cle === 'servis') return P.servis;
+        if (mi.cle === 'combo') return P.comboMax;
+        if (mi.cle === 'gains') return P.gains;
+        if (mi.cle === 'vip') return P.vips;
+        if (mi.cle === 'presse') return P.presses;
+        if (mi.cle === 'zero') return P.fini && P.perdus === 0 && P.servis >= 5 ? 1 : 0;
+        if (mi.cle.indexOf('plat:') === 0) return P.plats[mi.cle.slice(5)] || 0;
+        return 0;
+    }
+    function majMissions() {
+        const z = ecran.querySelector('.tk-missions');
+        P.missions.forEach(function(mi) {
+            if (!mi.fait && valeurMission(mi) >= mi.cible) {
+                mi.fait = true;
+                if (z) { showToast('🎯 Mission réussie : ' + mi.texte + ' (+' + F(mi.recompense) + ')'); bip(988, 0.15); setTimeout(function() { bip(1319, 0.2); }, 120); }
+            }
+        });
+        if (!z) return;
+        z.innerHTML = P.missions.map(function(mi) {
+            const rate = mi.cle === 'zero' && P.perdus > 0;
+            const v = mi.cle === 'zero' ? '' : ' <b>' + Math.min(valeurMission(mi), mi.cible).toLocaleString('fr-FR').replace(/ | /g, ' ') + '/' + mi.cible.toLocaleString('fr-FR').replace(/ | /g, ' ') + '</b>';
+            return '<span class="' + (mi.fait ? 'ok' : rate ? 'rate' : '') + '">' + (mi.fait ? '✅' : rate ? '❌' : '🎯') + ' ' + mi.texte.replace(/ \d[\d  ]* F$/, '') + (mi.cle === 'gains' ? '' : v) + (mi.cle === 'gains' ? ' <b>' + F(Math.min(P.gains, mi.cible)) + '/' + F(mi.cible) + '</b>' : '') + '</span>';
+        }).join('');
+    }
+
+    // ---------- Événement surprise ----------
+    function lancerEvenement() {
+        P.evt.actif = true;
+        P.evt.fin = P.t + P.evt.def.duree;
+        const sc = ecran.querySelector('.tk-scene');
+        sc.classList.add('evt-' + P.evt.def.id);
+        const b = document.createElement('div');
+        b.className = 'tk-evt';
+        b.innerHTML = '<span>' + P.evt.def.e + '</span><p><b>' + P.evt.def.titre + '</b>' + P.evt.def.desc + '</p><i></i>';
+        sc.appendChild(b);
+        P.evt.el = b;
+        [523, 659, 784].forEach(function(f, i) { setTimeout(function() { bip(f, 0.15, 'square', 0.05); }, i * 90); });
+        vibrer([20, 40, 20]);
+        if (P.evt.def.id === 'rush') P.prochain = 0;
+    }
+    function finirEvenement() {
+        P.evt.actif = false; P.evt.fini = true;
+        ecran.querySelector('.tk-scene').classList.remove('evt-' + P.evt.def.id);
+        if (P.evt.el) { P.evt.el.classList.add('part'); const el = P.evt.el; setTimeout(function() { el.remove(); }, 400); }
+    }
+
     function demarrerService() {
-        P = { t: 0, clients: [], prepa: [], vitrine: {}, gains: 0, pourboires: 0, servis: 0, perdus: 0, combo: 0, comboMax: 0, prochain: 0.5, dernier: performance.now(), aideT: 0 };
+        P = { t: 0, clients: [], prepa: [], vitrine: {}, gains: 0, pourboires: 0, servis: 0, perdus: 0, combo: 0, comboMax: 0, prochain: 0.5, dernier: performance.now(), aideT: 0,
+              vips: 0, presses: 0, plats: {}, critique: null, critiqueVenu: false, fini: false,
+              evt: { def: hasard(EVENEMENTS), debut: 18 + Math.random() * 35, actif: false, fini: false } };
+        P.missions = choisirMissions();
         rendreJeu();
+        majMissions();
         P.boucle = requestAnimationFrame(tic);
     }
 
@@ -199,24 +302,33 @@
         P.dernier = maintenant;
         if (ecran.hidden) { P.boucle = requestAnimationFrame(tic); return; }   // pause si on quitte l'écran
         P.t += dt;
+        // Événement surprise
+        if (!P.evt.actif && !P.evt.fini && P.t >= P.evt.debut && P.t < DUREE - 6) lancerEvenement();
+        if (P.evt.actif) {
+            P.evt.el.style.setProperty('--reste', Math.max(0, (P.evt.fin - P.t) / P.evt.def.duree));
+            if (P.t >= P.evt.fin) finirEvenement();
+        }
         // Arrivée des clients
         P.prochain -= dt;
-        const capacite = TRUCKS[S.truck].file;
+        const capacite = TRUCKS[S.truck].file + (evt('rush') ? 1 : 0);
         if (P.prochain <= 0 && P.t < DUREE - 4) {
             if (P.clients.length < capacite) ajouterClient(nouveauClient());
-            P.prochain = Math.max(1.6, (6.5 - S.ambiance * 0.55 - S.truck * 0.4) * (0.7 + Math.random() * 0.6));
+            const rythme = evt('rush') ? 0.35 : evt('pluie') ? 1.8 : 1;
+            P.prochain = Math.max(evt('rush') ? 0.7 : 1.6, (6.5 - S.ambiance * 0.55 - S.truck * 0.4) * (0.7 + Math.random() * 0.6) * rythme);
         }
-        // Patience
+        // Patience (la pluie rend tout le monde patient)
+        const usure = evt('pluie') ? 0.45 : 1;
         P.clients.slice().forEach(function(c) {
-            c.reste -= dt;
+            c.reste -= dt * usure;
             const r = Math.max(0, c.reste / c.patience);
             c.el.style.setProperty('--patience', r);
             c.el.classList.toggle('presse', r < 0.35);
             if (c.reste <= 0) partir(c, false);
         });
         // Préparations
+        const vitesse = evt('delestage') ? 0.5 : 1;   // délestage : tout cuit 2× moins vite
         P.prepa.slice().forEach(function(p) {
-            p.reste -= dt;
+            p.reste -= dt * vitesse;
             p.el.style.setProperty('--avance', 1 - Math.max(0, p.reste) / p.duree);
             if (p.reste <= 0) platPret(p);
         });
@@ -258,9 +370,11 @@
     function ajouterClient(c) {
         P.clients.push(c);
         const el = document.createElement('div');
-        el.className = 'tk-client arrive' + (c.vip ? ' vip' : '');
+        el.className = 'tk-client arrive' + (c.vip ? ' vip' : '') + (c.type ? ' type-' + c.type : '');
+        const badge = c.vip ? '👑 ' : c.type === 'presse' ? '⚡ ' : c.type === 'critique' ? '🧐 ' : '';
         el.innerHTML = '<div class="tk-bulle">' + c.commande.map(function(id, i) { return '<span data-i="' + i + '">' + recette(id).e + '</span>'; }).join('') + '<i class="tk-jauge"></i></div>' +
-            dessinerAvatar(c.avatar, { cadrage: 'entier', geste: 'vie', sansFond: true }) + '<small>' + (c.vip ? '👑 ' : '') + c.nom + '</small>';
+            dessinerAvatar(c.avatar, { cadrage: 'entier', geste: 'vie', sansFond: true }) + '<small>' + badge + c.nom + '</small>';
+        if (c.type === 'critique') { showToast('🧐 Un critique gastronomique arrive ! Sers-le vite pour une étoile bonus.'); bip(392, 0.3, 'sine', 0.07); }
         c.el = el;
         ecran.querySelector('.tk-file').appendChild(el);
         servirVitrine();
@@ -310,24 +424,33 @@
         if (i === -1) return;
         P.clients.splice(i, 1);
         if (content) {
-            const base = c.commande.reduce(function(t, id) { return t + recette(id).prix; }, 0);
+            const base = c.commande.reduce(function(t, id) { return t + prixRecette(id); }, 0);
             const ratio = Math.max(0, c.reste / c.patience);
             P.combo++;
             P.comboMax = Math.max(P.comboMax, P.combo);
-            const mult = TRUCKS[S.truck].mult * quartier().mult * (c.vip ? c.vip.paie : 1);   // un VIP paie plus
-            const pourboire = Math.round(base * mult * ratio * 0.5 * (1 + Math.min(P.combo, 10) * 0.1));
+            const special = c.vip ? c.vip.paie : c.type === 'presse' ? 1.5 : c.type === 'critique' ? 2 : 1;   // VIP, pressé et critique paient plus
+            const mult = multGlobal() * special * (evt('match') ? 1.5 : 1);
+            const pourboire = Math.round(base * mult * ratio * 0.5 * (1 + Math.min(P.combo, 10) * 0.1) * (evt('influenceur') ? 2 : 1));
             const gain = Math.round(base * mult) + pourboire;
             P.gains += gain; P.pourboires += pourboire; P.servis++;
+            if (c.vip) P.vips++;
+            if (c.type === 'presse') P.presses++;
+            c.commande.forEach(function(id) { P.plats[id] = (P.plats[id] || 0) + 1; });
+            if (c.type === 'critique') P.critique = ratio >= 0.4 ? 'conquis' : 'mitige';
             c.el.classList.add('content');
-            texteFlottant(c.el, (c.vip ? '👑 ' : '') + '+' + F(gain) + (P.combo >= 3 ? '  🔥×' + P.combo : ''), c.vip || pourboire > base * 0.3 ? 'gros' : '');
+            texteFlottant(c.el, (c.type === 'critique' ? (ratio >= 0.4 ? '⭐ Conquis ! ' : '😐 Bof… ') : c.vip ? '👑 ' : '') + '+' + F(gain) + (P.combo >= 3 ? '  🔥×' + P.combo : ''), c.vip || c.type || pourboire > base * 0.3 ? 'gros' : '');
+            bip(660 + Math.min(P.combo, 10) * 40, 0.09);
             vibrer(15);
         } else {
             P.combo = 0; P.perdus++;
+            if (c.type === 'critique') P.critique = 'fache';
             c.el.classList.add('fache');
-            texteFlottant(c.el, '😤 Trop long !', 'perdu');
+            texteFlottant(c.el, c.type === 'critique' ? '🧐 Mauvaise critique…' : '😤 Trop long !', 'perdu');
+            bip(170, 0.25, 'sawtooth', 0.04);
             vibrer([30, 30, 30]);
         }
         majScore();
+        majMissions();
         setTimeout(function() { c.el.remove(); }, 900);
     }
 
@@ -386,9 +509,17 @@
         const total = P.servis + P.perdus;
         const taux = total ? P.servis / total : 0;
         const etoiles = P.servis === 0 ? 0 : taux >= 0.95 && P.servis >= 8 ? 3 : taux >= 0.8 ? 2 : 1;
-        const r = { gains: P.gains, pourboires: P.pourboires, servis: P.servis, perdus: P.perdus, comboMax: P.comboMax, etoiles: etoiles };
-        S.argent += P.gains;
-        S.etoiles += etoiles;
+        // Missions : on vérifie une dernière fois (« aucun client fâché » se juge à la fin)
+        P.fini = true;
+        P.missions.forEach(function(mi) { if (!mi.fait && valeurMission(mi) >= mi.cible) mi.fait = true; });
+        const faites = P.missions.filter(function(mi) { return mi.fait; });
+        const primes = faites.reduce(function(t, mi) { return t + mi.recompense; }, 0);
+        const bonusEtoiles = (faites.length === P.missions.length ? 1 : 0) + (P.critique === 'conquis' ? 1 : 0);
+        const r = { gains: P.gains, pourboires: P.pourboires, servis: P.servis, perdus: P.perdus, comboMax: P.comboMax, etoiles: etoiles,
+                    missions: P.missions, primes: primes, bonusEtoiles: bonusEtoiles, critique: P.critique, evt: P.evt.def };
+        S.argent += P.gains + primes;
+        S.etoiles += etoiles + bonusEtoiles;
+        S.missionsFaites = (S.missionsFaites || 0) + faites.length;
         S.jours++;
         const record = P.gains > S.record;
         if (record) S.record = P.gains;
@@ -537,7 +668,8 @@
             '</div>' +
             '<div class="tk-panneau">' +
                 '<h2>' + t.nom + ' <small>niv. ' + (S.truck + 1) + '/' + TRUCKS.length + '</small></h2>' +
-                '<p class="tk-info">Jour ' + (S.jours + 1) + ' · record ' + F(S.record) + ' · ' + S.recettes.length + ' recettes</p>' +
+                '<p class="tk-info">Jour ' + (S.jours + 1) + ' · record ' + F(S.record) + ' · ' + S.recettes.length + ' recettes' + (S.cadeau && S.cadeau.serie > 1 ? ' · 🔥 ' + S.cadeau.serie + ' jours de suite' : '') + '</p>' +
+                '<p class="tk-astuce">💡 ' + hasard(ASTUCES) + '</p>' +
                 '<button type="button" class="tk-jouer" data-action="jouer">▶ Ouvrir le service</button>' +
                 '<div class="tk-onglets"><button type="button" data-action="boutique">🛠 Boutique</button><button type="button" data-action="quartiers">🗺 Quartiers</button><button type="button" data-action="persos">👑 Personnages <small>' + S.persos.length + '/' + PERSOS.length + '</small></button><button type="button" data-action="aide">❓ Comment jouer</button></div>' +
             '</div></div>';
@@ -563,10 +695,11 @@
                 '<div class="tk-file"></div>' +
                 '<div class="tk-vitrine"></div>' +
             '</div>' +
+            '<div class="tk-missions" aria-live="polite"></div>' +
             '<div class="tk-poste" aria-label="Plats en préparation"></div>' +
             '<div class="tk-recettes">' + S.recettes.map(function(id) {
                 const r = recette(id);
-                return '<button type="button" class="tk-recette" data-preparer="' + id + '"><span>' + r.e + '</span><small>' + r.nom + '</small></button>';
+                return '<button type="button" class="tk-recette" data-preparer="' + id + '"><span>' + r.e + '</span><small>' + r.nom + (nivRecette(id) ? ' <em>niv.' + (nivRecette(id) + 1) + '</em>' : '') + '</small></button>';
             }).join('') + '</div></div>';
     }
 
@@ -578,14 +711,20 @@
                 '<div class="tk-etoiles">' + [0, 1, 2].map(function(i) { return '<span class="' + (i < r.etoiles ? 'on' : '') + '" style="--i:' + i + '">★</span>'; }).join('') + '</div>' +
                 (record ? '<p class="tk-record">🏆 Nouveau record !</p>' : '') +
                 '<ul class="tk-stats"><li><b>' + r.servis + '</b>clients servis</li><li><b>' + r.perdus + '</b>partis fâchés</li><li><b>×' + r.comboMax + '</b>meilleur combo</li></ul>' +
-                '<p class="tk-total">+ ' + F(r.gains) + ' <small>dont ' + F(r.pourboires) + ' de pourboires</small></p>' +
+                '<p class="tk-total">+ ' + F(r.gains + r.primes) + ' <small>dont ' + F(r.pourboires) + ' de pourboires' + (r.primes ? ' et ' + F(r.primes) + ' de missions' : '') + '</small></p>' +
+                '<ul class="tk-bilan-missions">' + r.missions.map(function(mi) {
+                    return '<li class="' + (mi.fait ? 'ok' : '') + '">' + (mi.fait ? '✅' : '❌') + ' ' + mi.texte + '<b>' + (mi.fait ? '+' + F(mi.recompense) : '') + '</b></li>';
+                }).join('') +
+                (r.missions.every(function(mi) { return mi.fait; }) ? '<li class="ok bonus">🎯 Toutes les missions : <b>+1 ⭐</b></li>' : '') +
+                (r.critique === 'conquis' ? '<li class="ok bonus">🧐 Le critique a adoré : <b>+1 ⭐</b></li>' : r.critique ? '<li>🧐 Le critique n’a pas été convaincu<b></b></li>' : '') +
+                '</ul>' +
                 (r.nouveaux || []).map(function(p) {
                     return '<div class="tk-nouveau-perso">' + avatarPerso(p, 'victoire') + '<p><small>Nouveau personnage débloqué !</small><b>👑 ' + p.nom + '</b>' + p.titre + '</p></div>';
                 }).join('') +
                 '<button type="button" class="tk-jouer" data-action="jouer">▶ Service suivant</button>' +
                 '<div class="tk-onglets"><button type="button" data-action="boutique">🛠 Boutique</button><button type="button" data-action="accueil">🏠 Mon truck</button></div>' +
             '</div></div>';
-        if (r.etoiles >= 2 || record || (r.nouveaux && r.nouveaux.length)) confettis();
+        if (r.etoiles >= 2 || record || r.bonusEtoiles || (r.nouveaux && r.nouveaux.length)) { confettis(); [523, 659, 784, 1047].forEach(function(f, i) { setTimeout(function() { bip(f, 0.18); }, i * 110); }); }
     }
 
     function rendreBoutique() {
@@ -597,8 +736,10 @@
         h += '<h3>Recettes</h3><div class="tk-grille">';
         RECETTES.forEach(function(r) {
             const a = S.recettes.includes(r.id);
-            h += a ? '<div class="tk-carte possede"><span class="tk-carte-e">' + r.e + '</span><b>' + r.nom + '</b><small>' + r.prix + ' F de base</small><em>✓ À la carte</em></div>'
-                   : carte('recette:' + r.id, r.e, r.nom, r.prix + ' F de base · ' + r.prep + ' s', r.cout);
+            const n = nivRecette(r.id), points = '<span class="tk-niv">' + '●'.repeat(n + 1) + '○'.repeat(NIV_MAX - n) + '</span>';
+            if (!a) h += carte('recette:' + r.id, r.e, r.nom, r.prix + ' F de base · ' + r.prep + ' s', r.cout);
+            else if (n >= NIV_MAX) h += '<div class="tk-carte possede">' + points + '<span class="tk-carte-e">' + r.e + '</span><b>' + r.nom + '</b><small>' + Math.round(prixRecette(r.id)) + ' F · recette parfaite</small><em>👑 Niveau max</em></div>';
+            else h += carte('niv:' + r.id, r.e, r.nom + ' niv. ' + (n + 2), Math.round(prixRecette(r.id)) + ' → ' + Math.round(r.prix * (1 + 0.2 * (n + 1))) + ' F de base', coutNiveau(r.id), points);
         });
         h += '</div><h3>Améliorations</h3><div class="tk-grille">';
         Object.keys(AMELIOS).forEach(function(k) {
@@ -635,6 +776,10 @@
             '<li>Entre deux services, passe à la <b>boutique</b> : nouveau truck, recettes, équipement, ambiance, et un assistant qui travaille même quand l’appli est fermée.</li>' +
             '<li>Gagne des <b>⭐ étoiles</b> pour t’installer au Plateau, à Assinie, à Cocody ou à Bassam, où les clients paient plus.</li>' +
             '<li>Débloque des <b>👑 personnages</b> : ils viennent commander avec une couronne et paient jusqu’à 4 fois plus.</li>' +
+            '<li><b>🎯 3 missions</b> à chaque service : chacune rapporte une prime, et les 3 ensemble une ⭐ bonus.</li>' +
+            '<li><b>Surprises :</b> délestage ⚡, sortie des cours 🎓, pluie 🌧️, influenceur 📸, but des Éléphants ⚽… adapte-toi !</li>' +
+            '<li>Le client <b>⚡ pressé</b> part vite mais paie ×1,5. Le <b>🧐 critique</b> veut 3 plats : sers-le vite pour une ⭐ bonus.</li>' +
+            '<li>Dans la boutique, <b>monte tes recettes de niveau</b> : +20 % de prix à chaque niveau. Et reviens chaque jour pour ton 🎁 cadeau.</li>' +
             '</ol><button type="button" class="tk-jouer" data-action="accueil">C’est parti !</button></div></div>';
     }
 
@@ -681,6 +826,7 @@
             }
             if (k.indexOf('recette:') === 0) { S.recettes.push(k.slice(8)); showToast('🍽 Nouvelle recette : ' + recette(k.slice(8)).nom); }
             if (k.indexOf('amelio:') === 0) S[k.slice(7)]++;
+            if (k.indexOf('niv:') === 0) { S.niv = S.niv || {}; S.niv[k.slice(4)] = nivRecette(k.slice(4)) + 1; showToast('📈 ' + recette(k.slice(4)).nom + ' passe au niveau ' + (S.niv[k.slice(4)] + 1) + ' : elle rapporte plus !'); }
             sauver();
             vibrer(20);
             rendreBoutique();
@@ -692,7 +838,21 @@
         if (P) return;   // une partie est en cours : on la reprend
         ouvrirJeu();
     });
+    // ---------- Cadeau du jour (série de jours de suite, comme la roue) ----------
+    function cadeauDuJour() {
+        const jour = function(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+        const auj = jour(new Date()), hier = jour(new Date(Date.now() - 86400000));
+        if (S.cadeau && S.cadeau.jour === auj) return;
+        const serie = S.cadeau && S.cadeau.jour === hier ? S.cadeau.serie + 1 : 1;
+        const gain = Math.round(150 * Math.min(serie, 7) * multGlobal() / 10) * 10;
+        S.cadeau = { jour: auj, serie: serie };
+        S.argent += gain;
+        sauver();
+        setTimeout(function() { showToast('🎁 Cadeau du jour ' + serie + (serie > 1 ? ' (série de ' + serie + ' jours)' : '') + ' : +' + F(gain) + ' !'); }, 300);
+    }
+
     function ouvrirJeu() {
+        if (S.jours) cadeauDuJour();
         gainsHorsLigne();
         // Joueurs déjà avancés avant l'ajout des personnages : on leur donne ceux qu'ils méritent
         const deja = debloquerPersos();

@@ -700,6 +700,45 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .tk-nouveau-perso small { display: block; font-weight: 700; }
 .tk-nouveau-perso b { display: block; font-size: 16px; }
 
+/* ---------- Missions, événements, clients spéciaux, niveaux ---------- */
+.tk-missions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 12px 0; }
+.tk-missions span { padding: 5px 10px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600; color: #4a423b; box-shadow: 0 2px 8px -4px rgba(0,0,0,.2); }
+.tk-missions span b { margin-left: 4px; color: #ff6b35; }
+.tk-missions span.ok { background: #e3f7ec; color: #00794d; animation: reactPop .35s cubic-bezier(.2,1.6,.4,1); }
+.tk-missions span.ok b { color: #00794d; }
+.tk-missions span.rate { opacity: .55; text-decoration: line-through; }
+
+.tk-evt { position: absolute; z-index: 6; top: 46px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 10px; width: min(92%, 360px);
+    padding: 8px 14px 12px; border-radius: 18px; background: #2d2d2d; color: #fff; box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); text-align: left;
+    animation: evtArrive .5s cubic-bezier(.2,1.5,.4,1); overflow: hidden; }
+.tk-evt > span { font-size: 30px; }
+.tk-evt p { margin: 0; font-size: 12px; opacity: .9; }
+.tk-evt p b { display: block; font-size: 15px; color: #ffd600; }
+.tk-evt i { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--reste, 1) * 100%); background: #ffd600; }
+.tk-evt.part { animation: evtPart .4s ease forwards; }
+@keyframes evtArrive { from { opacity: 0; transform: translateY(-20px) scale(.8); } }
+@keyframes evtPart { to { opacity: 0; transform: translateY(-20px) scale(.9); } }
+.tk-scene::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s, background .6s; }
+.tk-scene.evt-delestage::after { opacity: 1; background: rgba(10, 10, 30, .45); }
+.tk-scene.evt-pluie::after { opacity: 1; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(255,255,255,.35) 14px 15px) 0 0 / 200px 200px, rgba(60, 90, 130, .25); animation: pluie .4s linear infinite; }
+.tk-scene.evt-match::after { opacity: 1; background: radial-gradient(circle at 50% 120%, rgba(255,130,0,.35), transparent 70%); animation: pastillePulse .6s ease-in-out infinite; }
+.tk-scene.evt-influenceur::after { opacity: 1; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), transparent 30%); animation: tkFlash 1.6s ease-out infinite; }
+.tk-scene.evt-rush .tk-file { gap: 0; }
+@keyframes pluie { to { background-position: -40px 200px, 0 0; } }
+@keyframes tkFlash { 0%, 70%, 100% { opacity: 0; } 75% { opacity: 1; } }
+.en-jeu:has(.evt-delestage) .tk-poste { filter: grayscale(.7) brightness(.85); }
+
+.tk-client.type-presse > small { background: #ff3b5c; color: #fff; border-radius: 999px; padding: 0 6px; text-shadow: none; }
+.tk-client.type-critique > small { background: #1a1a1a; color: #ffd600; border-radius: 999px; padding: 0 6px; text-shadow: none; }
+.tk-client.type-critique > svg { filter: drop-shadow(0 0 8px rgba(124, 58, 237, .8)) drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+
+.tk-recette small em { display: block; font-style: normal; font-size: 10px; color: #ff6b35; }
+.tk-astuce { margin: -6px 0 14px; padding: 8px 12px; border-radius: 14px; background: #fff6ec; color: #6b6259; font-size: 13px; }
+.tk-bilan-missions { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 6px; text-align: left; }
+.tk-bilan-missions li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #f6f1ec; color: #8a7f74; font-size: 13px; }
+.tk-bilan-missions li.ok { background: #e3f7ec; color: #00794d; font-weight: 600; }
+.tk-bilan-missions li.bonus { background: linear-gradient(120deg, #fff3b0, #ffe08a); color: #7a5400; }
+
 @media (prefers-reduced-motion: reduce) {
     .tk-nuage, .tk-truck .tk-svg, .tk-fumee i, .truck-entree-camion, .truck-entree-fumee,
     .tk-oiseaux, .tk-vagues, .tk-pirogue, .tk-vehicule, .tk-brille, .tk-lampe.phare { animation: none; }
