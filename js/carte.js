@@ -3,10 +3,10 @@
 // pour la centrer sur un food truck ou sur ta position réelle.
 
 const trucksData = [
-    { id: 'cocody',      name: 'GRAMO Truck — Cocody',      lat: 5.3599, lng: -3.9811, icon: 'images/hotdog.gif',          distanceKm: 1.2, eta: 8 },
-    { id: 'plateau',     name: 'GRAMO Truck — Plateau',     lat: 5.3197, lng: -4.0205, icon: 'images/sticker-frites.png',    distanceKm: 3.4, eta: 14 },
-    { id: 'treichville', name: 'GRAMO Truck — Treichville', lat: 5.2934, lng: -4.0128, icon: 'images/donut.gif',           distanceKm: 4.1, eta: 17 },
-    { id: 'yopougon',    name: 'GRAMO Truck — Yopougon',    lat: 5.3450, lng: -4.0858, icon: 'images/sticker-brochettes.png', distanceKm: 6.8, eta: 22 },
+    { id: 'cocody',      name: 'GRAMO Truck — Cocody',      lat: 5.3599, lng: -3.9811, icon: 'images/plats/hotdog.jpg',          distanceKm: 1.2, eta: 8 },
+    { id: 'plateau',     name: 'GRAMO Truck — Plateau',     lat: 5.3197, lng: -4.0205, icon: 'images/plats/alloco.jpg',    distanceKm: 3.4, eta: 14 },
+    { id: 'treichville', name: 'GRAMO Truck — Treichville', lat: 5.2934, lng: -4.0128, icon: 'images/plats/donut.jpg',           distanceKm: 4.1, eta: 17 },
+    { id: 'yopougon',    name: 'GRAMO Truck — Yopougon',    lat: 5.3450, lng: -4.0858, icon: 'images/plats/brochettes.jpg', distanceKm: 6.8, eta: 22 },
 ];
 
 const mapFrame  = document.getElementById('gramoMap');

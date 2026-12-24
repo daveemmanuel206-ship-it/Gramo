@@ -8,6 +8,7 @@ Le propriétaire apprend le développement : explique en français, simplement, 
 - **Écran cuisine** : `cuisine.html` + `js/cuisine.js`
 - **Écran livreur** (téléphone) : `livreur.html` + `js/livreur.js` + `supabase/livreur.sql`
 - **Gestion du business** (admin seulement, hors app Android) : `admin.html` + `js/admin.js` + `supabase/admin.sql`
+- **Charte de marque** : `docs/charte-marque.html`
 - **Tableau de bord du projet** : `docs/tableau-de-bord.html` (ouvrir via http://localhost:8125/docs/tableau-de-bord.html)
 - **Base de données** : `supabase/*.sql` (à coller dans Supabase > SQL Editor ; tous déjà installés)
 - **Scripts** : `scripts/build.js` (copie l'app dans `www/`), `scripts/prix-sql.js` (régénère `supabase/prix-serveur.sql`)

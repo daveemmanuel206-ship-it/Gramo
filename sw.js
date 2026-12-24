@@ -1,5 +1,5 @@
 // Service Worker GRAMO — permet l'installation (icône sur l'écran) et l'utilisation hors connexion
-const CACHE_NAME = 'gramo-v102';
+const CACHE_NAME = 'gramo-v104';
 const ASSETS = [
     './',
     './index.html',

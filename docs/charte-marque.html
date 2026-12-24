@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAMO · Charte de marque</title>
+<meta name="robots" content="noindex">
+<style>
+    /* Charte de marque GRAMO — direction « Rétro pop d'Abidjan » (validée le 2026-12-24) */
+    @font-face { font-family: 'Bungee'; src: url('../fonts/bungee-400-latin.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Poppins'; font-weight: 400; src: url('../fonts/poppins-400-latin.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Poppins'; font-weight: 600; src: url('../fonts/poppins-600-latin.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Poppins'; font-weight: 800; src: url('../fonts/poppins-800-latin.woff2') format('woff2'); font-display: swap; }
+    :root {
+        --orange: #FF6B35; --jaune: #FFD600; --vert: #00D166; --noir: #1A1A1A; --creme: #FEF3E8; --nuit: #111A14; --gris: #6B6259;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; color: var(--noir); background: var(--creme); line-height: 1.55; }
+    .trame { background-image: radial-gradient(rgba(0,0,0,.08) 1px, transparent 1.3px); background-size: 7px 7px; }
+    header.couverture { position: relative; overflow: hidden; padding: 70px 24px 60px; text-align: center; color: #fff; background: radial-gradient(circle at 75% 40%, #2b3a1d, var(--nuit) 60%); }
+    header.couverture::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: linear-gradient(90deg, var(--vert) 0 25%, var(--jaune) 25% 50%, var(--orange) 50% 75%, #E53935 75%); }
+    .sur-titre { display: inline-block; padding: 6px 16px; border: 2px solid var(--vert); border-radius: 999px; color: var(--vert); font-weight: 800; letter-spacing: 3px; font-size: 13px; }
+    h1, h2, h3, .bungee { font-family: 'Bungee', 'Arial Black', sans-serif; font-weight: 400; letter-spacing: .5px; }
+    h1 { margin: 18px 0 8px; font-size: clamp(30px, 6vw, 54px); line-height: 1.05; }
+    h1 span { color: var(--jaune); }
+    .couverture p { max-width: 620px; margin: 0 auto; color: #e9dfcf; }
+    main { max-width: 1040px; margin: 0 auto; padding: 10px 20px 80px; }
+    section { margin: 46px 0; }
+    h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-size: 26px; }
+    h2 b { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 3px solid var(--noir); border-radius: 12px; background: var(--jaune); font-size: 18px; box-shadow: 3px 3px 0 var(--noir); }
+    h3 { margin: 22px 0 8px; font-size: 16px; }
+    .intro { color: var(--gris); margin: 0 0 18px; max-width: 760px; }
+    .carte { background: #fff; border: 3px solid var(--noir); border-radius: 20px; padding: 20px; box-shadow: 5px 5px 0 var(--noir); }
+    .grille { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grille-2 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .etiquette { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--noir); color: #fff; }
+    .etiquette.vert { background: var(--vert); color: var(--noir); }
+    .etiquette.rouge { background: #E53935; }
+    small, .petit { font-size: 13px; color: var(--gris); }
+
+    /* Le wordmark rayé : lettres jaunes, tranches orange et vertes, contour noir */
+    .wordmark { font-family: 'Bungee', sans-serif; color: var(--jaune); font-size: clamp(52px, 10vw, 104px); line-height: 1; letter-spacing: 2px; transform: rotate(-5deg);
+        text-shadow: 3px 3px 0 var(--noir), 5px 5px 0 var(--orange), 7px 7px 0 var(--noir), 9px 9px 0 var(--vert), 11px 11px 0 var(--noir), 13px 13px 14px rgba(0,0,0,.45);
+        -webkit-text-stroke: 2px var(--noir); paint-order: stroke fill; }
+    .wordmark.petit-wm { font-size: 34px; text-shadow: 2px 2px 0 var(--noir), 3px 3px 0 var(--orange), 4px 4px 0 var(--noir), 5px 5px 0 var(--vert), 6px 6px 0 var(--noir); -webkit-text-stroke: 1px var(--noir); }
+    .zone-logo { display: grid; place-items: center; min-height: 230px; border-radius: 16px; background: var(--nuit); }
+    .zone-logo.claire { background: var(--creme); }
+    .zone-logo img { max-width: 80%; max-height: 200px; }
+    .protection { position: relative; padding: 30px; border: 2px dashed #e53935; border-radius: 12px; }
+    .protection::after { content: 'zone libre = hauteur du « G »'; position: absolute; bottom: -22px; left: 50%; translate: -50% 0; white-space: nowrap; font-size: 11px; color: #e53935; font-weight: 600; }
+
+    /* Couleurs */
+    .nuancier { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .teinte { border: 3px solid var(--noir); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 4px 4px 0 var(--noir); }
+    .teinte i { display: block; height: 96px; border-bottom: 3px solid var(--noir); }
+    .teinte div { padding: 10px 12px 12px; }
+    .teinte b { display: block; }
+    .teinte code { font-size: 13px; font-weight: 600; }
+    .teinte p { margin: 4px 0 0; font-size: 12px; color: var(--gris); line-height: 1.4; }
+    .proportions { display: flex; height: 42px; margin-top: 18px; border: 3px solid var(--noir); border-radius: 12px; overflow: hidden; font-size: 12px; font-weight: 800; }
+    .proportions span { display: grid; place-items: center; }
+
+    /* Typo */
+    .specimen-titre { font-family: 'Bungee', sans-serif; font-size: 34px; line-height: 1.1; margin: 6px 0; }
+    .specimen-texte { font-size: 17px; margin: 6px 0; }
+
+    /* Style graphique */
+    .bouton { display: inline-block; padding: 12px 22px; border: 3px solid var(--noir); border-radius: 999px; background: var(--orange); color: var(--noir); font-weight: 800; box-shadow: 4px 4px 0 var(--noir); }
+    .bouton.second { background: #fff; }
+    .badge-rond { display: inline-grid; place-items: center; width: 92px; height: 92px; border: 3px solid var(--noir); border-radius: 50%; background: var(--orange); color: #fff; font-family: 'Bungee', sans-serif; font-size: 15px; text-align: center; line-height: 1.1; box-shadow: 0 0 0 6px var(--vert), 0 0 0 9px var(--noir); }
+    .kermone { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 3px solid var(--noir); border-radius: 999px; background: var(--jaune); font-weight: 800; box-shadow: 3px 3px 0 var(--noir); }
+    .photo-plat { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 3px solid var(--noir); }
+
+    /* À faire / à éviter */
+    .oui, .non { padding: 16px 18px; border-radius: 16px; border: 3px solid var(--noir); }
+    .oui { background: #e3f7ec; }
+    .non { background: #fde8e6; }
+    .oui h3, .non h3 { margin-top: 0; }
+    .oui ul, .non ul { margin: 0; padding-left: 20px; }
+    .oui li, .non li { margin-bottom: 6px; }
+
+    /* Ton */
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 3px solid var(--noir); border-radius: 16px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eadfd3; vertical-align: top; font-size: 14px; }
+    th { background: var(--noir); color: #fff; font-weight: 600; }
+    td:first-child { font-weight: 600; white-space: nowrap; }
+    .bien { color: #00794d; }
+    .mal { color: #c62828; text-decoration: line-through; text-decoration-thickness: 1px; }
+
+    /* Exemple de post */
+    .post { aspect-ratio: 4/5; max-width: 340px; border: 3px solid var(--noir); border-radius: 20px; overflow: hidden; position: relative; background: var(--nuit); color: #fff; box-shadow: 6px 6px 0 var(--noir); }
+    .post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+    .post .haut { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .post .bas { position: absolute; left: 16px; right: 16px; bottom: 18px; }
+    .post .bas p { margin: 0; font-family: 'Bungee', sans-serif; font-size: 26px; line-height: 1.05; text-shadow: 3px 3px 0 var(--noir); }
+    .post .bas p span { color: var(--jaune); }
+    footer { text-align: center; padding: 30px; color: var(--gris); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="couverture trame">
+    <span class="sur-titre">CHARTE DE MARQUE</span>
+    <h1>GRAMO · <span>Rétro pop d'Abidjan</span></h1>
+    <p>Les règles pour que GRAMO ait toujours la même tête : dans l'appli, sur les food trucks, les réseaux, les affiches et les emballages. À montrer à tout graphiste, imprimeur ou community manager.</p>
+</header>
+
+<main>
+
+<!-- 1. L'ESSENTIEL -->
+<section>
+    <h2><b>1</b>L'essentiel</h2>
+    <p class="intro">Ce qu'est GRAMO, en trois phrases.</p>
+    <div class="grille">
+        <div class="carte"><span class="etiquette">Qui on est</span><p>Des food trucks de street food à Abidjan : plats d'ici (garba, alloco, brochettes…) et du monde, cuisinés minute.</p></div>
+        <div class="carte"><span class="etiquette">Ce qui nous rend uniques</span><p>Chaque repas fait <b>monter de niveau</b> : Kermones, roue des défis, avatar, jeux, amis. Manger devient un jeu.</p></div>
+        <div class="carte"><span class="etiquette">Pour qui</span><p>La jeunesse d'Abidjan (16-30 ans) : étudiants, jeunes actifs, gamers, qui vivent sur leur téléphone et sortent entre potes.</p></div>
+    </div>
+    <h3>La promesse</h3>
+    <p class="specimen-titre">Mange bon. <span style="color: var(--orange)">Monte de niveau.</span></p>
+    <h3>Nos 4 mots</h3>
+    <div class="grille">
+        <div class="carte"><b>🔥 Gourmand</b><br><small>La nourriture d'abord : de vraies photos, des plats qui donnent faim.</small></div>
+        <div class="carte"><b>🎮 Joueur</b><br><small>Récompenses, niveaux, surprises : on s'amuse à chaque commande.</small></div>
+        <div class="carte"><b>🇨🇮 D'ici</b><br><small>Fier d'Abidjan : quartiers, woro-woro, maquis, Éléphants, nouchi.</small></div>
+        <div class="carte"><b>📻 Rétro</b><br><small>L'énergie des années 70-80 : couleurs vives, gros contours, pop art.</small></div>
+    </div>
+</section>
+
+<!-- 2. LOGO -->
+<section>
+    <h2><b>2</b>Le logo</h2>
+    <p class="intro">Trois éléments, chacun avec son rôle. On n'en invente pas d'autres.</p>
+    <div class="grille-2">
+        <div class="carte">
+            <span class="etiquette vert">Logo principal</span>
+            <h3>Le wordmark rayé</h3>
+            <div class="zone-logo trame"><span class="wordmark">GRAMO</span></div>
+            <p class="petit">Lettres jaunes en Bungee, contour noir, tranches orange et vertes, légère inclinaison (−5°). À utiliser en premier : bannières, trucks, affiches, haut de l'appli.</p>
+        </div>
+        <div class="carte">
+            <span class="etiquette">Mascotte</span>
+            <h3>Le bol qui marche</h3>
+            <div class="zone-logo"><img src="../logos/gramo-mascotte.png" alt="Mascotte GRAMO : le bol avec le G qui marche"></div>
+            <p class="petit">Le personnage de GRAMO. Il accompagne le logo (bannières, réseaux, écran d'entrée), réagit, fait des gestes. Jamais seul à la place du nom sur une enseigne.</p>
+        </div>
+        <div class="carte">
+            <span class="etiquette">Icône</span>
+            <h3>Le bol « G »</h3>
+            <div class="zone-logo claire"><img src="../logos/gramo-icone.svg" alt="Icône GRAMO : bol orange avec un G" style="max-height: 150px"></div>
+            <p class="petit">Pour les petits formats seulement : icône de l'appli, favicon, photo de profil des réseaux, tampon, autocollant.</p>
+        </div>
+        <div class="carte">
+            <span class="etiquette">Badges</span>
+            <h3>La planche rétro</h3>
+            <div class="zone-logo"><img src="../logos/gramo-retro-planche.png" alt="Planche des logos rétro GRAMO"></div>
+            <p class="petit">« Street Food », « Abidjan », « Est. 2026 » : en autocollants, sur les emballages, les tenues, les réseaux. Jamais en logo principal.</p>
+        </div>
+    </div>
+    <h3>Zone de protection et taille minimum</h3>
+    <div class="grille-2">
+        <div class="carte" style="display: grid; place-items: center; padding: 34px 20px 44px;"><div class="protection"><span class="wordmark petit-wm">GRAMO</span></div></div>
+        <div class="carte">
+            <ul>
+                <li>Autour du logo, un espace vide égal à la hauteur d'une lettre : pas de texte ni d'image dedans.</li>
+                <li>Wordmark : au moins <b>120 px</b> de large à l'écran, <b>3 cm</b> à l'impression.</li>
+                <li>En dessous, on passe à l'icône (le bol « G »).</li>
+                <li>Sur une photo chargée, on pose le logo sur une zone sombre ou un bandeau noir.</li>
+            </ul>
+        </div>
+    </div>
+    <h3>Interdit</h3>
+    <div class="non"><ul>
+        <li>Changer les couleurs du wordmark, l'étirer, le déformer ou enlever le contour noir.</li>
+        <li>Écrire « GRAMO » dans une autre police que Bungee pour faire le logo.</li>
+        <li>Ajouter des effets (ombre floue, dégradé arc-en-ciel, reflet 3D brillant).</li>
+        <li>Utiliser les anciens logos pixel art (dossier <code>logos/logo-*-pixel</code>).</li>
+    </ul></div>
+</section>
+
+<!-- 3. COULEURS -->
+<section>
+    <h2><b>3</b>Les couleurs</h2>
+    <p class="intro">Les couleurs du maquis et du soleil. L'orange, le blanc crème et le vert font écho au drapeau ivoirien, sans le copier.</p>
+    <div class="nuancier">
+        <div class="teinte"><i style="background: var(--orange)"></i><div><b>Orange GRAMO</b><code>#FF6B35</code><p>La couleur de la marque. Boutons d'action (Commander, Payer), prix, liens.</p></div></div>
+        <div class="teinte"><i style="background: var(--jaune)"></i><div><b>Jaune soleil</b><code>#FFD600</code><p>Le logo, les récompenses : Kermones, étoiles, niveaux, titres la nuit.</p></div></div>
+        <div class="teinte"><i style="background: var(--vert)"></i><div><b>Vert maquis</b><code>#00D166</code><p>Ce qui est réussi ou frais : validé, en ligne, saison, livraison effectuée.</p></div></div>
+        <div class="teinte"><i style="background: var(--noir)"></i><div><b>Noir charbon</b><code>#1A1A1A</code><p>Les contours, les ombres décalées et le texte principal.</p></div></div>
+        <div class="teinte"><i style="background: var(--creme)"></i><div><b>Crème</b><code>#FEF3E8</code><p>Le fond le jour. Plus chaleureux que le blanc pur.</p></div></div>
+        <div class="teinte"><i style="background: var(--nuit)"></i><div><b>Nuit de maquis</b><code>#111A14</code><p>Le fond le soir, les affiches et les vidéos. Fait briller le jaune et l'orange.</p></div></div>
+    </div>
+    <h3>Les proportions</h3>
+    <div class="proportions">
+        <span style="flex: 60; background: var(--creme)">60 % fond (crème ou nuit)</span>
+        <span style="flex: 25; background: var(--noir); color: #fff">25 % noir</span>
+        <span style="flex: 10; background: var(--orange)">10 % orange</span>
+        <span style="flex: 5; background: var(--jaune)">jaune</span>
+    </div>
+    <p class="petit">Pour un texte vert sur fond clair, on prend le <b>vert foncé <code>#00A86B</code></b> (plus lisible). Le vert et le rouge (<code>#E53935</code>, alertes et « trop tard » uniquement) restent des touches. Un écran ou une affiche n'a jamais plus de trois couleurs vives à la fois.</p>
+</section>
+
+<!-- 4. TYPO -->
+<section>
+    <h2><b>4</b>Les polices</h2>
+    <p class="intro">Deux polices seulement, toutes deux gratuites (licence SIL OFL) et déjà dans le dossier <code>fonts/</code>.</p>
+    <div class="grille-2">
+        <div class="carte">
+            <span class="etiquette">Titres</span>
+            <p class="specimen-titre">Bungee</p>
+            <p class="specimen-titre" style="font-size: 22px">GARBA · ALLOCO · 1 500 F</p>
+            <p class="petit">Comme une enseigne lumineuse. Pour le logo, les titres, les gros chiffres, les badges. Toujours court : 1 à 6 mots.</p>
+        </div>
+        <div class="carte">
+            <span class="etiquette">Textes</span>
+            <p class="specimen-texte" style="font-weight: 800; font-size: 22px">Poppins ExtraBold</p>
+            <p class="specimen-texte" style="font-weight: 600">Poppins SemiBold : boutons, noms de plats</p>
+            <p class="specimen-texte">Poppins Regular : descriptions, paragraphes, conditions.</p>
+            <p class="petit">Lisible sur un petit téléphone. Jamais de texte en dessous de 13 px dans l'appli.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 5. STYLE GRAPHIQUE -->
+<section>
+    <h2><b>5</b>Le style graphique</h2>
+    <p class="intro">Une recette simple : des éléments « BD rétro » (contours noirs, ombres décalées, trame de points) autour de vraies photos de plats qui donnent faim.</p>
+    <div class="grille">
+        <div class="carte" style="text-align: center">
+            <h3>Boutons</h3>
+            <p><span class="bouton">Commander →</span></p>
+            <p><span class="bouton second">Voir le menu</span></p>
+            <small>Contour noir de 3 px, ombre noire décalée, coins très arrondis.</small>
+        </div>
+        <div class="carte" style="text-align: center">
+            <h3>Badges</h3>
+            <p><span class="badge-rond">NEW<br>À GOÛTER</span></p>
+            <p><span class="kermone">🪙 +15 Kermones</span></p>
+            <small>Toujours avec contour noir. Le jaune = récompense.</small>
+        </div>
+        <div class="carte">
+            <h3>Photos des plats</h3>
+            <img class="photo-plat" src="../images/plats/ramen-carrefour.jpg" alt="Exemple de photo : ramen sur table en bois, lumière chaude">
+            <small>Vraie photo, vue à 45°, lumière chaude, fond flou de rue ou de bois sombre. Naturelle, pas « trop IA ». Libre de droits (Pexels, Unsplash) ou faite par nous, sans logo d'une autre marque.</small>
+        </div>
+        <div class="carte trame">
+            <h3>Trame de points</h3>
+            <p>Le fond « papier BD » qui rappelle les affiches et les magazines des années 80.</p>
+            <small>Légère (8 % de noir), en fond seulement, jamais sur une photo de plat.</small>
+        </div>
+    </div>
+    <h3>Illustrations</h3>
+    <p class="petit" style="max-width: 760px">Les scènes riches (rues d'Abidjan, affiches, fonds) sont dessinées façon BD colorée ou anime : beaucoup de détails, lumière de soir, maquis, woro-woro, gbaka. Les personnages et avatars ont le style des années 90.</p>
+</section>
+
+<!-- 6. TON -->
+<section>
+    <h2><b>6</b>Notre façon de parler</h2>
+    <p class="intro">GRAMO parle comme un pote qui tient le meilleur maquis du quartier : chaleureux, drôle, direct. On tutoie toujours.</p>
+    <table>
+        <tr><th>Situation</th><th>✅ On dit</th><th>❌ On évite</th></tr>
+        <tr><td>Bienvenue</td><td class="bien">Bienvenue sur GRAMO 👋 Ton premier repas, c'est −20 %.</td><td class="mal">Nous vous souhaitons la bienvenue sur notre plateforme.</td></tr>
+        <tr><td>Commande prête</td><td class="bien">C'est prêt ! Ton garba t'attend au truck 🔥</td><td class="mal">Votre commande n°4521 a changé de statut.</td></tr>
+        <tr><td>Récompense</td><td class="bien">+15 Kermones dans la poche. Encore 2 repas et tu montes de niveau !</td><td class="mal">Points de fidélité crédités.</td></tr>
+        <tr><td>Erreur</td><td class="bien">Oups, pas de réseau. Ton panier est gardé, on réessaie dès que ça revient.</td><td class="mal">Erreur 503 : service indisponible.</td></tr>
+        <tr><td>Nouveauté</td><td class="bien">Ça va chauffer : les frites coréennes arrivent le 1er mars 🌶️</td><td class="mal">Découvrez notre nouvelle gamme de produits.</td></tr>
+    </table>
+    <div class="grille-2" style="margin-top: 18px">
+        <div class="oui"><h3>Le nouchi, à petite dose</h3><ul>
+            <li>Une expression par message, maximum : « on est ensemble », « c'est doux », « ça va chauffer », « gbê ».</li>
+            <li>Toujours compréhensible par quelqu'un qui n'est pas d'Abidjan.</li>
+            <li>Les infos importantes (prix, adresse, horaires, paiement) en français simple.</li>
+        </ul></div>
+        <div class="non"><h3>Jamais</h3><ul>
+            <li>De vulgarité, de moquerie sur un quartier, une ethnie ou une religion.</li>
+            <li>De promesse qu'on ne tient pas (« livré en 10 min » si ce n'est pas vrai).</li>
+            <li>De pression pour acheter (« Plus que 2 minutes ! » inventé).</li>
+            <li>De pub pour l'alcool auprès des mineurs.</li>
+        </ul></div>
+    </div>
+</section>
+
+<!-- 7. EXEMPLE -->
+<section>
+    <h2><b>7</b>Exemple : un post Instagram</h2>
+    <p class="intro">Tout ensemble : photo réelle, fond sombre, titre en Bungee, une touche de jaune et le logo.</p>
+    <div class="post">
+        <img src="../images/plats/brochettes.jpg" alt="">
+        <div class="haut"><span class="wordmark petit-wm" style="font-size: 26px">GRAMO</span><span class="kermone" style="font-size: 13px">🪙 +20 K</span></div>
+        <div class="bas"><p>Les brochettes<br><span>du vendredi soir</span></p><small style="color: #e9dfcf">Truck de Cocody · dès 18 h · −15 % cette semaine</small></div>
+    </div>
+</section>
+
+<!-- 8. RÉSUMÉ -->
+<section>
+    <h2><b>8</b>En résumé</h2>
+    <div class="grille-2">
+        <div class="oui"><h3>✅ À faire</h3><ul>
+            <li>Wordmark rayé en logo principal, bol « G » en icône.</li>
+            <li>Orange pour agir, jaune pour récompenser, vert pour valider.</li>
+            <li>Contours noirs et ombres décalées sur les boutons et badges.</li>
+            <li>De vraies photos de plats, chaudes et naturelles.</li>
+            <li>Tutoyer, rester court, une touche de nouchi.</li>
+        </ul></div>
+        <div class="non"><h3>❌ À éviter</h3><ul>
+            <li>Le pixel art et les vieux stickers (abandonnés le 2026-12-12).</li>
+            <li>Plus de trois couleurs vives sur un même visuel.</li>
+            <li>D'autres polices que Bungee et Poppins.</li>
+            <li>Les photos avec filigrane ou logo d'une autre marque.</li>
+            <li>Le ton « entreprise » et le vouvoiement.</li>
+        </ul></div>
+    </div>
+</section>
+
+</main>
+<footer>GRAMO · Charte de marque · version du 24 décembre 2026 · fichiers : <code>logos/</code>, <code>fonts/</code>, <code>visuels/</code></footer>
+</body>
+</html>

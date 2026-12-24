@@ -11,7 +11,7 @@ const DEFIS = [
     { emoji: '💃', court: 'Afro Dance', titre: 'Afro Dance', desc: 'Danse 30 secondes sur le son qu’on choisit !', couleur: '#FF6B2B', poids: 10, niveau: 'moyen', chrono: 30, gain: { kermones: 150 } },
     { emoji: '🎤', court: 'Freestyle', titre: 'Freestyle GRAMO', desc: 'Invente un slogan pour GRAMO en 10 secondes !', couleur: '#8B5CF6', poids: 12, niveau: 'facile', chrono: 10, gain: { kermones: 80 } },
     { emoji: '🌶️', court: 'Piment', titre: 'Piment Challenge', desc: 'Mange le plat le plus pimenté du menu sans boire !', couleur: '#E53935', poids: 8, niveau: 'difficile', chrono: 0, gain: { coupon: 'Boisson offerte' } },
-    { emoji: '🎭', court: 'Mime Food', titre: 'Mime Food', desc: 'Mime un plat : tes potes ont 30 secondes pour deviner !', couleur: '#00B85C', poids: 12, niveau: 'facile', chrono: 30, gain: { kermones: 100 } },
+    { emoji: '🎭', court: 'Mime Food', titre: 'Mime Food', desc: 'Mime un plat : tes potes ont 30 secondes pour deviner !', couleur: '#00D166', poids: 12, niveau: 'facile', chrono: 30, gain: { kermones: 100 } },
     { emoji: '🏆', court: 'JACKPOT', titre: 'JACKPOT GRAMO', desc: 'Rien à faire : ton prochain repas est offert !', couleur: '#FFD600', poids: 2, niveau: 'rare', chrono: 0, gain: { repas: true } },
     { emoji: '⚡', court: 'Speed', titre: 'Speed Crispy', desc: 'Termine ton plat en moins de 60 secondes !', couleur: '#F9A825', poids: 6, niveau: 'difficile', chrono: 60, gain: { coupon: 'Dessert offert' } },
     { emoji: '🧠', court: 'Quiz', titre: 'Quiz street food', desc: 'Cite 5 plats ivoiriens en 15 secondes !', couleur: '#2962FF', poids: 10, niveau: 'moyen', chrono: 15, gain: { kermones: 120 } },
@@ -23,7 +23,7 @@ const DEFIS = [
 ];
 
 const NIVEAUX = {
-    facile: { nom: 'Facile', couleur: '#00B85C' }, moyen: { nom: 'Moyen', couleur: '#F9A825' },
+    facile: { nom: 'Facile', couleur: '#00D166' }, moyen: { nom: 'Moyen', couleur: '#F9A825' },
     difficile: { nom: 'Difficile', couleur: '#E53935' }, rare: { nom: '✨ Rare', couleur: '#B8860B' }, bonus: { nom: 'Bonus', couleur: '#455A64' },
 };
 
@@ -197,9 +197,9 @@ if (wheelCanvas) {
         ctx.fillStyle = '#1a1a1a';
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = '#FFD166';
+        ctx.strokeStyle = '#FFD600';
         ctx.stroke();
-        ctx.fillStyle = '#FFD166';
+        ctx.fillStyle = '#FFD600';
         ctx.font = 'bold 11px Poppins, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';

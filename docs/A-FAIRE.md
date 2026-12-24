@@ -1,6 +1,6 @@
 # GRAMO — ce qu'il reste à faire
 
-Mise à jour : 2026-12-23. Cocher `[x]` quand c'est fait.
+Mise à jour : 2026-12-24. Cocher `[x]` quand c'est fait.
 
 ## 🔴 Sécurité
 - [x] Prix et Kermones calculés par la base (`supabase/prix-serveur.sql`)
@@ -18,9 +18,10 @@ Mise à jour : 2026-12-23. Cocher `[x]` quand c'est fait.
 - [ ] Le chat entre deux comptes (2e compte : celui d'une amie, ou créé dans Supabase avec « Auto Confirm User »)
 - [ ] Le code de vérification par email, avec une vraie inscription (Brevo réglé le 2026-12-14)
 - [ ] L'app sur un vrai téléphone Android (aucune APK construite)
+- [ ] L'écran livreur avec un vrai compte livreur (`livreur.html`)
 
 ## 🟢 Contenu et finitions
-- [ ] Photos des plats (`scripts/photos.ps1` prêt)
+- [ ] Photos des plats : ~125 faites ; manquent foutou, placali, agouti, soupe de poisson, thiéboudienne, mafé, eau, bière locale, bangui, tchapalo, djoumgblé, sub, pastel de nata
 - [ ] Affiche animée : poser le logo et les animations sur le fond Gemini (`visuels/affiche-fond.png`)
 - [ ] Intégrer les logos rétro dans l'app (icône, écran de démarrage)
 - [ ] Mini-jeux « Devine le plat » et « Le Rush du Maquis »
@@ -34,6 +35,13 @@ Mise à jour : 2026-12-23. Cocher `[x]` quand c'est fait.
 - [ ] Frise « La tournée des trucks » par quartier
 - [ ] Preuve sociale réelle (commandes servies, avis, vidéos TikTok)
 - [ ] Bouton « Commander » toujours visible sur mobile
+
+## ✅ Fait le 2026-12-24
+- [x] Variantes des plats (donuts, cocktails…) et plats de saison cadenassés avec compte à rebours
+- [x] Écran livreur (`livreur.html`, `supabase/livreur.sql`)
+- [x] Jeu Food Truck : missions, événements, clients spéciaux, niveaux de recettes, cadeau du jour
+- [x] Effet ressort au défilement sur téléphone
+- [x] Mode hors connexion (testé en mode avion)
 
 ## 🗂️ Rangement
 - [ ] Sortir `Campus_Troc`, `CAMPUS_TROC_TP`, `Diagnostic`, `Revisions_Maths` du dossier Gramo

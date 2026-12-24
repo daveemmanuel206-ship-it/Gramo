@@ -497,7 +497,7 @@ button, input, select, textarea {
     display: block;
 }
 
-.face-1 { background: linear-gradient(135deg, #ff6b35, #ffd166); }
+.face-1 { background: linear-gradient(135deg, #ff6b35, #FFD600); }
 .face-2 { background: linear-gradient(135deg, #00d166, #00e5ff); }
 .face-3 { background: linear-gradient(135deg, #ff4e8b, #8b5cf6); }
 
@@ -809,7 +809,7 @@ header .btn-primary {
     width: 100px;
     height: 100px;
     border-radius: 50%;
-    background-color: #ffd166;
+    background-color: #FFD600;
     margin: 0 auto 16px auto;
     overflow: hidden;
 }
@@ -1044,7 +1044,7 @@ header .btn-primary {
 }
 
 .truck-card .truck-meta b {
-    color: #00a878;
+    color: #00a86b;
 }
 
 .truck-popup {
@@ -1273,7 +1273,7 @@ header .btn-primary {
     margin-right: 4px;
 }
 
-.plat-badge.promo { background: #00a878; color: #fff; }
+.plat-badge.promo { background: #00a86b; color: #fff; }
 
 /* Édition limitée (« drop ») : esprit japonais, rouge et noir, petit néon */
 .plat-badge.drop { background: #c1121f; color: #fff; letter-spacing: .5px; box-shadow: 0 0 10px rgba(193, 18, 31, .45); }
@@ -1816,7 +1816,7 @@ html.natif .truck-card {
 }
 
 .roue-carte li.vide { color: #9a9a9a; }
-.roue-carte b.ok { color: #00a878; }
+.roue-carte b.ok { color: #00a86b; }
 .roue-carte b.ko { color: #9a9a9a; }
 .roue-carte small { color: #9a9a9a; }
 
@@ -2052,7 +2052,7 @@ body.sans-defilement { overflow: hidden; }
     animation: apparition 0.45s cubic-bezier(.2,1.4,.4,1);
 }
 
-.pay-ok { background: #00B85C; }
+.pay-ok { background: #00D166; }
 .pay-ko { background: #E53935; }
 
 .pay-recu {
@@ -2738,7 +2738,7 @@ header .logo { text-decoration: none; }
 
 .panier-recap { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .panier-recap li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
-.panier-recap li.remise, .pay-recap li.remise { color: #00a878; }
+.panier-recap li.remise, .pay-recap li.remise { color: #00a86b; }
 .panier-recap li.total { border-top: 1px dashed #e5d6c8; padding-top: 10px; margin-top: 4px; font-size: 18px; font-weight: 700; }
 .panier-recap li.total b { color: #ff6b35; }
 .panier-recap li.kermones { font-size: 13px; color: #ff6b35; font-weight: 600; }
@@ -2821,7 +2821,7 @@ header .logo { text-decoration: none; }
 .suivi-etapes li::before { content: ''; position: absolute; top: 8px; left: -50%; width: 100%; height: 3px; background: #eee; }
 .suivi-etapes li:first-child::before { display: none; }
 .suivi-etapes li.faite, .suivi-etapes li.en-cours { color: #1a1a1a; font-weight: 600; }
-.suivi-etapes li.faite span, .suivi-etapes li.faite::before, .suivi-etapes li.en-cours::before { background: #00B85C; }
+.suivi-etapes li.faite span, .suivi-etapes li.faite::before, .suivi-etapes li.en-cours::before { background: #00D166; }
 .suivi-etapes li.en-cours span { background: #ff6b35; box-shadow: 0 0 0 5px rgba(255,107,53,0.25); animation: pulse 1.4s ease infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(255,107,53,0.1); } }
 .suivi-info { font-size: 14px; color: #ff6b35; font-weight: 600; text-align: center; }
@@ -2873,7 +2873,7 @@ header .logo { text-decoration: none; }
 .reglage input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .reglage i { position: relative; flex-shrink: 0; width: 46px; height: 26px; border-radius: 999px; background: #ddd; transition: background 0.2s; }
 .reglage i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.2s; }
-.reglage input:checked + i { background: #00B85C; }
+.reglage input:checked + i { background: #00D166; }
 .reglage input:checked + i::after { transform: translateX(20px); }
 .reglage input:focus-visible + i { outline: 3px solid rgba(255,107,53,0.5); outline-offset: 2px; }
 .reglage-danger { margin-top: 14px; color: #e53935; border-color: #f5c6c6; }

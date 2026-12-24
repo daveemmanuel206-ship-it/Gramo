@@ -348,7 +348,13 @@
             ctx.lineWidth = 4; ctx.strokeStyle = '#f1e6da'; ctx.stroke();
             const img = src ? await chargerImage(src) : null;
             ctx.textAlign = 'center'; ctx.fillStyle = '#2d2d2d';
-            if (img) ctx.drawImage(img, 148, y + 8, 84, 84);
+            if (img) {   // photo ronde (charte : pastilles à contour noir)
+                const cote = Math.min(img.width, img.height);
+                ctx.save(); ctx.beginPath(); ctx.arc(190, y + 50, 48, 0, Math.PI * 2); ctx.clip();
+                ctx.drawImage(img, (img.width - cote) / 2, (img.height - cote) / 2, cote, cote, 142, y + 2, 96, 96);
+                ctx.restore();
+                ctx.beginPath(); ctx.arc(190, y + 50, 48, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#1a1a1a'; ctx.stroke();
+            }
             else { ctx.font = '56px sans-serif'; ctx.fillText(EMOJI_CATEGORIE[p.cat] || '🍽️', 190, y + 70); }
             ctx.textAlign = 'left'; ctx.font = '800 40px Poppins, sans-serif';
             ctx.fillText((panier[id] > 1 ? panier[id] + ' × ' : '') + p.nom, 270, y + 64, 560);

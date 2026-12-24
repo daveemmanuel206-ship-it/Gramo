@@ -34,30 +34,30 @@ const EMOJI_CATEGORIE = { plats: '🍽️', monde: '🌍', boissons: '🥤', des
 
 const MENU = {
     combos: [
-        { id: 'combo-solo',   nom: 'Combo Solo',   desc: 'Alloco Signature + Bissap + Beignets', prix: 3000, kermones: 30, image: ['images/sticker-frites.png', 'images/sticker-bissap.png', 'images/sticker-beignets.png'], badge: 'Populaire' },
-        { id: 'combo-duo',    nom: 'Combo Duo',    desc: '2 Attiéké Royal + 2 boissons', prix: 6500, kermones: 60, image: ['images/sticker-poisson.png', 'images/cola.gif'], promo: 10 },
-        { id: 'combo-street', nom: 'Combo Street', desc: 'Burger + frites + cola', prix: 4000, kermones: 40, image: ['images/burger.gif', 'images/sticker-frites.png', 'images/cola.gif'] },
-        { id: 'combo-famille',nom: 'Combo Famille',desc: '4 plats au choix + 4 boissons + 2 desserts', prix: 14000, kermones: 140, image: ['images/pizzaslice.gif', 'images/hotdog.gif', 'images/strawberryshortcake.gif'], badge: 'Nouveau' },
-        { id: 'mini-burgers', nom: 'Mini Burgers Maxi Cheese', desc: '6 mini burgers street GRAMO à partager', prix: 5000, kermones: 50, image: 'images/burger.gif', photo: 'images/plats/mini-burgers.jpg', badge: 'Nouveau' },
+        { id: 'combo-solo',   nom: 'Combo Solo',   desc: 'Alloco Signature + Bissap + Beignets', prix: 3000, kermones: 30, image: ['images/plats/alloco.jpg', 'images/plats/bissap.jpg', 'images/plats/beignets.jpg'], badge: 'Populaire' },
+        { id: 'combo-duo',    nom: 'Combo Duo',    desc: '2 Attiéké Royal + 2 boissons', prix: 6500, kermones: 60, image: ['images/plats/attieke-royal.jpg', 'images/plats/cola.jpg'], promo: 10 },
+        { id: 'combo-street', nom: 'Combo Street', desc: 'Burger + frites + cola', prix: 4000, kermones: 40, image: ['images/plats/burger.jpg', 'images/plats/frites.jpg', 'images/plats/cola.jpg'] },
+        { id: 'combo-famille',nom: 'Combo Famille',desc: '4 plats au choix + 4 boissons + 2 desserts', prix: 14000, kermones: 140, image: ['images/plats/pizza.jpg', 'images/plats/hotdog.jpg', 'images/plats/fraisier.jpg'], badge: 'Nouveau' },
+        { id: 'mini-burgers', nom: 'Mini Burgers Maxi Cheese', desc: '6 mini burgers street GRAMO à partager', prix: 5000, kermones: 50, image: 'images/plats/mini-burgers.jpg', photo: 'images/plats/mini-burgers.jpg', badge: 'Nouveau' },
         { id: 'combo-vide-1', nom: null },
     ],
 
     plats: [
-        { id: 'alloco',        nom: 'Alloco Signature',      desc: 'Banane plantain frite, piment maison', prix: 1500, kermones: 15, image: 'images/sticker-frites.png', photo: 'images/plats/alloco.jpg', variantes: [
+        { id: 'alloco',        nom: 'Alloco Signature',      desc: 'Banane plantain frite, piment maison', prix: 1500, kermones: 15, image: 'images/plats/alloco.jpg', photo: 'images/plats/alloco.jpg', variantes: [
             { id: 'alloco-nature', nom: 'Nature', desc: 'Alloco et piment maison', prix: 1500, kermones: 15, photo: 'images/plats/alloco-nature.jpg' },
             { id: 'alloco-oeuf', nom: 'Avec œuf', desc: 'Alloco, œuf dur ou omelette', prix: 1800, kermones: 16 },
             { id: 'alloco-poisson', nom: 'Avec poisson frit', desc: 'Alloco et poisson frit', prix: 2500, kermones: 20 },
             { id: 'alloco-poulet', nom: 'Avec poulet', desc: 'Alloco et poulet braisé', prix: 3000, kermones: 24, photo: 'images/plats/alloco-poulet.jpg' },
         ] },
-        { id: 'brochettes',    nom: 'Brochettes Dream Loop', desc: 'Bœuf, poulet ou mouton, oignons, piment', prix: 2000, kermones: 20, image: 'images/sticker-brochettes.png', photo: 'images/plats/brochettes.jpg', promo: 15, variantes: [
+        { id: 'brochettes',    nom: 'Brochettes Dream Loop', desc: 'Bœuf, poulet ou mouton, oignons, piment', prix: 2000, kermones: 20, image: 'images/plats/brochettes.jpg', photo: 'images/plats/brochettes.jpg', promo: 15, variantes: [
             { id: 'brochettes-boeuf', nom: 'Bœuf', desc: 'Bœuf mariné, oignons, piment', prix: 2000, kermones: 20, photo: 'images/plats/brochettes-boeuf.jpg' },
             { id: 'brochettes-poulet', nom: 'Poulet', desc: 'Poulet mariné aux épices', prix: 2000, kermones: 20, photo: 'images/plats/brochettes-poulet.jpg' },
             { id: 'brochettes-mouton', nom: 'Mouton', desc: 'Mouton grillé au feu de bois', prix: 2500, kermones: 22, photo: 'images/plats/brochettes-mouton.jpg' },
             { id: 'brochettes-mixte', nom: 'Mixte', desc: 'Bœuf, poulet et mouton', prix: 2500, kermones: 22, photo: 'images/plats/brochettes-mixte.jpg' },
         ] },
-        { id: 'attieke-royal', nom: 'Attiéké Royal',         desc: 'Attiéké, poisson braisé, alloco, tomates-oignons', prix: 2500, kermones: 18, image: 'images/sticker-poisson.png', photo: 'images/plats/attieke-royal.jpg' },
-        { id: 'poisson-braise',nom: 'Poisson braisé + riz',  desc: 'Carpe braisée, riz parfumé', prix: 3000, kermones: 22, image: 'images/sticker-poisson2.png', photo: 'images/plats/poisson-braise.jpg' },
-        { id: 'garba',         nom: 'Garba',                 desc: 'Attiéké et thon frit, le classique', prix: 1000, kermones: 10, image: 'images/plat-garba.png', photo: 'images/plats/garba.jpg', badge: 'Classique', variantes: [
+        { id: 'attieke-royal', nom: 'Attiéké Royal',         desc: 'Attiéké, poisson braisé, alloco, tomates-oignons', prix: 2500, kermones: 18, image: 'images/plats/attieke-royal.jpg', photo: 'images/plats/attieke-royal.jpg' },
+        { id: 'poisson-braise',nom: 'Poisson braisé + riz',  desc: 'Carpe braisée, riz parfumé', prix: 3000, kermones: 22, image: 'images/plats/poisson-braise.jpg', photo: 'images/plats/poisson-braise.jpg' },
+        { id: 'garba',         nom: 'Garba',                 desc: 'Attiéké et thon frit, le classique', prix: 1000, kermones: 10, image: 'images/plats/garba.jpg', photo: 'images/plats/garba.jpg', badge: 'Classique', variantes: [
             { id: 'garba-classique', nom: 'Classique', desc: 'Attiéké et thon frit', prix: 1000, kermones: 10 },
             { id: 'garba-oeuf', nom: 'Avec œuf', desc: 'Garba et œuf dur', prix: 1200, kermones: 11 },
             { id: 'garba-alloco', nom: 'Avec alloco', desc: 'Garba et alloco', prix: 1500, kermones: 13 },
@@ -76,13 +76,13 @@ const MENU = {
         { id: 'riz-gras',      nom: 'Riz gras',              desc: 'Riz à la tomate et viande', prix: 2000, kermones: 18, image: null, photo: 'images/plats/riz-gras.jpg' },
         { id: 'thieb',         nom: 'Thiéboudienne',         desc: 'Riz au poisson à la sénégalaise', prix: 3000, kermones: 25, image: null },
         { id: 'tacos',         nom: 'Tacos Crevettes Bassam',desc: 'Crevettes grillées, sauce maison', prix: 3500, kermones: 25, image: null, photo: 'images/plats/tacos.jpg', promo: 20 },
-        { id: 'burger',        nom: 'GRAMO Burger',          desc: 'Classique, double cheese ou chicken', prix: 3000, kermones: 25, image: 'images/burger.gif', photo: 'images/plats/burger.jpg', variantes: [
+        { id: 'burger',        nom: 'GRAMO Burger',          desc: 'Classique, double cheese ou chicken', prix: 3000, kermones: 25, image: 'images/plats/burger.jpg', photo: 'images/plats/burger.jpg', variantes: [
             { id: 'burger-classique', nom: 'Classique', desc: 'Steak, cheddar, oignons caramélisés', prix: 3000, kermones: 25, photo: 'images/plats/burger-classique.jpg' },
             { id: 'burger-double', nom: 'Double cheese', desc: 'Deux steaks, double cheddar', prix: 4000, kermones: 32, photo: 'images/plats/burger-double.jpg' },
             { id: 'burger-chicken', nom: 'Chicken', desc: 'Poulet croustillant, salade, sauce maison', prix: 3000, kermones: 25, photo: 'images/plats/burger-chicken.jpg' },
         ] },
-        { id: 'hotdog',        nom: 'Hot-dog',               desc: 'Saucisse, oignons frits, moutarde', prix: 1500, kermones: 12, image: 'images/hotdog.gif', photo: 'images/plats/hotdog.jpg' },
-        { id: 'pizza',         nom: 'Part de pizza',         desc: 'Fromage, pepperoni, poulet ou thon', prix: 1500, kermones: 12, image: 'images/pizzaslice.gif', photo: 'images/plats/pizza.jpg', variantes: [
+        { id: 'hotdog',        nom: 'Hot-dog',               desc: 'Saucisse, oignons frits, moutarde', prix: 1500, kermones: 12, image: 'images/plats/hotdog.jpg', photo: 'images/plats/hotdog.jpg' },
+        { id: 'pizza',         nom: 'Part de pizza',         desc: 'Fromage, pepperoni, poulet ou thon', prix: 1500, kermones: 12, image: 'images/plats/pizza.jpg', photo: 'images/plats/pizza.jpg', variantes: [
             { id: 'pizza-poivrons', nom: 'Fromage-poivrons', desc: 'Mozzarella et poivrons', prix: 1500, kermones: 12, photo: 'images/plats/pizza-poivrons.jpg' },
             { id: 'pizza-pepperoni', nom: 'Pepperoni', desc: 'Pepperoni et mozzarella', prix: 1800, kermones: 14, photo: 'images/plats/pizza-pepperoni.jpg' },
             { id: 'pizza-poulet', nom: 'Poulet', desc: 'Poulet grillé, oignons', prix: 1800, kermones: 14 },
@@ -154,7 +154,7 @@ const MENU = {
     ],
 
     boissons: [
-        { id: 'bissap',      nom: 'Bissap', desc: 'Hibiscus maison : citron vert, menthe, gingembre…', prix: 500, kermones: 8, image: 'images/sticker-bissap.png', photo: 'images/plats/bissap.jpg', variantes: [
+        { id: 'bissap',      nom: 'Bissap', desc: 'Hibiscus maison : citron vert, menthe, gingembre…', prix: 500, kermones: 8, image: 'images/plats/bissap.jpg', photo: 'images/plats/bissap.jpg', variantes: [
             { id: 'bissap-citron', nom: 'Citron vert', desc: 'Le classique bien frais', prix: 500, kermones: 8, photo: 'images/plats/bissap-citron.jpg' },
             { id: 'bissap-menthe', nom: 'Menthe', desc: 'Bissap à la menthe fraîche', prix: 500, kermones: 8, photo: 'images/plats/bissap-menthe.jpg' },
             { id: 'bissap-gingembre', nom: 'Gingembre', desc: 'Bissap relevé au gingembre', prix: 600, kermones: 8, photo: 'images/plats/bissap-gingembre.jpg' },
@@ -163,7 +163,7 @@ const MENU = {
         { id: 'gnamakoudji', nom: 'Gnamakoudji',        desc: 'Jus de gingembre bien frais', prix: 500, kermones: 6, image: null, photo: 'images/plats/gnamakoudji.jpg', badge: 'Épicé' },
         { id: 'jus-baobab',  nom: 'Jus de bouye',       desc: 'Pain de singe (baobab)', prix: 700, kermones: 7, image: null, photo: 'images/plats/jus-baobab.jpg' },
         { id: 'jus-passion', nom: 'Jus de passion',     desc: 'Fruit de la passion pressé', prix: 700, kermones: 7, image: null, photo: 'images/plats/jus-passion.jpg', promo: 20 },
-        { id: 'cola',        nom: 'Pepsi',              desc: 'Bouteille 30 cl, bien frais', prix: 500, kermones: 5, image: 'images/cola.gif', photo: 'images/plats/cola.jpg' },
+        { id: 'cola',        nom: 'Pepsi',              desc: 'Bouteille 30 cl, bien frais', prix: 500, kermones: 5, image: 'images/plats/cola.jpg', photo: 'images/plats/cola.jpg' },
         { id: 'canette',     nom: 'Fanta orange',       desc: 'Bouteille 30 cl, bien frais', prix: 500, kermones: 5, image: null, photo: 'images/plats/canette.jpg' },
         { id: 'bubble-tea',  nom: 'Bubble tea',         desc: 'Thé au lait, taro, mangue… perles de tapioca', prix: 2000, kermones: 14, image: null, photo: 'images/plats/bubble-tea.jpg', variantes: [
             { id: 'bubble-tea-lait', nom: 'Thé au lait', desc: 'Le classique, perles de tapioca', prix: 2000, kermones: 14, photo: 'images/plats/bubble-tea-lait.jpg' },
@@ -199,8 +199,8 @@ const MENU = {
     ],
 
     desserts: [
-        { id: 'beignets',      nom: 'Beignets maison',    desc: 'Les « gbofloto », chauds et sucrés', prix: 500, kermones: 10, image: 'images/sticker-beignets.png', photo: 'images/plats/beignets.jpg' },
-        { id: 'donut',         nom: 'Donut glacé',        desc: 'Nutella, cookies, caramel… glaçage au choix', prix: 800, kermones: 8, image: 'images/donut.gif', photo: 'images/plats/donut.jpg', variantes: [
+        { id: 'beignets',      nom: 'Beignets maison',    desc: 'Les « gbofloto », chauds et sucrés', prix: 500, kermones: 10, image: 'images/plats/beignets.jpg', photo: 'images/plats/beignets.jpg' },
+        { id: 'donut',         nom: 'Donut glacé',        desc: 'Nutella, cookies, caramel… glaçage au choix', prix: 800, kermones: 8, image: 'images/plats/donut.jpg', photo: 'images/plats/donut.jpg', variantes: [
             { id: 'donut-sucre', nom: 'Sucre glace', desc: 'Le classique tout doux', prix: 800, kermones: 8, photo: 'images/plats/donut-sucre.jpg' },
             { id: 'donut-chocolat', nom: 'Chocolat', desc: 'Glaçage chocolat noir', prix: 800, kermones: 8, photo: 'images/plats/donut-chocolat.jpg' },
             { id: 'donut-fraise', nom: 'Fraise', desc: 'Glaçage rose et vermicelles', prix: 800, kermones: 8, photo: 'images/plats/donut-fraise.jpg' },
@@ -208,7 +208,7 @@ const MENU = {
             { id: 'donut-nutella', nom: 'Nutella', desc: 'Fourré et nappé de Nutella', prix: 1000, kermones: 10, photo: 'images/plats/donut-nutella.jpg' },
             { id: 'donut-cookies', nom: 'Cookies & cream', desc: 'Crème vanille et biscuits cacao', prix: 1000, kermones: 10, photo: 'images/plats/donut-cookies.jpg' },
         ] },
-        { id: 'fraisier',      nom: 'Fraisier',           desc: 'Génoise, crème et fraises', prix: 1500, kermones: 12, image: 'images/strawberryshortcake.gif', photo: 'images/plats/fraisier.jpg', promo: 25 },
+        { id: 'fraisier',      nom: 'Fraisier',           desc: 'Génoise, crème et fraises', prix: 1500, kermones: 12, image: 'images/plats/fraisier.jpg', photo: 'images/plats/fraisier.jpg', promo: 25 },
         { id: 'degue',         nom: 'Dêguê',              desc: 'Mil et yaourt sucré', prix: 700, kermones: 7, image: null, photo: 'images/plats/degue.jpg' },
         { id: 'gateau-coco',   nom: 'Gâteau coco',        desc: 'Noix de coco râpée', prix: 500, kermones: 5, image: null, photo: 'images/plats/gateau-coco.jpg' },
         { id: 'glace-coco',    nom: 'Glace artisanale',         desc: 'Coco, vanille, chocolat, mangue ou fraise', prix: 1000, kermones: 8, image: null, photo: 'images/plats/glace-coco.jpg', variantes: [

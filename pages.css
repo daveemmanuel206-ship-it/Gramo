@@ -183,7 +183,7 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .mq-aucun, .mq-aide { padding: 18px; color: #8a7f74; text-align: center; list-style: none; }
 .mq-mini { position: relative; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; overflow: visible; }
 .mq-mini svg { width: 100%; height: 100%; border-radius: 50%; background: #ffe9d6; }
-.mq-mini.present::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: #00c853; box-shadow: 0 0 0 2px #fff; }
+.mq-mini.present::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: #00D166; box-shadow: 0 0 0 2px #fff; }
 
 /* ----- Conversation ----- */
 .mq-conv {
@@ -551,7 +551,7 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .tk-bulle span { transition: transform .3s, opacity .3s; }
 .tk-bulle span.ok { opacity: .35; transform: scale(.75); filter: grayscale(1); }
 .tk-jauge { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 4px; border-radius: 4px; background: #eee; overflow: hidden; }
-.tk-jauge::after { content: ''; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--patience)); background: #00c853; border-radius: 4px; }
+.tk-jauge::after { content: ''; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--patience)); background: #00D166; border-radius: 4px; }
 .tk-client.presse .tk-jauge::after { background: #ff3b5c; }
 .tk-client.presse .tk-bulle { animation: secoue 1s ease-in-out infinite; }
 .tk-flotte { position: absolute; z-index: 5; left: 50%; bottom: 100%; white-space: nowrap; font-weight: 900; font-size: 15px; color: #00a86b; text-shadow: 0 2px 0 #fff, 0 0 8px #fff; animation: flotteMonte 1s ease-out forwards; }
@@ -599,7 +599,7 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .tk-onglets button { flex: 1; padding: 10px 6px; border: none; border-radius: 14px; background: #fff6ec; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
 .tk-etoiles { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
 .tk-etoiles span { font-size: 54px; color: #e6dccf; animation: etoile .5s cubic-bezier(.2,1.6,.4,1) backwards; animation-delay: calc(.3s + var(--i) * .25s); }
-.tk-etoiles span.on { color: #ffc400; text-shadow: 0 0 18px rgba(255, 196, 0, .6); }
+.tk-etoiles span.on { color: #FFD600; text-shadow: 0 0 18px rgba(255, 196, 0, .6); }
 @keyframes etoile { from { transform: scale(0) rotate(-90deg); } }
 .tk-record { margin: 0; font-weight: 800; color: #b8860b; animation: pastillePulse 1s ease-in-out infinite; }
 .tk-stats { display: flex; justify-content: center; gap: 10px; list-style: none; margin: 12px 0; padding: 0; }
@@ -809,15 +809,15 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
 .cpt-assiette .plat-trio { scale: .8; }   /* « scale » et pas « transform » : le flottement utilise transform */
 .cpt-nom { font-size: 14px; line-height: 1.2; text-align: center; }
 .cpt-prix { font-size: 13px; font-weight: 700; color: #ff6b35; }
-.cpt-prix em { font-style: normal; color: #00a352; }
+.cpt-prix em { font-style: normal; color: #00a86b; }
 .cpt-plus { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #ff6b35; color: #fff; font-size: 22px; font-weight: 800; border: 2px solid #2d2d2d; }
 .cpt-promo { position: absolute; top: 10px; left: 10px; background: #e53935; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
-.cpt-qte { position: absolute; top: -8px; left: 50%; translate: -50% 0; min-width: 26px; height: 26px; padding: 0 7px; display: grid; place-items: center; border-radius: 999px; background: #00c853; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #2d2d2d; animation: cpt-pop .3s cubic-bezier(.34, 1.56, .64, 1); }
+.cpt-qte { position: absolute; top: -8px; left: 50%; translate: -50% 0; min-width: 26px; height: 26px; padding: 0 7px; display: grid; place-items: center; border-radius: 999px; background: #00D166; color: #fff; font-weight: 800; font-size: 13px; border: 2px solid #2d2d2d; animation: cpt-pop .3s cubic-bezier(.34, 1.56, .64, 1); }
 .cpt-qte[hidden] { display: none; }
 .cpt-info { position: absolute; bottom: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #c9b9a8; background: #fff; color: #8a7a6a; font: italic 700 13px Georgia, serif; cursor: pointer; }
 .cpt-plat.ferme .cpt-servir { opacity: .55; cursor: not-allowed; }
 .cpt-plat.ferme .cpt-plus { background: #8a8a8a; font-size: 15px; }
-.cpt-gain { position: absolute; top: 20px; left: 50%; translate: -50% 0; pointer-events: none; font-weight: 800; color: #00a352; font-size: 15px; text-shadow: 0 2px 0 #fff; animation: cpt-gain 1s ease-out forwards; }
+.cpt-gain { position: absolute; top: 20px; left: 50%; translate: -50% 0; pointer-events: none; font-weight: 800; color: #00a86b; font-size: 15px; text-shadow: 0 2px 0 #fff; animation: cpt-gain 1s ease-out forwards; }
 @keyframes cpt-gain { to { transform: translateY(-46px); opacity: 0; } }
 @keyframes cpt-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
 
@@ -870,7 +870,7 @@ header .btn-chat + .btn-lieu { margin-left: 8px; }
     .cpt-plateau-vide { padding: 4px 0; border: 0; text-align: left; font-size: 13px; }
     .cpt-ligne { padding: 0; background: none; position: relative; flex-shrink: 0; }
     .cpt-ligne-nom, .cpt-ligne-qte button { display: none; }
-    .cpt-ligne-qte b { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: #00c853; font-size: 11px; }
+    .cpt-ligne-qte b { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: #00D166; font-size: 11px; }
     .cpt-mini { width: 34px; height: 34px; }
     .cpt-mini img { width: 28px; height: 28px; }
     .cpt-addition { grid-area: addition; grid-template-columns: auto auto 1fr; gap: 8px; padding-top: 0; border: 0; }
