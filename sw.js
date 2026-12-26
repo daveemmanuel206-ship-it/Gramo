@@ -1,5 +1,5 @@
 // Service Worker GRAMO — permet l'installation (icône sur l'écran) et l'utilisation hors connexion
-const CACHE_NAME = 'gramo-v104';
+const CACHE_NAME = 'gramo-v108';
 const ASSETS = [
     './',
     './index.html',
@@ -156,6 +156,8 @@ const ASSETS = [
     './js/comptoir.js',
     './js/effets.js',
     './effets.css',
+    './noel.css',
+    './js/noel.js',
     './js/natif.js',
     './js/config.js',
     './js/serveur.js',
@@ -205,12 +207,25 @@ const ASSETS = [
 // Bibliothèques venues d'autres sites, gardées aussi pour le hors-ligne (Supabase, QR code)
 const CDN = ['https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/'];
 
+// Réseau capricieux : on attend un peu avant de retenter
+function attendre(ms) { return new Promise(function(ok) { setTimeout(ok, ms); }); }
+
 self.addEventListener('install', function(event) {
     // Fichier par fichier : si un seul manque, les autres sont quand même gardés
-    // (cache.addAll échoue en bloc au moindre fichier manquant)
+    // (cache.addAll échoue en bloc au moindre fichier manquant).
+    // Et 6 à la fois : demander les 200 d'un coup fait refuser une partie des téléchargements.
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
-            return Promise.all(ASSETS.map(function(f) { return cache.add(f).catch(function() {}); }));
+            const file = ASSETS.slice();
+            function suivant() {
+                const f = file.shift();
+                if (!f) return Promise.resolve();
+                return cache.add(f)
+                    .catch(function() { return attendre(1500).then(function() { return cache.add(f); }); })
+                    .catch(function() {})
+                    .then(suivant);
+            }
+            return Promise.all([1, 2, 3, 4, 5, 6].map(suivant));
         })
     );
     self.skipWaiting();
@@ -236,7 +251,10 @@ function secours(request) {
     }).then(function(r) {
         if (r) return r;
         if (request.mode === 'navigate') return caches.match('./index.html', { ignoreSearch: true });
-        return new Response('', { status: 504, statusText: 'Hors connexion' });
+        // Pas de copie gardée : un 2e essai avant d'abandonner (sinon un script manquant casserait l'appli)
+        return attendre(400).then(function() { return fetch(request.url); }).catch(function() {
+            return new Response('', { status: 504, statusText: 'Hors connexion' });
+        });
     });
 }
 

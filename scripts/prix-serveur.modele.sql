@@ -7,7 +7,7 @@
 -- Avant : l'appli envoyait le total et les Kermones, et la base les croyait.
 -- Maintenant : l'appli envoie seulement QUELS plats et COMBIEN ; la base
 -- retrouve les prix, ajoute la livraison, applique le code promo et les
--- récompenses (plafonnées), puis calcule les Kermones.
+-- récompenses que LA BASE a elle-même données (roue, fidélité), puis calcule les Kermones.
 -- ══════════════════════════════════════════════════════════════
 
 -- 1. La carte des prix (copie de js/menu-data.js, promos déjà appliquées)
@@ -18,17 +18,148 @@ create table if not exists public.plats (
     prix      integer not null check (prix >= 0),
     kermones  integer not null default 0 check (kermones >= 0)
 );
+alter table public.plats add column if not exists disponible_le date;   -- plat de saison : pas commandable avant ce jour
 alter table public.plats enable row level security;
 -- Personne ne lit ni ne modifie cette table depuis l'appli : seule la fonction ci-dessous s'en sert.
 revoke all on public.plats from anon, authenticated;
 
-insert into public.plats (id, nom, categorie, prix, kermones) values
+insert into public.plats (id, nom, categorie, prix, kermones, disponible_le) values
 -- {{PLATS}}
 on conflict (id) do update
     set nom = excluded.nom, categorie = excluded.categorie,
-        prix = excluded.prix, kermones = excluded.kermones;
+        prix = excluded.prix, kermones = excluded.kermones,
+        disponible_le = excluded.disponible_le;
 
--- 2. Toutes les anciennes versions de la fonction disparaissent (quelle que soit leur liste d'arguments),
+-- 2. Les récompenses : c'est la base qui tire la roue et qui compte les tampons.
+--    L'appli peut seulement LIRE les siennes et demander à en utiliser une.
+create table if not exists public.recompenses (
+    id          bigint generated always as identity primary key,
+    client_id   uuid not null references public.profiles on delete cascade,
+    type        text not null check (type in ('boisson', 'dessert', 'repas')),
+    origine     text not null check (origine in ('roue', 'fidelite')),
+    commande_id bigint references public.commandes on delete set null,   -- vide = pas encore utilisée
+    created_at  timestamptz not null default now()
+);
+create index if not exists recompenses_client on public.recompenses (client_id);
+create table if not exists public.tours_roue (
+    id        bigint generated always as identity primary key,
+    client_id uuid not null references public.profiles on delete cascade,
+    jour      date not null default (now() at time zone 'utc')::date,    -- Abidjan = heure UTC
+    bonus     boolean not null default false,
+    defi      text not null,
+    termine   boolean not null default false
+);
+create index if not exists tours_roue_client on public.tours_roue (client_id, jour);
+alter table public.recompenses enable row level security;
+alter table public.tours_roue  enable row level security;
+revoke all on public.recompenses, public.tours_roue from anon, authenticated;
+
+-- Une récompense est libre si elle n'a jamais servi, ou si la commande où elle a servi est annulée
+create or replace function public.recompense_libre(p_commande bigint)
+returns boolean language sql stable security definer set search_path = '' as $$
+    select p_commande is null
+        or exists (select 1 from public.commandes c where c.id = p_commande and c.statut = 'annulee')
+$$;
+
+-- Carte de fidélité : 1 tampon par article d'une commande LIVRÉE, 10 tampons = 1 repas offert
+create or replace function public.tampons_gagnes(p_client uuid)
+returns integer language sql stable security definer set search_path = '' as $$
+    select coalesce(sum((x ->> 'quantite')::integer), 0)::integer
+    from public.commandes c, jsonb_array_elements(c.articles) x
+    where c.client_id = p_client and c.statut = 'livree'
+$$;
+create or replace function public.repas_fidelite(p_client uuid)
+returns integer language sql stable security definer set search_path = '' as $$
+    select greatest(0, public.tampons_gagnes(p_client) / 10 - (
+        select count(*) from public.recompenses r
+        where r.client_id = p_client and r.origine = 'fidelite' and not public.recompense_libre(r.commande_id)
+    ))::integer
+$$;
+
+-- Tours gratuits du jour : 3, plus 1 par case « Rejoue »
+create or replace function public.tours_gratuits(p_client uuid)
+returns integer language sql stable security definer set search_path = '' as $$
+    select greatest(0, 3 + count(*) filter (where t.defi = 'Rejoue') - count(*) filter (where not t.bonus))::integer
+    from public.tours_roue t
+    where t.client_id = p_client and t.jour = (now() at time zone 'utc')::date
+$$;
+
+-- Ce que l'appli affiche : coupons, repas offerts, tampons, tours restants
+create or replace function public.mes_recompenses()
+returns jsonb language sql stable security definer set search_path = '' as $$
+    select jsonb_build_object(
+        'coupons', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'type', r.type, 'date', r.created_at) order by r.id desc)
+                             from public.recompenses r
+                             where r.client_id = auth.uid() and r.type <> 'repas' and public.recompense_libre(r.commande_id)), '[]'::jsonb),
+        'repas', public.repas_fidelite(auth.uid())
+                 + (select count(*) from public.recompenses r
+                    where r.client_id = auth.uid() and r.type = 'repas' and r.origine = 'roue' and public.recompense_libre(r.commande_id)),
+        'tampons', public.tampons_gagnes(auth.uid()) % 10,
+        'tours', public.tours_gratuits(auth.uid()))
+$$;
+
+-- La roue : le tirage se fait ICI (mêmes cases et mêmes poids que DEFIS dans js/roue.js)
+create or replace function public.tourner_roue(p_bonus boolean default false)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+    moi    uuid := auth.uid();
+    noms   text[]    := array[-- {{ROUE_NOMS}}
+    ];
+    poids  integer[] := array[-- {{ROUE_POIDS}}
+    ];
+    tirage double precision;
+    choix  text;
+    num    bigint;
+begin
+    if moi is null then raise exception 'Connecte-toi pour tourner la roue'; end if;
+    perform 1 from public.profiles pr where pr.id = moi for update;   -- un seul tour à la fois
+    if p_bonus then
+        if (select count(*) from public.tours_roue t where t.client_id = moi and t.bonus
+              and t.jour = (now() at time zone 'utc')::date) >= 3 then
+            raise exception 'Tu as déjà pris tes 3 tours bonus aujourd''hui. Reviens demain !';
+        end if;
+    elsif public.tours_gratuits(moi) < 1 then
+        raise exception 'Plus de tours gratuits aujourd''hui. Reviens demain !';
+    end if;
+
+    tirage := random() * (select sum(x) from unnest(poids) x);
+    for i in 1 .. array_length(noms, 1) loop
+        choix := noms[i];
+        tirage := tirage - poids[i];
+        exit when tirage < 0;
+    end loop;
+
+    insert into public.tours_roue (client_id, bonus, defi) values (moi, p_bonus, choix) returning id into num;
+    if choix = 'JACKPOT' then
+        insert into public.recompenses (client_id, type, origine) values (moi, 'repas', 'roue');
+    end if;
+    return jsonb_build_object('tour', num, 'defi', choix);
+end $$;
+
+-- « Défi réussi » : le coupon n'existe que si la roue est vraiment tombée dessus, et une seule fois
+create or replace function public.valider_defi(p_tour bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+    choix text;
+    lot   text;
+begin
+    update public.tours_roue t set termine = true
+    where t.id = p_tour and t.client_id = auth.uid() and not t.termine
+      and t.jour >= (now() at time zone 'utc')::date - 1
+    returning t.defi into choix;
+    if choix is null then raise exception 'Ce défi est déjà terminé'; end if;
+    lot := case choix when 'Piment' then 'boisson' when 'Blind' then 'boisson' when 'Speed' then 'dessert' end;
+    if lot is not null then
+        insert into public.recompenses (client_id, type, origine) values (auth.uid(), lot, 'roue');
+    end if;
+end $$;
+
+revoke all on function public.recompense_libre(bigint), public.tampons_gagnes(uuid), public.repas_fidelite(uuid),
+    public.tours_gratuits(uuid), public.mes_recompenses(), public.tourner_roue(boolean), public.valider_defi(bigint)
+    from public, anon, authenticated;
+grant execute on function public.mes_recompenses(), public.tourner_roue(boolean), public.valider_defi(bigint) to authenticated;
+
+-- 3. Toutes les anciennes versions de la fonction disparaissent (quelle que soit leur liste d'arguments),
 --    pour qu'il n'en reste qu'une : sinon Postgres répond « function name is not unique ».
 do $$
 declare f regprocedure;
@@ -40,18 +171,20 @@ begin
     end loop;
 end $$;
 
--- 3. La nouvelle : p_articles = [{ "id": "alloco", "quantite": 2 }, ...]
+-- 4. La nouvelle : p_articles = [{ "id": "alloco", "quantite": 2 }, ...]
 create or replace function public.passer_commande(
     p_articles     jsonb,
     p_mode         text,
     p_code         text    default null,   -- code promo tapé (revérifié ici)
-    p_recompenses  integer default 0,      -- coupon de la roue + repas offert (plafonnés ici)
+    p_recompenses  integer default 0,      -- IGNORÉ (gardé pour les anciennes versions de l'appli)
     p_camion       text    default null,
     p_moyen        text    default null,
     p_reference    text    default null,
     p_note         text    default null,
     p_adresse      text    default null,
-    p_telephone    text    default null
+    p_telephone    text    default null,
+    p_coupon       bigint  default null,   -- numéro du coupon de la roue à utiliser
+    p_repas        boolean default false   -- utiliser un repas offert
 ) returns table (numero bigint, total integer, kermones integer)
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -62,10 +195,13 @@ declare
     detail       jsonb := '[]'::jsonb;
     sous_total   integer := 0;
     gain         integer := 0;
-    max_coupon   integer := 0;   -- la boisson ou le dessert le plus cher du panier
+    min_boisson  integer;        -- la boisson la moins chère du panier
+    min_dessert  integer;        -- le dessert le moins cher du panier
     max_repas    integer := 0;   -- le plat ou combo le plus cher du panier
     remise_code  integer := 0;
-    recompenses  integer;
+    recompenses  integer := 0;
+    lot          text;           -- type du coupon
+    repas_id     bigint;         -- repas gagné à la roue ; vide = carte de fidélité
     frais        integer := 0;
     a_paye       integer;
     premiere     boolean;
@@ -82,16 +218,31 @@ begin
         raise exception 'Adresse de livraison manquante';
     end if;
 
+    -- Une seule commande à la fois par client (pas deux fois la même récompense)
+    perform 1 from public.profiles pr where pr.id = moi for update;
+
+    -- Même référence déjà reçue (réseau coupé juste après l'envoi) : on renvoie la commande, sans la doubler
+    if p_reference is not null then
+        return query select c.id, c.total, c.kermones from public.commandes c
+                     where c.client_id = moi and c.reference = left(p_reference, 40)
+                       and c.created_at > now() - interval '1 hour' limit 1;
+        if found then return; end if;
+    end if;
+
     -- Chaque article : le prix vient de la table, jamais de l'appli
     for a in select * from jsonb_array_elements(p_articles) loop
         select * into p from public.plats where id = a ->> 'id';
         if not found then raise exception 'Plat inconnu : %', coalesce(a ->> 'id', '?'); end if;
+        if p.disponible_le > (now() at time zone 'utc')::date then
+            raise exception '% arrive le %', p.nom, to_char(p.disponible_le, 'DD/MM/YYYY');
+        end if;
         q := coalesce((a ->> 'quantite')::integer, 0);
         if q < 1 or q > 20 then raise exception 'Quantité invalide pour %', p.nom; end if;
 
         sous_total := sous_total + p.prix * q;
         gain := gain + p.kermones * q;
-        if p.categorie in ('boissons', 'desserts') then max_coupon := greatest(max_coupon, p.prix); end if;
+        if p.categorie = 'boissons' then min_boisson := least(min_boisson, p.prix); end if;
+        if p.categorie = 'desserts' then min_dessert := least(min_dessert, p.prix); end if;
         if p.categorie in ('plats', 'combos') then max_repas := greatest(max_repas, least(3500, p.prix)); end if;
         detail := detail || jsonb_build_object('id', p.id, 'nom', p.nom, 'quantite', q, 'prix', p.prix * q);
     end loop;
@@ -104,8 +255,25 @@ begin
         when code = 'GRAMO20'   and premiere   then round(sous_total * 0.2 / 50) * 50
         else 0 end;
 
-    -- Récompenses (coupon de la roue, repas offert) : au plus 1 boisson/dessert + 1 repas
-    recompenses := least(greatest(coalesce(p_recompenses, 0), 0), max_coupon + max_repas);
+    -- Coupon de la roue : il doit exister, être à ce client et ne pas avoir servi
+    if p_coupon is not null then
+        select r.type into lot from public.recompenses r
+        where r.id = p_coupon and r.client_id = moi and r.type <> 'repas' and public.recompense_libre(r.commande_id);
+        if lot is null then raise exception 'Ce coupon n''est plus valable'; end if;
+        recompenses := coalesce(case lot when 'boisson' then min_boisson else min_dessert end, 0);
+        if recompenses = 0 then raise exception 'Ce coupon ne va avec aucun article du panier'; end if;
+    end if;
+    -- Repas offert : gagné à la roue d'abord, sinon carte de fidélité pleine
+    if p_repas then
+        if max_repas = 0 then raise exception 'Ajoute un plat pour utiliser ton repas offert'; end if;
+        select r.id into repas_id from public.recompenses r
+        where r.client_id = moi and r.type = 'repas' and r.origine = 'roue' and public.recompense_libre(r.commande_id)
+        order by r.id limit 1;
+        if repas_id is null and public.repas_fidelite(moi) < 1 then
+            raise exception 'Tu n''as pas de repas offert disponible';
+        end if;
+        recompenses := recompenses + max_repas;
+    end if;
 
     if p_mode = 'livraison' and sous_total < 10000 then frais := 500; end if;
     a_paye := greatest(0, sous_total - remise_code - recompenses + frais);
@@ -117,6 +285,16 @@ begin
     from public.profiles pr where pr.id = moi
     returning id into num;
 
+    -- Les récompenses utilisées sont rattachées à la commande
+    if p_coupon is not null then
+        update public.recompenses r set commande_id = num where r.id = p_coupon;
+    end if;
+    if p_repas and repas_id is not null then
+        update public.recompenses r set commande_id = num where r.id = repas_id;
+    elsif p_repas then
+        insert into public.recompenses (client_id, type, origine, commande_id) values (moi, 'repas', 'fidelite', num);
+    end if;
+
     if p_mode = 'livraison' then
         insert into public.livraisons (commande_id, adresse, telephone)
         values (num, left(trim(p_adresse), 200), nullif(left(trim(p_telephone), 20), ''));
@@ -126,8 +304,8 @@ begin
     return query select num, a_paye, gain;
 end $$;
 
-revoke all on function public.passer_commande(jsonb, text, text, integer, text, text, text, text, text, text) from public, anon;
-grant execute on function public.passer_commande(jsonb, text, text, integer, text, text, text, text, text, text) to authenticated;
+revoke all on function public.passer_commande(jsonb, text, text, integer, text, text, text, text, text, text, bigint, boolean) from public, anon;
+grant execute on function public.passer_commande(jsonb, text, text, integer, text, text, text, text, text, text, bigint, boolean) to authenticated;
 
--- 4. L'appli voit tout de suite la nouvelle fonction
+-- 5. L'appli voit tout de suite la nouvelle fonction
 notify pgrst, 'reload schema';

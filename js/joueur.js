@@ -68,7 +68,9 @@ function ajouterCommande(commande) {
     joueur.kermones += commande.kermones;
     joueur.commandes = (joueur.commandes || 0) + 1;
     joueur.repas += nbPlats;
-    joueur.tampons += nbPlats;
+    // En ligne, les tampons sont comptés par la base quand la commande est livrée
+    const tamponsEnLigne = typeof SERVEUR !== 'undefined' && SERVEUR.recompensesEnLigne;
+    if (!tamponsEnLigne) joueur.tampons += nbPlats;
 
     // La plus récente en premier ; au-delà de 20, les plus anciennes sont oubliées
     joueur.historique.unshift({
@@ -79,7 +81,9 @@ function ajouterCommande(commande) {
         reference: commande.reference || null,
         mode: commande.mode || 'emporter',
         moyen: commande.moyen || null,
-        ids: commande.ids || null
+        ids: commande.ids || null,
+        numero: commande.numero || null,              // numéro dans la base : sert au vrai suivi
+        statut: commande.numero ? 'recue' : null
     });
     joueur.historique = joueur.historique.slice(0, HISTORIQUE_MAX);
 

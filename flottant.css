@@ -217,6 +217,7 @@
 @media (max-width: 900px) {
     .barre-onglets {
         left: 10px;
+        width: auto;   /* sinon « nav { width: 100% } » la fait dépasser à droite */
         right: 10px;
         bottom: calc(10px + env(safe-area-inset-bottom));
         padding: 6px;

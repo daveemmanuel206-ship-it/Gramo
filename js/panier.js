@@ -234,6 +234,7 @@ function payerPanier() {
     }
     erreur.textContent = '';
 
+    const coupon = c.remises.some(function(r) { return r.nom.indexOf('🎟️') === 0; });
     const cart = Object.assign({}, c.cart, {
         total: c.total, mode: options.mode, camion: options.truck, note: options.note,
         adresse: options.mode === 'livraison' ? (options.adresse || lireInfos().adresse || '').trim() : '',
@@ -241,13 +242,24 @@ function payerPanier() {
         // Le serveur recalcule tout : il lui faut le code tapé et le montant des récompenses (coupon, repas offert)
         code: c.remises.some(function(r) { return r.nom.indexOf('🏷️') === 0; }) ? options.code : '',
         recompenses: c.remises.filter(function(r) { return r.nom.indexOf('🏷️') !== 0; }).reduce(function(t, r) { return t + r.montant; }, 0),
+        coupon: coupon ? c.coupons[options.coupon].id || null : null,   // numéro du coupon dans la base
+        repas: c.remises.some(function(r) { return r.nom.indexOf('🎁') === 0; }),
     });   // détails lus par serveur.js pour envoyer la commande en cuisine
     if (c.total === 0) {   // tout est offert : pas besoin de payer
         cart.moyen = 'Offert';
-        cart.reference = 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-        commandePayee(cart);
-        showToast('🎁 Commande offerte validée ! +' + cart.kermones + ' Kermones');
-        allerA('profil');
+        cart.reference = referencePour(cart);
+        const bouton = panierEl.querySelector('[data-action="payer"]');
+        bouton.disabled = true;
+        bouton.textContent = 'Envoi en cuisine…';
+        commandePayee(cart).then(function() {
+            showToast('🎁 Commande offerte validée ! +' + cart.kermones + ' Kermones');
+            allerA('profil');
+        }).catch(function(err) {
+            renderPanier();
+            const zone = document.getElementById('panierErreur');
+            if (zone) zone.textContent = 'Commande non envoyée : ' + err.message + ' Ton panier est gardé.';
+            SERVEUR.chargerRecompenses();
+        });
         return;
     }
     const detail = c.lignes.map(function(l) { return { nom: l.plat.nom, quantite: l.quantite, prix: l.total }; })
@@ -255,6 +267,27 @@ function payerPanier() {
         .concat(c.frais ? [{ nom: '🛵 Livraison', prix: c.frais }] : []);
     ouvrirPaiement(cart, detail);
 }
+
+// Récompenses reçues de la base : elles remplacent celles du téléphone
+const NOMS_COUPONS = { boisson: 'Boisson offerte', dessert: 'Dessert offert' };
+document.addEventListener('serveur:recompenses', function(e) {
+    const r = e.detail;
+    const choisi = roue.coupons[options.coupon];
+    roue.coupons = r.coupons.map(function(x) { return { id: x.id, nom: NOMS_COUPONS[x.type], date: new Date(x.date).toLocaleDateString('fr-FR') }; });
+    options.coupon = choisi && choisi.id ? roue.coupons.findIndex(function(x) { return x.id === choisi.id; }) : -1;
+    if (!r.repas) options.repasOffert = false;
+    roue.tours = r.tours;
+    joueur.repasOfferts = r.repas;
+    joueur.tampons = r.tampons;
+    sauverOptions(); sauverRoue(); sauverJoueur(); renderJoueur();
+    if (typeof majRoue === 'function') majRoue();
+    if (ecranActuel === 'panier' && !panierEl.contains(document.activeElement)) {   // pas pendant la frappe
+        const message = (document.getElementById('panierErreur') || {}).textContent || '';
+        renderPanier();
+        const zone = document.getElementById('panierErreur');
+        if (zone) zone.textContent = message;   // redessiner ne doit pas effacer une erreur affichée
+    }
+});
 
 // Après un paiement réussi : on consomme le coupon / le repas offert / le code utilisés
 document.addEventListener('commande:payee', function() {

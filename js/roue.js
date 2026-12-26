@@ -120,6 +120,7 @@ if (wheelCanvas) {
     let clapet = 0;                // inclinaison de la flèche (elle "claque" à chaque case)
     let derniereCase = -1;
     let defiActuel = null;
+    let tourServeur = null;        // numéro du tour dans la base (null = tirage local)
 
     function eclaircir(hex, f) {
         const n = parseInt(hex.slice(1), 16);
@@ -279,16 +280,38 @@ if (wheelCanvas) {
     });
 
     // ── Lancer la roue ──
-    spinBtn.addEventListener('click', function() {
-        if (tourne) return;
+    spinBtn.addEventListener('click', async function() {
+        if (tourne || spinBtn.disabled) return;
+        const bonus = roue.tours <= 0;
+        if (bonus && joueur.kermones < PRIX_TOUR_BONUS) {
+            showToast('Plus de tours gratuits aujourd’hui. Reviens demain, ou gagne ' + PRIX_TOUR_BONUS + ' Kermones !');
+            return;
+        }
 
-        if (roue.tours > 0) {
-            roue.tours -= 1;
-        } else {
-            if (joueur.kermones < PRIX_TOUR_BONUS) {
-                showToast('Plus de tours gratuits aujourd’hui. Reviens demain, ou gagne ' + PRIX_TOUR_BONUS + ' Kermones !');
+        // Les lots (coupons, repas offert) valent de l'argent : c'est la BASE qui tire au sort,
+        // sinon on pourrait se les offrir en modifiant le téléphone.
+        let tire = null;
+        tourServeur = null;
+        if (SERVEUR.echec) { showToast('📴 La roue a besoin d’internet pour enregistrer tes gains.'); return; }
+        if (SERVEUR.actif) {
+            if (!exigerCompte('Crée ton compte pour tourner la roue 🎡')) return;
+            spinBtn.disabled = true;
+            const r = await SERVEUR.client.rpc('tourner_roue', { p_bonus: bonus });
+            spinBtn.disabled = false;
+            if (r.error && r.error.code !== 'PGRST202') {   // PGRST202 : fonction pas encore installée → tirage local
+                showToast('🎡 ' + SERVEUR.messageErreur(r.error));
+                SERVEUR.chargerRecompenses();
                 return;
             }
+            if (r.data) {
+                tourServeur = r.data.tour;
+                tire = DEFIS.find(function(d) { return d.court === r.data.defi; });
+            }
+        }
+
+        if (!bonus) {
+            roue.tours -= 1;
+        } else {
             ajouterKermones(-PRIX_TOUR_BONUS);
         }
 
@@ -303,7 +326,7 @@ if (wheelCanvas) {
 
         // 1) On tire le défi au sort (pondéré), 2) on calcule l'angle pour qu'il s'arrête dessus
         let tirage = Math.random() * POIDS_TOTAL;
-        const gagnant = DEFIS.find(function(d) { tirage -= d.poids; return tirage < 0; }) || DEFIS[0];
+        const gagnant = tire || DEFIS.find(function(d) { tirage -= d.poids; return tirage < 0; }) || DEFIS[0];
         const dansLaCase = gagnant.debut + (gagnant.fin - gagnant.debut) * (0.15 + Math.random() * 0.7);
         const depart = angle;
         const tours = MOINS_ANIM ? 1 : 6 + Math.floor(Math.random() * 3);
@@ -377,11 +400,12 @@ if (wheelCanvas) {
         confettis(d.niveau === 'rare' ? 180 : 70, d.couleur);
 
         if (d.gain.repas) {
-            ajouterRepasOffert();
+            if (tourServeur) SERVEUR.chargerRecompenses(); else ajouterRepasOffert();
             noterHistorique(d, true, 'Repas offert');
         }
         if (d.gain.rejoue) {
             roue.tours += 1;
+            if (tourServeur) SERVEUR.chargerRecompenses();
             noterHistorique(d, true, '+1 tour');
         }
     }
@@ -424,10 +448,14 @@ if (wheelCanvas) {
         }, 1000);
     });
 
-    document.getElementById('defiReussiBtn').addEventListener('click', function() {
+    document.getElementById('defiReussiBtn').addEventListener('click', async function() {
         const d = defiActuel;
         if (!d) return;
         defiActuel = null;   // évite de gagner deux fois
+        if (d.gain.coupon && tourServeur) {   // le coupon est créé par la base
+            const r = await SERVEUR.client.rpc('valider_defi', { p_tour: tourServeur });
+            if (r.error) { defiActuel = d; showToast('⚠️ Coupon pas encore enregistré : ' + SERVEUR.messageErreur(r.error)); return; }
+        }
         let message = '🔥 Défi réussi ! ';
         if (d.gain.kermones) {
             const n = Math.round(d.gain.kermones * bonusSerie());
@@ -436,8 +464,12 @@ if (wheelCanvas) {
             if (r.nouveauPalier) message += ' · 🏅 Palier ' + r.nouveauPalier + ' !';
             noterHistorique(d, true, '+' + n + ' K');
         } else if (d.gain.coupon) {
-            roue.coupons.unshift({ nom: d.gain.coupon, date: new Date().toLocaleDateString('fr-FR') });
-            roue.coupons = roue.coupons.slice(0, 8);
+            if (tourServeur) {
+                SERVEUR.chargerRecompenses();
+            } else {
+                roue.coupons.unshift({ nom: d.gain.coupon, date: new Date().toLocaleDateString('fr-FR') });
+                roue.coupons = roue.coupons.slice(0, 8);
+            }
             message += 'Coupon « ' + d.gain.coupon + ' » ajouté';
             noterHistorique(d, true, 'Coupon');
         }

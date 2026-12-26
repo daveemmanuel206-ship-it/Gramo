@@ -162,50 +162,9 @@ create trigger avant_maj_commande before update on public.commandes
     for each row execute function public.verifier_statut();
 
 -- ══════════════════════════════════════════════════════════════
--- Passer une commande (appelée par l'appli après le paiement)
--- Tout se fait d'un bloc : commande + adresse + Kermones.
+-- Passer une commande : la fonction passer_commande() est dans prix-serveur.sql
+-- (l'ancienne version, ici, croyait le total envoyé par le téléphone : supprimée).
 -- ══════════════════════════════════════════════════════════════
-create or replace function public.passer_commande(
-    p_articles  jsonb,
-    p_total     integer,
-    p_kermones  integer,
-    p_mode      text,
-    p_camion    text default null,
-    p_moyen     text default null,
-    p_reference text default null,
-    p_note      text default null,
-    p_adresse   text default null,
-    p_telepc'ersns bigint language plpgsql security definer set search_path = '' as $$
-declare
-    moi uuid := auth.uid();
-    num bigint;
-begin
-    if moi is null then raise exception 'Connecte-toi pour commander'; end if;
-    if jsonb_typeof(p_articles) <> 'array' or jsonb_array_length(p_articles) = 0 then
-        raise exception 'Panier vide';
-    end if;
-    if p_mode = 'livraison' and char_length(coalesce(trim(p_adresse), '')) < 5 then
-        raise exception 'Adresse de livraison manquante';
-    end if;
-
-    insert into public.commandes (client_id, client_pseudo, articles, total, kermones,
-                                  mode, camion, moyen, reference, note)
-    select moi, p.pseudo, p_articles, p_total, p_kermones,
-           p_mode, p_camion, p_moyen, p_reference, nullif(trim(p_note), '')
-    from public.profiles p where p.id = moi
-    returning id into num;
-
-    if p_mode = 'livraison' then
-        insert into public.livraisons (commande_id, adresse, telephone)
-        values (num, trim(p_adresse), nullif(trim(p_telephone), ''));
-    end if;
-
-    update public.profiles set kermones = kermones + p_kermones where id = moi;
-    return num;
-end $$;
-
-revoke all on function public.passer_commande(jsonb, integer, integer, text, text, text, text, text, text, text) from public, anon;
-grant execute on function public.passer_commande(jsonb, integer, integer, text, text, text, text, text, text, text) to authenticated;
 revoke all on function public.mon_role from public, anon;
 grant execute on function public.mon_role to authenticated;
 

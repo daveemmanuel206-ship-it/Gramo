@@ -9,10 +9,11 @@
     <link rel="preload" href="fonts/bungee-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css?v=1">
     <link rel="stylesheet" href="style.css?v=29">
-    <link rel="stylesheet" href="flottant.css?v=30">
+    <link rel="stylesheet" href="flottant.css?v=31">
     <link rel="stylesheet" href="jeux.css?v=2">
     <link rel="stylesheet" href="pages.css?v=17">
-    <link rel="stylesheet" href="effets.css?v=8">
+    <link rel="stylesheet" href="effets.css?v=9">
+    <link rel="stylesheet" href="noel.css?v=1">
     <script src="js/effets.js?v=4"></script>
 
     <!-- PWA : installation avec icône sur l'écran -->
@@ -175,9 +176,9 @@
             <!-- Étape 4 : échec -->
             <div class="paiement-etape pay-centre" data-etape="echec" hidden>
                 <div class="pay-ko" aria-hidden="true">!</div>
-                <h2>Paiement refusé</h2>
+                <h2 id="payEchecTitre">Paiement refusé</h2>
                 <p id="payEchecMsg"></p>
-                <p class="pay-aide">Ton panier est conservé, rien n’a été débité.</p>
+                <p class="pay-aide" id="payEchecAide">Ton panier est conservé, rien n’a été débité.</p>
                 <button type="button" class="btn-primary" data-action="reessayer">Réessayer</button>
             </div>
         </div>
@@ -194,6 +195,7 @@
         <a class="btn-panier" href="#/panier" data-ecran="panier" aria-label="Mon panier">🛒<span class="compte-panier" data-compte-panier hidden>0</span></a>
         <a href="#/chat" class="btn-lieu btn-chat" aria-label="Le Maquis : discuter avec tes amis" title="Le Maquis (chat)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/></svg><span class="pastille-chat" data-compte-chat hidden>0</span></a>
         <button type="button" class="btn-lieu" data-ouvrir-carte aria-label="Voir les food trucks sur la carte" title="Nos food trucks"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.4a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.5"/></svg></button>
+        <button type="button" class="btn-lieu btn-noel" id="btnNoel" aria-label="Mode Noël" hidden>🎄</button>
         <button class="btn-primary" id="joinBtn">Rejoindre</button>
     </header>
 
@@ -623,7 +625,7 @@
     <script src="js/hero-feu.js?v=4"></script>
     <script src="js/app.js?v=9"></script>
     <script src="js/navigation.js?v=5"></script>
-    <script src="js/joueur.js?v=12"></script>
+    <script src="js/joueur.js?v=13"></script>
     <script src="js/avatars.js?v=3"></script>
     <!-- Avatar v2 : moteur + pièces (l'ordre compte : le moteur d'abord) -->
     <script src="js/avatar/moteur.js?v=6"></script>
@@ -632,19 +634,19 @@
     <script src="js/avatar/pieces-cheveux.js?v=5"></script>
     <script src="js/avatar/pieces-tenues.js?v=5"></script>
     <script src="js/config.js?v=1"></script>
-    <script src="js/serveur.js?v=7"></script>
+    <script src="js/serveur.js?v=8"></script>
     <script src="js/createur.js?v=25"></script>
     <script src="js/avis.js?v=1"></script>
     <script src="js/accueil.js"></script>
     <script src="js/menu-data.js?v=36"></script>
-    <script src="js/menu.js?v=25"></script>
+    <script src="js/menu.js?v=26"></script>
     <script src="js/histoires.js?v=4"></script>
     <script src="js/fiche.js?v=9"></script>
     <!-- Générateur de QR code (librairie externe, version fixe) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="js/paiement.js?v=3"></script>
+    <script src="js/paiement.js?v=4"></script>
     <script src="js/fidelite.js"></script>
-    <script src="js/roue.js?v=12"></script>
+    <script src="js/roue.js?v=13"></script>
     <script src="js/jeux.js?v=1"></script>
     <script src="js/abonnements.js?v=3"></script>
     <script src="js/emojis.js?v=1"></script>
@@ -652,9 +654,10 @@
     <script src="js/truck.js?v=6"></script>
     <script src="js/classement.js"></script>
     <script src="js/carte.js?v=12"></script>
-    <script src="js/panier.js?v=9"></script>
+    <script src="js/panier.js?v=10"></script>
     <script src="js/flottant.js?v=12"></script>
     <script src="js/comptoir.js?v=5"></script>
-    <script src="js/profil.js?v=4"></script>
+    <script src="js/profil.js?v=6"></script>
+    <script src="js/noel.js?v=1"></script>
 </body>
 </html>

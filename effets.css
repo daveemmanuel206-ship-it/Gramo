@@ -92,7 +92,9 @@ html.nuit .tk-titre b { color: #fff; }
 html.nuit section.menu, html.nuit section.fidelite { background-color: #1a110b; }
 html.nuit .rubrique-titre, html.nuit .saison-pick { color: #f3e9df; }
 html.nuit .plat-vide h3, html.nuit .plat-vide .plat-desc { color: #cdbcab; }
-html.nuit .menu-tabs a { color: #d4c3b2; }
+html.nuit .menu-tabs { background: #1a110b; }
+html.nuit .menu-tabs a { background: #2e2118; color: #f3e9df; }
+html.nuit .menu-tabs a.active { background: #FFD600; color: #1a1a1a; }
 html.nuit #ecran-abonnements .abo-calcul .mot { color: #2d2d2d; }
 
 /* ---------- Blocs qui rebondissent à l'arrivée (js/effets.js) ---------- */

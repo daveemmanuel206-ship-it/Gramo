@@ -19,33 +19,82 @@ function idDuPlat(nom) {
 }
 
 // ── Suivi de la commande en cours ───────────────────────────────
-// Sans serveur, on SIMULE l'avancement à partir de l'heure de commande.
-const ETAPES_SUIVI = {
-    livraison: [['Reçue', 0], ['En cuisine', 1], ['En route 🛵', 9], ['Livrée', 20]],
-    emporter:  [['Reçue', 0], ['En cuisine', 1], ['Prête à récupérer', 10], ['Récupérée', 20]],
-    surplace:  [['Reçue', 0], ['En cuisine', 1], ['Servie à table', 10], ['Bon appétit !', 20]],
+// Avec le serveur : le VRAI statut, celui que la cuisine et le livreur font avancer.
+// Sans serveur (js/config.js vide) : on simule à partir de l'heure de commande.
+const SUIVI = {
+    livraison: [['recue', 'Reçue', 0], ['en_cuisine', 'En cuisine', 1], ['prete', 'Prête', 7], ['en_route', 'En route 🛵', 9], ['livree', 'Livrée', 20]],
+    emporter:  [['recue', 'Reçue', 0], ['en_cuisine', 'En cuisine', 1], ['prete', 'Prête à récupérer', 10], ['livree', 'Récupérée', 20]],
+    surplace:  [['recue', 'Reçue', 0], ['en_cuisine', 'En cuisine', 1], ['prete', 'Servie à table', 10], ['livree', 'Bon appétit !', 20]],
 };
+const INFOS_SUIVI = {
+    recue: 'La cuisine a reçu ta commande.',
+    en_cuisine: 'On prépare ta commande 🔥',
+    prete: 'Ta commande est prête !',
+    en_route: 'Ton livreur est en route 🛵',
+    livree: 'Merci pour ta commande !',
+    annulee: 'Cette commande a été annulée par la cuisine.',
+};
+function commandeFinie(cmd) { return cmd.statut === 'livree' || cmd.statut === 'annulee'; }
 
 function renderSuivi() {
     const zone = document.getElementById('profilSuivi');
     const cmd = joueur.historique[0];
     const minutes = cmd ? (Date.now() - new Date(cmd.date)) / 60000 : Infinity;
-    if (!cmd || minutes > 45) { zone.hidden = true; return; }
+    const reel = !!(cmd && cmd.numero);
+    // Une commande terminée s'efface après 45 min ; une commande en cours reste affichée (12 h au plus)
+    const limite = reel && !commandeFinie(cmd) ? 720 : 45;
+    if (!cmd || minutes > limite || (!reel && SERVEUR.actif)) { zone.hidden = true; return; }
 
-    const etapes = ETAPES_SUIVI[cmd.mode] || ETAPES_SUIVI.emporter;
+    const etapes = SUIVI[cmd.mode] || SUIVI.emporter;
     let actuelle = 0;
-    etapes.forEach(function(e, i) { if (minutes >= e[1]) actuelle = i; });
-    const fini = actuelle === etapes.length - 1;
-    const reste = fini ? 0 : Math.max(1, Math.round(etapes[etapes.length - 1][1] - minutes));
+    etapes.forEach(function(e, i) { if (reel ? e[0] === cmd.statut : minutes >= e[2]) actuelle = i; });
+    const annulee = cmd.statut === 'annulee';
+    const statut = annulee ? 'annulee' : etapes[actuelle][0];
+    const fini = annulee || actuelle === etapes.length - 1;
 
     zone.hidden = false;
-    zone.innerHTML = '<div class="suivi-titre"><h3>' + (fini ? '✅ Commande terminée' : '⏳ Commande en cours') + '</h3>' +
-        '<span>' + (cmd.reference || '') + '</span></div>' +
-        '<ol class="suivi-etapes">' + etapes.map(function(e, i) {
-            return '<li class="' + (i < actuelle ? 'faite' : i === actuelle ? 'en-cours' : '') + '"><span></span>' + e[0] + '</li>';
-        }).join('') + '</ol>' +
-        '<p class="suivi-info">' + (fini ? 'Merci pour ta commande !' : 'Encore environ ' + reste + ' min') + '</p>';
+    zone.innerHTML = '<div class="suivi-titre"><h3>' + (annulee ? '❌ Commande annulée' : fini ? '✅ Commande terminée' : '⏳ Commande en cours') + '</h3>' +
+        '<span>' + (reel ? 'n° ' + cmd.numero + ' · ' : '') + (cmd.reference || '') + '</span></div>' +
+        (annulee ? '' : '<ol class="suivi-etapes" style="grid-template-columns:repeat(' + etapes.length + ',1fr)">' + etapes.map(function(e, i) {
+            return '<li class="' + (i < actuelle || fini ? 'faite' : i === actuelle ? 'en-cours' : '') + '"><span></span>' + e[1] + '</li>';
+        }).join('') + '</ol>') +
+        '<p class="suivi-info">' + INFOS_SUIVI[statut] + '</p>';
 }
+
+// Demande à la base où en sont les commandes pas encore terminées
+async function actualiserSuivi() {
+    const enCours = joueur.historique.filter(function(c) { return c.numero && !commandeFinie(c); });
+    if (!enCours.length || !SERVEUR.actif || !SERVEUR.connecte()) return;
+    const r = await SERVEUR.client.from('commandes').select('id, statut').in('id', enCours.map(function(c) { return c.numero; }));
+    if (r.error) return;   // hors ligne : on garde le dernier statut connu
+    let livree = false, change = false;
+    r.data.forEach(function(ligne) {
+        // On relit l'historique : il a pu changer pendant la demande
+        const cmd = joueur.historique.find(function(c) { return c.numero === ligne.id; });
+        if (!cmd || cmd.statut === ligne.statut) return;
+        cmd.statut = ligne.statut;
+        change = true;
+        if (ligne.statut === 'livree') livree = true;
+        if (reglages.notifications && ligne.statut !== 'recue') showToast('🔔 Commande n° ' + ligne.id + ' : ' + INFOS_SUIVI[ligne.statut]);
+    });
+    if (!change) return;
+    sauverJoueur();
+    renderSuivi();
+    if (livree) SERVEUR.chargerRecompenses();   // les tampons de la carte arrivent à la livraison
+}
+
+// Temps réel : la base prévient dès que la cuisine ou le livreur change le statut
+let canalSuivi = null, canalClient = null;
+document.addEventListener('serveur:profil', function() {
+    actualiserSuivi();
+    if (canalClient === SERVEUR.utilisateur.id) return;
+    if (canalSuivi) SERVEUR.client.removeChannel(canalSuivi);
+    canalClient = SERVEUR.utilisateur.id;
+    canalSuivi = SERVEUR.client.channel('mes-commandes')
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'commandes', filter: 'client_id=eq.' + canalClient }, actualiserSuivi)
+        .subscribe();
+});
+document.addEventListener('visibilitychange', function() { if (!document.hidden) actualiserSuivi(); });   // retour dans l'appli
 
 // ── Plats préférés (les plus commandés) ─────────────────────────
 function renderFavoris() {
@@ -124,6 +173,8 @@ function renderReglages() {
         interrupteur('son', 'Sons des jeux', son, 'Roue des défis, chrono') +
         interrupteur('notifications', 'Notifications de commande', reglages.notifications, 'Prévenir quand ta commande est prête') +
         interrupteur('animations', 'Animations', reglages.animations, 'Fond animé et effets') +
+        // Mode Noël (js/noel.js) : seulement pendant les fêtes
+        (typeof NOEL !== 'undefined' && NOEL.saison() ? interrupteur('noel', '🎄 Mode Noël', NOEL.actif(), 'Neige, guirlande, sapins et cadeaux (l’appli redémarre)') : '') +
         // Ambiance « Maquis la nuit » (js/effets.js) : automatique après 19 h, ou forcée
         '<label class="reglage"><span><b>Ambiance</b><small>Mode « Maquis la nuit » avec néons</small></span>' +
             '<select data-ambiance>' +
@@ -140,6 +191,7 @@ document.getElementById('profilReglages').addEventListener('change', function(e)
     if (e.target.matches('[data-ambiance]')) { if (typeof AMBIANCE !== 'undefined') AMBIANCE.choisir(e.target.value); return; }
     const r = e.target.dataset.reglage;
     if (!r) return;
+    if (r === 'noel') { if (!NOEL.basculer()) renderReglages(); return; }
     if (r === 'son') { roue.son = e.target.checked; sauverRoue(); if (typeof majRoue === 'function') majRoue(); }
     else { reglages[r] = e.target.checked; ecrireJSON(CLE_REGLAGES, reglages); }
     renderReglages();
@@ -193,7 +245,8 @@ document.addEventListener('ecran:affiche', function(e) {
     renderProfil();
     remplirInfos();
     renderReglages();
-    minuteurSuivi = setInterval(renderSuivi, 30000);   // le suivi avance tout seul
+    actualiserSuivi();
+    minuteurSuivi = setInterval(function() { renderSuivi(); actualiserSuivi(); }, 30000);   // secours si le temps réel est coupé
 });
 renderReglages();
 if (ecranActuel === 'profil') { renderProfil(); remplirInfos(); }

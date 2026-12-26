@@ -359,11 +359,29 @@ function detailPanier() {
     });
 }
 
-// Appelée par paiement.js après un paiement réussi
-function commandePayee(cart) {
+// Une référence par panier : si l'envoi échoue et qu'on réessaie, la base reconnaît la même référence
+// et ne crée pas la commande deux fois. Elle change si le panier change, ou après 30 minutes.
+const CLE_REFERENCE = 'gramo-reference';
+function referencePour(cart) {
+    const cle = JSON.stringify([cart.articles, cart.total, cart.mode, cart.camion, cart.adresse, cart.note, cart.code, cart.coupon, cart.repas]);
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem(CLE_REFERENCE)); } catch (e) {}
+    if (!r || r.cle !== cle || Date.now() - r.date > 30 * 60000) {
+        r = { cle: cle, date: Date.now(), reference: 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase() };
+        try { localStorage.setItem(CLE_REFERENCE, JSON.stringify(r)); } catch (e) {}
+    }
+    return r.reference;
+}
+
+// Appelée après un paiement réussi. On attend d'abord la réponse de la base :
+// le panier n'est vidé et les Kermones ajoutées QUE si la cuisine a bien reçu la commande.
+async function commandePayee(cart) {
+    const s = await SERVEUR.passerCommande(cart);   // lance une erreur si la commande n'est pas partie
+    if (s) { cart.numero = s.numero; cart.total = s.total; cart.kermones = s.kermones; }   // la base a raison
+    try { localStorage.removeItem(CLE_REFERENCE); } catch (e) {}
     const resultat = ajouterCommande({
         plats: cart.plats, total: cart.total, kermones: cart.kermones,
-        reference: cart.reference, mode: cart.mode, moyen: cart.moyen, ids: Object.assign({}, panier),
+        reference: cart.reference, mode: cart.mode, moyen: cart.moyen, ids: Object.assign({}, panier), numero: cart.numero,
     });
     document.dispatchEvent(new CustomEvent('commande:payee', { detail: cart }));   // coupons utilisés, etc.
     panier = {};

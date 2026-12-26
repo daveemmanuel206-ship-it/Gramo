@@ -77,7 +77,8 @@ function expirationValide(mmaa) {
 // ══════════════════════════════
 const fenetre = document.getElementById('paiement');
 const etapes = fenetre.querySelectorAll('.paiement-etape');
-let commande = null;      // { cart, detail, reference }
+let commande = null;      // { cart, detail, reference, recu }
+let enEnvoi = false;      // la commande est en train de partir en cuisine
 let moyen = 'momo';
 let operateur = 'orange';
 let qrDessine = '';
@@ -93,7 +94,15 @@ function ouvrirPaiement(cart, detail) {
         showToast('📴 Pas de connexion : ta commande ne peut pas partir. Ton panier est gardé, réessaie dès que le réseau revient.');
         return;
     }
-    commande = { cart: cart, detail: detail, reference: 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase() };
+    if (enEnvoi) { showToast('⏳ Ta commande est déjà en train de partir…'); return; }
+    // Même panier, déjà payé mais pas parti : on propose de le RENVOYER, jamais de le payer deux fois
+    const reference = referencePour(cart);
+    if (commande && commande.recu && commande.reference === reference) {
+        fenetre.classList.remove('hide');
+        document.body.classList.add('sans-defilement');
+        return montrerEtape('echec');
+    }
+    commande = { cart: cart, detail: detail, reference: reference, recu: null };
     document.getElementById('payRecap').innerHTML = detail.map(function(l) {
         return '<li' + (l.prix < 0 ? ' class="remise"' : '') + '><span>' + (l.quantite ? l.quantite + ' × ' : '') + l.nom + '</span><b>' + (l.prix < 0 ? '−' + formatPrix(-l.prix) : formatPrix(l.prix)) + '</b></li>';
     }).join('');
@@ -245,37 +254,72 @@ document.getElementById('payBtn').addEventListener('click', function() {
     chrono.textContent = reste + ' s';
     clearInterval(compteARebours);
     if (reste) compteARebours = setInterval(function() { reste -= 1; chrono.textContent = reste + ' s'; if (reste <= 0) clearInterval(compteARebours); }, 1000);
+    fenetre.querySelector('[data-action="annuler"]').hidden = false;
     montrerEtape('attente');
     const numero = ++tentative;
 
     FOURNISSEUR.payer(d).then(function(recu) {
         if (numero !== tentative || fenetre.classList.contains('hide')) return;   // paiement annulé ou fenêtre fermée entre-temps
         clearInterval(compteARebours);
-        commande.cart.reference = d.reference;
-        commande.cart.moyen = d.moyen === 'momo' ? OPERATEURS[d.operateur].nom : d.moyen === 'carte' ? d.marque : 'QR code';
-        const resultat = commandePayee(commande.cart);
+        commande.recu = recu;
+        commande.paiement = d;
+        envoyerCommande();
+    }).catch(function(err) {
+        if (numero !== tentative || fenetre.classList.contains('hide')) return;
+        clearInterval(compteARebours);
+        montrerEchec('Paiement refusé', err.message, 'Ton panier est conservé, rien n’a été débité.', 'Réessayer');
+    });
+});
+
+function montrerEchec(titre, message, aide, bouton) {
+    document.getElementById('payEchecTitre').textContent = titre;
+    document.getElementById('payEchecMsg').textContent = message;
+    document.getElementById('payEchecAide').textContent = aide;
+    fenetre.querySelector('[data-action="reessayer"]').textContent = bouton;
+    montrerEtape('echec');
+}
+
+// Le paiement est passé : la commande part en cuisine, et on n'annonce la réussite que si elle est arrivée
+function envoyerCommande() {
+    if (enEnvoi) return;
+    enEnvoi = true;
+    const c = commande, d = c.paiement, recu = c.recu;
+    document.getElementById('payAttenteMsg').textContent = 'Ta commande part en cuisine…';
+    document.getElementById('payChrono').hidden = true;
+    fenetre.querySelector('[data-action="annuler"]').hidden = true;   // trop tard pour annuler
+    montrerEtape('attente');
+    c.cart.reference = c.reference;
+    c.cart.moyen = d.moyen === 'momo' ? OPERATEURS[d.operateur].nom : d.moyen === 'carte' ? d.marque : 'QR code';
+
+    commandePayee(c.cart).then(function(resultat) {
+        enEnvoi = false;
+        commande = null;
         const libelle = d.moyen === 'momo' ? OPERATEURS[d.operateur].nom + ' · ' + formaterNumero(d.telephone)
             : d.moyen === 'carte' ? d.marque + ' •••• ' + d.carteFin : 'QR code';
         document.getElementById('payRecu').innerHTML =
+            (c.cart.numero ? '<li><span>Commande</span><b>n° ' + c.cart.numero + '</b></li>' : '') +
             '<li><span>Référence</span><b>' + d.reference + '</b></li>' +
             '<li><span>Transaction</span><b>' + recu.transaction + '</b></li>' +
             '<li><span>Moyen</span><b>' + libelle + '</b></li>' +
-            '<li><span>Montant</span><b>' + formatPrix(d.montant) + '</b></li>' +
-            '<li><span>Kermones gagnées</span><b>+' + commande.cart.kermones + '</b></li>' +
+            '<li><span>Montant</span><b>' + formatPrix(c.cart.total) + '</b></li>' +
+            '<li><span>Kermones gagnées</span><b>+' + c.cart.kermones + '</b></li>' +
             '<li><span>Date</span><b>' + recu.date.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '</b></li>';
         let extra = '';
         if (resultat.nouveauPalier) extra += '🏅 Nouveau palier : ' + resultat.nouveauPalier + ' ! ';
         if (resultat.repasOfferts) extra += '🎁 Ta carte de fidélité t’offre un repas !';
         document.getElementById('payBonus').textContent = extra;
         montrerEtape('succes');
-        if (typeof confettis === 'function') confettis(90, '#00D166');
+        if (fenetre.classList.contains('hide')) showToast('✅ Ta commande est bien partie en cuisine !');
+        else if (typeof confettis === 'function') confettis(90, '#00D166');
     }).catch(function(err) {
-        if (numero !== tentative || fenetre.classList.contains('hide')) return;
-        clearInterval(compteARebours);
-        document.getElementById('payEchecMsg').textContent = err.message;
-        montrerEtape('echec');
+        enEnvoi = false;
+        console.warn('Commande non envoyée :', err.message);
+        montrerEchec('Commande non envoyée', err.message,
+            'Ton panier est gardé. ' + (PAIEMENT_DEMO ? 'Mode démo : rien n’a été débité.' : 'Ton paiement est noté : tu ne paieras pas deux fois.'), 'Renvoyer la commande');
+        if (fenetre.classList.contains('hide')) showToast('⚠️ Commande non envoyée : ' + err.message + ' Ton panier est gardé.');
+        SERVEUR.chargerRecompenses();   // un coupon a pu être refusé : on remet la vraie liste
     });
-});
+}
 
 // ── Boutons et clavier ──
 fenetre.addEventListener('click', function(e) {
@@ -284,7 +328,7 @@ fenetre.addEventListener('click', function(e) {
     const op = e.target.closest('[data-operateur]');
     if (op) return choisirOperateur(op.dataset.operateur);
     if (e.target.closest('.paiement-fermer, [data-action="fermer"]') || e.target === fenetre) return fermerPaiement();
-    if (e.target.closest('[data-action="reessayer"]')) return montrerEtape('choix');
+    if (e.target.closest('[data-action="reessayer"]')) return commande && commande.recu ? envoyerCommande() : montrerEtape('choix');
     if (e.target.closest('[data-action="annuler"]')) { clearInterval(compteARebours); fermerPaiement(); showToast('Paiement annulé. Ton panier est conservé.'); }
 });
 document.addEventListener('keydown', function(e) {

@@ -1,0 +1,71 @@
+/* ---------- Mode Noël (js/noel.js) ---------- */
+.neige { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+.neige[hidden], .guirlande[hidden], .btn-noel[hidden] { display: none; }
+
+.guirlande { position: absolute; left: 0; right: 0; top: 100%; height: 36px; overflow: hidden; pointer-events: none; }
+.guirlande svg { display: block; }
+.guirlande path { fill: none; stroke: #1a1a1a; stroke-width: 1.8; }
+html.nuit .guirlande path { stroke: #6b5a48; }
+.guirlande rect { fill: #1a1a1a; }
+.guirlande ellipse { stroke: #1a1a1a; stroke-width: 1; }
+.guirlande .halo { opacity: .28; }
+.guirlande .a0 { fill: #FFD600; }
+.guirlande .a1 { fill: #E53935; }
+.guirlande .a2 { fill: #00D166; }
+.guirlande .a3 { fill: #FF6B35; }
+.guirlande .amp { animation: ampoule 2.4s ease-in-out infinite; }
+.guirlande .a1 { animation-delay: -.6s; }
+.guirlande .a2 { animation-delay: -1.2s; }
+.guirlande .a3 { animation-delay: -1.8s; }
+@keyframes ampoule { 50% { opacity: .4; } }
+body.sans-animations .guirlande .amp { animation: none; }
+@media (prefers-reduced-motion: reduce) { .guirlande .amp { animation: none; } }
+
+/* Sapins et cadeaux de l'accueil */
+.decor-noel { display: none; }
+html.noel .decor-noel { display: flex; justify-content: space-between; align-items: flex-end; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.decor-noel svg { display: block; width: min(30%, 340px); height: auto; overflow: visible; }
+.decor-noel .trait > * { stroke: #1a1a1a; stroke-width: 2.4; stroke-linejoin: round; }
+.decor-noel .sol { fill: #fff; }
+.decor-noel .neige-sapin { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.decor-noel .amp { animation: ampoule 2.4s ease-in-out infinite; }
+.decor-noel .amp circle { stroke: #1a1a1a; stroke-width: 1.4; }
+.decor-noel .a0 { fill: #FFD600; }
+.decor-noel .a1 { fill: #E53935; }
+.decor-noel .a3 { fill: #FF6B35; }
+body.sans-animations .decor-noel .amp { animation: none; }
+@media (prefers-reduced-motion: reduce) { .decor-noel .amp { animation: none; } }
+@media (max-width: 900px) {   /* téléphone : une bande sous l'avatar, pour ne rien cacher */
+    html.noel .hero { padding-bottom: 150px; }
+    .decor-noel svg { width: min(50%, 240px); }
+}
+
+/* Écran pendant le redémarrage */
+.noel-voile { position: fixed; inset: 0; z-index: 10001; display: grid; place-content: center; justify-items: center; gap: 10px; background: #111A14; color: #fff; font-weight: 600; animation: noelVoile .3s ease; }
+.noel-voile b { font-size: 64px; }
+@keyframes noelVoile { from { opacity: 0; } }
+
+/* Bonnet posé sur le bol du logo */
+html.noel header .logo { position: relative; }
+html.noel header .logo::before {
+    content: ''; position: absolute; left: 3px; top: -9px; width: 28px; height: 22px; rotate: -10deg; z-index: 1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Cpath d='M4 16Q7 2 17 3q6 1 7 9l-4-3 2 7z' fill='%23E53935' stroke='%231a1a1a' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='2' y='14.500' width='22' height='5.500' rx='2.700' fill='%23fff' stroke='%231a1a1a' stroke-width='1.400'/%3E%3Ccircle cx='24' cy='12.500' r='2.800' fill='%23fff' stroke='%231a1a1a' stroke-width='1.300'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+header .btn-lieu + .btn-noel { margin-left: 8px; }
+.btn-noel { font-size: 18px; line-height: 1; }
+.btn-noel[aria-pressed="false"] { filter: grayscale(1); opacity: .6; }
+.btn-noel[aria-pressed="true"] { border-color: #00D166; }
+
+/* Téléphone : un bouton de plus dans l'en-tête, donc tout se resserre pour tenir (dès 320 px de large) */
+@media (max-width: 600px) {
+    html:has(.btn-noel:not([hidden])) header { gap: 6px; padding-left: 12px; padding-right: 12px; }
+    html:has(.btn-noel:not([hidden])) header .btn-lieu { flex: 0 0 36px; width: 36px; height: 36px; margin-left: 0; }
+    html:has(.btn-noel:not([hidden])) header .btn-chat { margin-left: auto; }
+    html:has(.btn-noel:not([hidden])) header .btn-primary { margin-left: 0; padding-left: 11px; padding-right: 11px; font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 359px) {
+    html:has(.btn-noel:not([hidden])) header { gap: 4px; padding-left: 8px; padding-right: 8px; }
+    html:has(.btn-noel:not([hidden])) header .logo { font-size: 15px; gap: 5px; }
+    html:has(.btn-noel:not([hidden])) header .btn-primary { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+}

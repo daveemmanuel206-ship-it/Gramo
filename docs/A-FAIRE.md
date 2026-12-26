@@ -1,10 +1,10 @@
 # GRAMO — ce qu'il reste à faire
 
-Mise à jour : 2026-12-24. Cocher `[x]` quand c'est fait.
+Mise à jour : 2026-12-26. Cocher `[x]` quand c'est fait.
 
 ## 🔴 Sécurité
 - [x] Prix et Kermones calculés par la base (`supabase/prix-serveur.sql`)
-- [ ] Coupons de la roue et repas offerts : les enregistrer dans la base (aujourd'hui sur le téléphone, plafonnés par la base)
+- [x] Coupons de la roue et repas offerts comptés par la base (`supabase/prix-serveur.sql`, lancé le 2026-12-26)
 
 ## 🟠 Avant d'ouvrir aux vrais clients
 - [ ] Paiement réel via une plateforme (CinetPay, PayDunya ou Wave Business) — **à la toute fin, sur le terrain**

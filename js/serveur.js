@@ -131,15 +131,19 @@ async function recupererProfil() {
     document.dispatchEvent(new CustomEvent('serveur:profil', { detail: p }));
 }
 
-// Après chaque paiement : la commande part en cuisine
-document.addEventListener('commande:payee', function(e) {
-    if (!SERVEUR.connecte()) return;
-    const c = e.detail;
+// Envoie la commande en cuisine et ATTEND la réponse de la base.
+// Renvoie { numero, total, kermones } calculés par la base, ou null si l'appli tourne sans serveur.
+// En cas d'échec : lance une erreur, et le panier reste intact (voir commandePayee dans menu.js).
+SERVEUR.passerCommande = async function(c) {
+    await SERVEUR.pret;
+    if (SERVEUR.echec) throw new Error('Pas de connexion au serveur. Vérifie ton réseau, puis relance l’appli.');
+    if (!SERVEUR.actif) return null;
+    if (!SERVEUR.connecte()) throw new Error('Tu n’es plus connecté : reconnecte-toi pour commander.');
     let infos = {};
     try { infos = JSON.parse(localStorage.getItem('gramo-infos') || '{}'); } catch (err) {}
     // On envoie seulement QUELS plats et COMBIEN : la base calcule elle-même le prix et les Kermones
     // (supabase/prix-serveur.sql), un faux total envoyé par l'appli serait ignoré.
-    SERVEUR.client.rpc('passer_commande', {
+    const demande = {
         p_articles: (c.articles || []).map(function(a) { return { id: a.id, quantite: a.quantite }; }),
         p_code: c.code || null,
         p_recompenses: c.recompenses || 0,
@@ -150,13 +154,37 @@ document.addEventListener('commande:payee', function(e) {
         p_note: c.note || null,
         p_adresse: c.mode === 'livraison' ? (c.adresse || infos.adresse || '') : null,
         p_telephone: infos.telephone || null,
-    }).then(function(r) {
-        if (r.error) { console.warn('Commande non envoyée :', r.error.message); showToast('⚠️ Commande non transmise à la cuisine : ' + messageErreur(r.error)); return; }
-        const s = r.data && r.data[0];
-        // Si l'appli et le serveur ne trouvent pas le même total, c'est le serveur qui a raison
-        if (s && s.total !== c.total) console.warn('Total corrigé par le serveur :', c.total, '→', s.total);
+    };
+    // Récompenses : on dit seulement LAQUELLE utiliser, la base vérifie qu'elle existe
+    if (c.coupon) demande.p_coupon = c.coupon;
+    if (c.repas && SERVEUR.recompensesEnLigne) demande.p_repas = true;
+
+    let minuterie;
+    const tropLong = new Promise(function(_, rejeter) {
+        minuterie = setTimeout(function() { rejeter(new Error('Le réseau est trop lent : pas de réponse de la cuisine.')); }, 20000);
     });
-});
+    let r;
+    try { r = await Promise.race([SERVEUR.client.rpc('passer_commande', demande), tropLong]); }
+    finally { clearTimeout(minuterie); }
+    if (r.error) throw new Error(messageErreur(r.error));
+    const s = r.data && r.data[0];
+    if (!s) throw new Error('La cuisine n’a pas confirmé la commande.');
+    return s;
+};
+
+// Coupons, repas offerts, tampons et tours de roue : c'est la base qui les compte (mes_recompenses).
+// recompensesEnLigne reste false tant que supabase/prix-serveur.sql n'a pas été recollé.
+SERVEUR.recompensesEnLigne = false;
+SERVEUR.chargerRecompenses = async function() {
+    await SERVEUR.pret;
+    if (!SERVEUR.connecte()) return;
+    const r = await SERVEUR.client.rpc('mes_recompenses');
+    if (r.error || !r.data) return;
+    SERVEUR.recompensesEnLigne = true;
+    document.dispatchEvent(new CustomEvent('serveur:recompenses', { detail: r.data }));
+};
+document.addEventListener('serveur:profil', SERVEUR.chargerRecompenses);
+document.addEventListener('commande:payee', SERVEUR.chargerRecompenses);
 
 // ══════════════════════════════════════════════════════════════
 // HORS CONNEXION : l'appli reste utilisable (menu, jeux, profil, panier),
