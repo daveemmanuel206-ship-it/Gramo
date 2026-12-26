@@ -118,11 +118,41 @@ function renderRecompenses() {
     const lignes = [];
     lignes.push('<li><span>🏅 Palier</span><b>' + p.actuel.nom + (p.suivant ? ' → ' + p.suivant.nom + ' dans ' + (p.suivant.min - joueur.kermones) + ' K' : ' (maximum)') + '</b></li>');
     lignes.push('<li><span>🎁 Repas offerts</span><b>' + joueur.repasOfferts + '</b></li>');
-    lignes.push('<li><span>🍽️ Tampons</span><b>' + joueur.tampons + ' / ' + TAMPONS_MAX + '</b></li>');
     const coupons = (typeof roue !== 'undefined' && roue.coupons) || [];
     lignes.push('<li><span>🎟️ Coupons</span><b>' + (coupons.length ? coupons.map(function(c) { return c.nom; }).join(', ') : 'aucun') + '</b></li>');
-    document.getElementById('profilRecompenses').innerHTML = lignes.join('') +
+    // Carte de fidélité : un rond par repas, le dernier est le cadeau
+    let tampons = '';
+    for (let i = 1; i <= TAMPONS_MAX; i++) {
+        tampons += '<i class="' + (i <= joueur.tampons ? 'plein' : '') + (i === TAMPONS_MAX ? ' cadeau' : '') + '">' + (i === TAMPONS_MAX ? '🎁' : i <= joueur.tampons ? '✓' : i) + '</i>';
+    }
+    const reste = TAMPONS_MAX - joueur.tampons;
+    document.getElementById('profilRecompenses').innerHTML =
+        '<li class="carte-tampons"><b>Encore ' + reste + ' repas et le suivant est offert</b><div role="img" aria-label="' + joueur.tampons + ' tampons sur ' + TAMPONS_MAX + '">' + tampons + '</div></li>' +
+        lignes.join('') +
         '<li class="actions"><button type="button" class="btn-ghost" data-aller="defis">🎡 Gagner plus à la roue</button></li>';
+}
+
+// ── Badges : gagnés avec la vraie progression du joueur ─────────
+function renderBadges() {
+    const differents = new Set(joueur.historique.flatMap(function(cmd) { return cmd.plats; })).size;
+    const serie = typeof roue !== 'undefined' ? roue.serie : 0;
+    const favoris = typeof AVIS !== 'undefined' ? AVIS.favoris().length : 0;
+    // [icône, nom, où tu en es, combien il faut]
+    const badges = [
+        ['🍽️', '1er repas', joueur.repas, 1],
+        ['❤️', '3 favoris', favoris, 3],
+        ['🌍', '5 plats goûtés', differents, 5],
+        ['🎡', 'Série de 3 j', serie, 3],
+        ['🔥', '10 repas', joueur.repas, 10],
+        ['🥈', 'Palier Argent', joueur.kermones, paliers[1].min],
+        ['🥇', 'Palier Or', joueur.kermones, paliers[2].min],
+        ['👑', '50 repas', joueur.repas, 50],
+    ];
+    document.getElementById('badgesGrid').innerHTML = badges.map(function(b) {
+        const gagne = b[2] >= b[3];
+        return '<div class="badge-item' + (gagne ? '' : ' locked') + '" style="--part:' + Math.min(100, Math.round(b[2] / b[3] * 100)) + '%">' +
+            '<span aria-hidden="true">' + b[0] + '</span><b>' + b[1] + '</b><small>' + (gagne ? 'Gagné' : b[2] + ' / ' + b[3]) + '</small></div>';
+    }).join('');
 }
 
 // ── Informations personnelles ───────────────────────────────────
@@ -139,6 +169,7 @@ formInfos.addEventListener('submit', async function(e) {
     const pseudo = formInfos.pseudo.value.trim();
     const tel = formInfos.telephone.value.replace(/\D/g, '');
     if (pseudo && pseudo.length < 2) { showToast('Le pseudo doit faire au moins 2 caractères.'); return; }
+    if (pseudo.includes('@')) { showToast('Pas d’email comme pseudo : les autres joueurs le verraient.'); return; }
     if (tel && !/^(01|05|07)\d{8}$/.test(tel)) { showToast('Numéro invalide : 10 chiffres commençant par 01, 05 ou 07.'); return; }
     const change = pseudo && pseudo !== lirePseudo();
 
@@ -235,6 +266,9 @@ function renderProfil() {
     renderSuivi();
     renderFavoris();
     renderRecompenses();
+    renderBadges();
+    // La carte de membre prend la couleur du palier : bronze, argent ou or
+    document.querySelector('.profil-entete').dataset.palier = getPalier(joueur.kermones).actuel.nom.toLowerCase();
 }
 
 let minuteurSuivi = null;

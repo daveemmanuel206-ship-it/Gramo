@@ -122,11 +122,9 @@ if (wheelCanvas) {
     let defiActuel = null;
     let tourServeur = null;        // numéro du tour dans la base (null = tirage local)
 
-    function eclaircir(hex, f) {
-        const n = parseInt(hex.slice(1), 16);
-        const c = function(v) { return Math.round(v + (255 - v) * f); };
-        return 'rgb(' + c(n >> 16) + ',' + c((n >> 8) & 255) + ',' + c(n & 255) + ')';
-    }
+    // Trois couleurs qui alternent, et l'or réservé au jackpot
+    const FONDS = ['#FF6B35', '#FFF3E0', '#1a1a1a'];
+    function fond(d, i) { return d.niveau === 'rare' ? '#FFD600' : FONDS[i % 3]; }
 
     // Index de la case sous la flèche pour une rotation donnée
     function caseSous(rot) {
@@ -137,74 +135,61 @@ if (wheelCanvas) {
     function dessiner(temps) {
         ctx.clearRect(0, 0, TAILLE, TAILLE);
 
-        // Anneau extérieur + ampoules qui clignotent
+        // Anneau extérieur + ampoules (elles ne défilent que pendant le tour)
         ctx.beginPath();
         ctx.arc(cx, cy, R + 16, 0, TOUR);
         ctx.fillStyle = '#1a1a1a';
         ctx.fill();
-        const nb = 20;
+        const nb = 24;
         for (let i = 0; i < nb; i++) {
             const a = (i / nb) * TOUR;
-            const allumee = tourne ? (Math.floor(temps / 90) + i) % 2 === 0 : (Math.floor(temps / 600) + i) % 2 === 0;
             ctx.beginPath();
-            ctx.arc(cx + Math.cos(a) * (R + 8), cy + Math.sin(a) * (R + 8), 3.6, 0, TOUR);
-            ctx.fillStyle = allumee ? '#FFE066' : '#7a5c00';
-            ctx.shadowColor = allumee ? '#FFD600' : 'transparent';
-            ctx.shadowBlur = allumee ? 8 : 0;
+            ctx.arc(cx + Math.cos(a) * (R + 8.5), cy + Math.sin(a) * (R + 8.5), 2.6, 0, TOUR);
+            ctx.fillStyle = !tourne || (Math.floor(temps / 90) + i) % 3 === 0 ? '#FFD600' : '#5a4a1a';
             ctx.fill();
         }
-        ctx.shadowBlur = 0;
 
         // Les cases
         DEFIS.forEach(function(d, i) {
-            const a0 = angle + d.debut, a1 = angle + d.fin;
-            const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, R);
-            grad.addColorStop(0, eclaircir(d.couleur, 0.35));
-            grad.addColorStop(1, d.couleur);
+            const a0 = angle + d.debut, a1 = angle + d.fin, couleur = fond(d, i);
             ctx.beginPath();
             ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, R, a0, a1);
             ctx.closePath();
-            ctx.fillStyle = grad;
+            ctx.fillStyle = couleur;
             ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            // Emoji + nom, écrits le long du rayon
-            const milieu = (a0 + a1) / 2;
-            const largeur = d.fin - d.debut;
+            // Le nom, écrit le long du rayon (une étoile pour la case du jackpot, trop fine)
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(milieu);
+            ctx.rotate((a0 + a1) / 2);
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.font = (largeur < 0.2 ? 15 : 20) + 'px serif';
-            ctx.fillText(d.emoji, R - 10, 1);
-            if (largeur >= 0.2) {
-                ctx.font = 'bold 10.5px Poppins, Arial, sans-serif';
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-                ctx.lineWidth = 3;
-                ctx.strokeText(d.court, R - 36, 1);
-                ctx.fillText(d.court, R - 36, 1);
-            }
+            ctx.font = '700 13px Poppins, Arial, sans-serif';
+            ctx.fillStyle = couleur === '#1a1a1a' ? '#FFF3E0' : '#1a1a1a';
+            ctx.fillText(d.niveau === 'rare' ? '★' : d.court, R - 12, 1);
             ctx.restore();
         });
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, TOUR);
+        ctx.strokeStyle = '#FFD600';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
 
         // Moyeu central
         ctx.beginPath();
-        ctx.arc(cx, cy, 30, 0, TOUR);
+        ctx.arc(cx, cy, 27, 0, TOUR);
         ctx.fillStyle = '#1a1a1a';
         ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#FFD600';
         ctx.stroke();
         ctx.fillStyle = '#FFD600';
-        ctx.font = 'bold 11px Poppins, Arial, sans-serif';
+        ctx.font = '10px Bungee, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('GRAMO', cx, cy);
+        ctx.fillText('GRAMO', cx, cy + 1);
 
         // La flèche (en haut), qui s'incline quand elle tape une séparation
         ctx.save();
@@ -252,8 +237,8 @@ if (wheelCanvas) {
         document.getElementById('roueSerie').textContent = roue.serie;
         document.getElementById('roueBonus').textContent = '×' + bonusSerie().toFixed(1).replace('.0', '');
         spinBtn.textContent = roue.tours > 0
-            ? '🎡 Tourner la roue (' + roue.tours + ' gratuit' + (roue.tours > 1 ? 's' : '') + ')'
-            : '🎡 Tour bonus (' + PRIX_TOUR_BONUS + ' Kermones)';
+            ? 'Tourner la roue (' + roue.tours + ' gratuit' + (roue.tours > 1 ? 's' : '') + ')'
+            : 'Tour bonus (' + PRIX_TOUR_BONUS + ' Kermones)';
         sonBtn.textContent = roue.son ? '🔊' : '🔇';
 
         document.getElementById('roueHistorique').innerHTML = roue.historique.length
@@ -265,6 +250,14 @@ if (wheelCanvas) {
             ? roue.coupons.map(function(c) { return '<li><span>🎟️ ' + c.nom + '</span><small>' + c.date + '</small></li>'; }).join('')
             : '<li class="vide">Gagne des défis pour obtenir des coupons.</li>';
     }
+
+    // Les lots, du plus fréquent au plus rare. La chance vient du poids : poids de la case / total des poids
+    function majLots() {
+        document.getElementById('roueLots').innerHTML = DEFIS.slice().sort(function(a, b) { return b.poids - a.poids; }).map(function(d) {
+            return '<li><span><b>' + d.titre + '</b>' + texteGain(d) + '</span><em>' + Math.round(d.poids / POIDS_TOTAL * 100) + ' %</em></li>';
+        }).join('');
+    }
+    document.querySelector('.roue-lots').addEventListener('toggle', function() { if (this.open) majLots(); });
 
     function noterHistorique(d, ok, texte) {
         roue.historique.unshift({ emoji: d.emoji, titre: d.titre, ok: ok, texte: texte });
@@ -383,7 +376,6 @@ if (wheelCanvas) {
         document.getElementById('defiTitle').textContent = d.titre;
         document.getElementById('defiDesc').textContent = d.desc;
         document.getElementById('defiGain').textContent = texteGain(d);
-        resultat.style.borderColor = d.couleur;
 
         const auto = d.gain.repas || d.gain.rejoue;   // pas de défi à relever
         document.getElementById('defiReussiBtn').hidden = auto;

@@ -20,6 +20,7 @@ Le propriétaire apprend le développement : explique en français, simplement, 
 ## Après chaque modification de l'app
 1. Monter la version `?v=N` du fichier modifié dans `index.html`
 2. Monter `CACHE_NAME` dans `sw.js` (`gramo-vNN`)
+   - Photo de plat **remplacée sous le même nom** : monter aussi `CACHE_PHOTOS` (sinon l'ancienne reste affichée)
 3. Ajouter tout nouveau fichier de l'app à `ASSETS` dans `sw.js` et, si c'est un nouveau dossier, à `A_COPIER` dans `scripts/build.js`
 4. `npm run sync` (copie vers l'app Android)
 5. Vérifier dans le navigateur (serveur `gramo`, port 8125) : pas d'erreur console

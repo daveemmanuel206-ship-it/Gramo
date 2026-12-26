@@ -35,67 +35,41 @@
 }
 
 /* ---------- Ambiance « Maquis la nuit » (classe .nuit sur <html>, posée par js/effets.js) ----------
-   La page devient sombre avec des néons ; les cartes restent claires et ressortent comme des enseignes. */
-html.nuit { background: #120c09; }
-html.nuit body {
-    background: radial-gradient(1200px 600px at 15% -10%, rgba(255, 107, 53, .22), transparent 60%),
-                radial-gradient(900px 500px at 100% 30%, rgba(0, 200, 83, .12), transparent 60%),
-                radial-gradient(800px 600px at 0% 100%, rgba(255, 214, 0, .08), transparent 60%),
-                #120c09;
-    background-attachment: fixed;
-    animation: none;
-}
-/* En-tête et barre d'onglets : vitrine sombre avec un liseré néon */
-html.nuit header { background-color: rgba(18, 12, 9, .9); border-bottom: 1px solid rgba(255, 107, 53, .45); box-shadow: 0 6px 24px rgba(255, 107, 53, .15); }
+   La page devient sombre ; les cartes restent claires et ressortent. */
+html.nuit { background: #17110d; }
+html.nuit body { background: #17110d; }
+/* En-tête et barre d'onglets : vitrine sombre avec un liseré */
+html.nuit header { background-color: rgba(18, 12, 9, .9); border-bottom: 1px solid rgba(255, 255, 255, .1); }
 html.nuit .nav-bureau a { color: #f3e9df; }
-html.nuit .nav-bureau a.actif { background: #ff6b35; color: #fff; box-shadow: 0 0 14px rgba(255, 107, 53, .7); }
+html.nuit .nav-bureau a.actif { background: #ff6b35; color: #1a1a1a; }
 html.nuit .btn-panier, html.nuit .btn-lieu, html.nuit header .btn-chat { background: #24180f; color: #f3e9df; border-color: #4a3426; }
-html.nuit .barre-onglets { background-color: rgba(22, 15, 11, .95); border-top: 1px solid rgba(255, 107, 53, .35); box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); }
+html.nuit .barre-onglets { background-color: rgba(22, 15, 11, .95); box-shadow: 0 -6px 24px rgba(0, 0, 0, .5); }
 html.nuit .barre-onglets a { color: #cdbcab; }
 
-/* Les grands titres posés sur la page : lettres néon qui grésillent de temps en temps */
-html.nuit .ecran > section > h2, html.nuit .ecran > section > h1,
-html.nuit .hero h1, html.nuit .mq-liste-tete h1 {
-    color: #fff;
-    text-shadow: 0 0 4px #fff, 0 0 10px #ff6b35, 0 0 22px #ff6b35, 0 0 42px rgba(255, 107, 53, .6);
-    animation: neon-gresille 7s infinite;
-}
-html.nuit .ecran > section:nth-of-type(even) > h2 { text-shadow: 0 0 4px #fff, 0 0 10px #00D166, 0 0 22px #00D166, 0 0 42px rgba(0, 200, 83, .5); animation-delay: 2.5s; }
-@keyframes neon-gresille {
-    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
-    20%, 24%, 55% { opacity: .45; text-shadow: none; }
-}
+/* Les grands titres posés sur la page */
+html.nuit .ecran > section > h2, html.nuit .ecran > section > h1 { color: #fff3e0; }
 /* Les sous-titres et petits textes directement sur la page */
 html.nuit .hero p, html.nuit .commander-sub, html.nuit .defis-sub, html.nuit .salle-sous-titre, html.nuit .classement-sub,
-html.nuit .cta > p, html.nuit .abo-note, html.nuit .ecran > section > p { color: #d4c3b2; }
+html.nuit .cta > p, html.nuit .ecran > section > p { color: #d4c3b2; }
 html.nuit .hero-stats span, html.nuit .hero-stats small { color: #d4c3b2; }
 html.nuit .vue-menu { background: #24180f; }
 html.nuit .vue-menu button { color: #d4c3b2; }
-html.nuit .vue-menu button[aria-pressed="true"] { background: #ff6b35; color: #fff; box-shadow: 0 0 12px rgba(255, 107, 53, .6); }
+html.nuit .vue-menu button[aria-pressed="true"] { background: #ff6b35; color: #1a1a1a; }
 /* Le Comptoir la nuit : le truck s'allume */
-html.nuit .cpt-scene { background: linear-gradient(#2a1a10, #20140c 210px, #fff8f0 211px); box-shadow: 0 0 0 2px rgba(255, 107, 53, .35), 0 0 40px rgba(255, 107, 53, .25); }
-html.nuit .cpt-auvent { filter: drop-shadow(0 0 8px rgba(255, 107, 53, .8)); }
-html.nuit .cpt-plateau { box-shadow: 0 0 0 1px rgba(255, 214, 0, .3), 0 0 30px rgba(255, 214, 0, .15); }
-/* Le pied de page était déjà sombre : un liseré néon */
-html.nuit footer.pied { background: #0c0806; border-top: 1px solid rgba(255, 107, 53, .4); }
-@media (prefers-reduced-motion: reduce) { html.nuit .ecran > section > h2, html.nuit .hero h1 { animation: none; } }
+html.nuit .cpt-scene { background: linear-gradient(#2a1a10, #20140c 210px, #fff8f0 211px);  }
+/* Le pied de page était déjà sombre : un liseré */
+html.nuit footer.pied { background: #0c0806; border-top: 1px solid rgba(255, 255, 255, .1); }
 /* « La bande GRAMO » (fond crème le jour) : vitrine sombre la nuit */
-html.nuit .avatars { background-color: #1a110b; box-shadow: inset 0 1px 0 rgba(255, 107, 53, .35), inset 0 -1px 0 rgba(255, 107, 53, .35); }
 html.nuit .avatar-option > p { color: #f3e9df; }
 /* Boutons secondaires de la barre des modes (Chercher sur place, Glovo, Yango) */
 html.nuit .modes-commande .mode-cmd:not(.btn-primary) { color: #f3e9df; background-color: rgba(255, 255, 255, .06); }
-/* Page des Pass : le texte est posé directement sur le fond */
-html.nuit #ecran-abonnements :is(.mot, .revele-doux, .pass-accroche, .pass-histoire, .pass-avantages li, .pass-prix) { color: #f3e9df; }
-html.nuit #ecran-abonnements .pass-histoire, html.nuit #ecran-abonnements .pass-prix s { color: #cdbcab; }
 html.nuit .tk-titre b { color: #fff; }
 /* Les autres bandes crème pleine largeur (Menu, Fidélité) : sombres la nuit */
-html.nuit section.menu, html.nuit section.fidelite { background-color: #1a110b; }
 html.nuit .rubrique-titre, html.nuit .saison-pick { color: #f3e9df; }
 html.nuit .plat-vide h3, html.nuit .plat-vide .plat-desc { color: #cdbcab; }
-html.nuit .menu-tabs { background: #1a110b; }
+html.nuit .menu-tabs { background: #17110d; }
 html.nuit .menu-tabs a { background: #2e2118; color: #f3e9df; }
-html.nuit .menu-tabs a.active { background: #FFD600; color: #1a1a1a; }
-html.nuit #ecran-abonnements .abo-calcul .mot { color: #2d2d2d; }
+html.nuit .menu-tabs a.active { background: #ff6b35; color: #1a1a1a; }
 
 /* ---------- Blocs qui rebondissent à l'arrivée (js/effets.js) ---------- */
 /* « translate » et « scale » s'ajoutent aux transformations déjà utilisées (survol, gyroscope) au lieu de les écraser */
@@ -149,3 +123,7 @@ section.avatars, section.menu, section.fidelite {
     background-position: 0 0;
 }
 
+
+/* ---------- Petits textes orange sur fond clair : orange plus foncé, lisible au soleil ---------- */
+/* (l’orange #FF6B35 de la charte reste celui des boutons et des gros chiffres) */
+.plat-kermones, .classement-points, .badge-pill, .btn-ghost.profil-edit { color: #c2410c; }

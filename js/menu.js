@@ -217,7 +217,9 @@ function afficherMenu() {
     }).join('');
 
     tabsEl.innerHTML = RUBRIQUES.map(function(r) {
-        return '<a href="#rub-' + r.id + '" data-rub="' + r.id + '">' + titreRubrique(r) + '</a>';
+        // La photo du premier plat de la rubrique : on reconnaît l'onglet d'un coup d'œil
+        const modele = platsDeRubrique(r.id).find(function(p) { return p.photo && !estVerrouille(p); });
+        return '<a href="#rub-' + r.id + '" data-rub="' + r.id + '">' + (modele ? '<img src="' + modele.photo + '" alt="">' : '') + titreRubrique(r) + '</a>';
     }).join('');
 
     filtrer();

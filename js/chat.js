@@ -269,6 +269,7 @@
         if (type !== 'reaction') { jouerGeste(etat.moiId, gestePour(m)); effetsEmoji(m); }
         if (type === 'toc') vibrer(40);
         rendreListe();
+        majRapides();
         const r = await SERVEUR.client.from('messages').insert({ de: etat.moiId, a: amiId, type: type, texte: m.texte, cible: typeof m.cible === 'number' ? m.cible : null, ephemere: m.ephemere })
             .select('id').single();
         if (r.error) { showToast('⚠️ Message non envoyé : ' + SERVEUR.messageErreur(r.error)); return; }
@@ -285,6 +286,7 @@
             jouerGeste(amiId, gestePour(m));
             effetsEmoji(m);
             if (m.type === 'toc') toc(amiId);
+            majRapides();
             marquerVu(amiId);
         } else {
             if (m.type === 'reaction') return;
@@ -417,13 +419,14 @@
                 '</div>' +
                 '<div class="mq-fil"></div>' +
             '</div>' +
+            '<div class="mq-rapides" aria-label="Réponses rapides"></div>' +
             '<div class="mq-reponse" hidden><span></span><button type="button" data-action="annuler-reponse" aria-label="Annuler">✕</button></div>' +
             '<div class="mq-tiroir" hidden></div>' +
             '<form class="mq-saisie" autocomplete="off">' +
                 '<button type="button" class="mq-outil" data-tiroir="gestes" title="Envoyer un geste de ton avatar">🕺</button>' +
                 '<button type="button" class="mq-outil" data-tiroir="plats" title="Partager un plat">🍽</button>' +
                 '<button type="button" class="mq-outil mq-fantome" data-action="ephemere" title="Mode éphémère : s’efface après lecture" aria-pressed="false">👻</button>' +
-                '<input type="text" class="mq-texte" maxlength="500" placeholder="Écris un message…" aria-label="Message">' +
+                '<input type="text" class="mq-texte" maxlength="500" placeholder="Message…" aria-label="Message">' +
                 '<button type="button" class="mq-outil" data-tiroir="emojis" title="Emojis">😊</button>' +
                 '<button type="submit" class="mq-envoyer" aria-label="Envoyer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>' +
             '</form>';
@@ -432,13 +435,29 @@
         const liste = etat.messages[amiId] || [];
         if (!liste.length) fil.innerHTML = '<p class="mq-debut">C’est le début de votre conversation.<br>Envoie un 👋 à ' + esc(a.pseudo) + ' !</p>';
         liste.forEach(function(m) { ajouterAuFil(m, false); });
+        majRapides();
         fil.scrollTop = fil.scrollHeight;
         marquerVu(amiId);
         ecran.querySelector('.maquis').classList.add('conv-ouverte');
         document.body.classList.add('mq-conv-ouverte');
+        fil.scrollTop = fil.scrollHeight;   // sur téléphone, la conversation n'est visible qu'à partir d'ici
         rendreListe();
         if (!depuisRetour && !(history.state && history.state.maquis)) history.pushState({ maquis: amiId }, '', location.hash);
         if (window.matchMedia('(min-width: 761px)').matches) conv.querySelector('.mq-texte').focus();
+    }
+    // Réponses toutes prêtes, à envoyer d'un toucher : au début, ou quand c'est à toi de répondre
+    function majRapides() {
+        const zone = ecran.querySelector('.mq-rapides');
+        if (!zone) return;
+        const l = (etat.messages[etat.ouvert] || []).filter(function(m) { return m.type !== 'reaction'; });
+        const d = l[l.length - 1];
+        const choix = !d ? ['Salut 👋', 'On mange quoi ? 😋', 'T’es où ?']
+            : d.de === etat.moiId ? []
+            : /\?/.test(d.texte || '') ? ['Oui 😋', 'J’arrive 🛵', 'Pas aujourd’hui'] : ['D’accord 👍', 'J’arrive 🛵', 'On mange quoi ? 😋'];
+        zone.hidden = !choix.length;
+        zone.innerHTML = choix.map(function(c) { return '<button type="button" data-rapide="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+        const fil = ecran.querySelector('.mq-fil');
+        fil.scrollTop = fil.scrollHeight;   // les boutons prennent de la place : le dernier message reste visible
     }
     function fermerConv(depuisRetour) {
         if (!etat.ouvert) return;
@@ -617,7 +636,7 @@
         } else if (nom === 'emojis') {
             rendreEmojis();
         } else {
-            const plats = TOUS.filter(function(p) { return p.nom; }).slice(0, 40);
+            const plats = TOUS.filter(function(p) { return p.nom && !estVerrouille(p); }).slice(0, 40);
             t.innerHTML = '<div class="mq-grille-plats">' + plats.map(function(p) {
                 return '<button type="button" data-partager="' + esc(p.id) + '"><span class="mq-plat-img">' + htmlImage(p) + '</span><small>' + esc(p.nom) + '</small></button>';
             }).join('') + '</div>';
@@ -727,6 +746,7 @@
         if (b.dataset.demander) return demander(b.dataset.demander);
         if (b.dataset.tiroir) return ouvrirTiroir(b.dataset.tiroir);
         if (b.dataset.geste) { fermerTiroir(); return envoyer('geste', b.dataset.geste); }
+        if (b.dataset.rapide) return envoyer('texte', b.dataset.rapide);
         if (b.dataset.partager) { fermerTiroir(); return envoyer('plat', b.dataset.partager); }
         if (b.dataset.emoji) { const i = ecran.querySelector('.mq-texte'); i.value += b.dataset.emoji; retenirEmoji(b.dataset.emoji); i.focus(); return; }
         if (b.dataset.emojiOnglet) { etat.ongletEmoji = b.dataset.emojiOnglet; return rendreEmojis(); }
@@ -877,7 +897,12 @@
         ecran.querySelector('.mq-ajouter').hidden = statut !== 'ok';
         bloc.hidden = statut === 'ok';
         if (statut === 'compte') {
-            bloc.innerHTML = '<div class="mq-etat-ico">💬</div><h2>Discute avec tes vrais potes</h2>' +
+            // Un exemple dessiné, pour montrer à quoi ressemble une discussion
+            const perso = function(cfg) { return '<span class="mq-mini">' + dessinerAvatar(AV.migrer(cfg), {}) + '</span>'; };
+            const a = perso({ coiffure: 'afro' }), b = perso({ coiffure: 'locks', couleurTenue: '#00A86B' });
+            bloc.innerHTML = '<div class="mq-exemple" aria-hidden="true">' +
+                    '<p>' + a + '<span>T’as faim ? 😋</span></p><p class="moi">' + b + '<span>Garba au Plateau ?</span></p><p>' + a + '<span>J’arrive 🛵</span></p></div>' +
+                '<h2>Discute avec tes vrais potes</h2>' +
                 '<p>Crée ton compte GRAMO (ou connecte-toi) pour ajouter tes amis, leur écrire en direct et partager tes plats et tes stickers.</p>' +
                 '<button type="button" class="btn-primary" data-compte="1">Créer mon compte</button>';
         } else if (statut === 'serveur') {

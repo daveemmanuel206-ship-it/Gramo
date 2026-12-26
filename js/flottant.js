@@ -1,7 +1,7 @@
 // ══════════════════════════════════════════════════════════════
 // Plats « flottants » : quand on fait défiler (haut/bas ou un carrousel),
 // chaque plat glisse et penche un peu selon sa place à l'écran.
-// Le style est dans flottant.css (variables --flot et --tourne).
+// Le style est dans flottant.css (variable --flot).
 // ══════════════════════════════════════════════════════════════
 (function() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -19,12 +19,10 @@
             const r = el.getBoundingClientRect();
             if (r.bottom < -60 || r.top > h + 60 || r.width === 0) return;   // hors écran : on ne calcule pas
             const dy = (r.top + r.height / 2 - h / 2) / h;    // -0,5 (en haut) … +0,5 (en bas)
-            const dx = (r.left + r.width / 2 - w / 2) / w;    // -0,5 (à gauche) … +0,5 (à droite)
-            aFaire.push([el, (dy * -26).toFixed(1) + 'px', (dx * 12 - dy * 5).toFixed(1) + 'deg']);
+            aFaire.push([el, (dy * -14).toFixed(1) + 'px']);
         });
         aFaire.forEach(function(a) {
             a[0].style.setProperty('--flot', a[1]);
-            a[0].style.setProperty('--tourne', a[2]);
         });
     }
 
@@ -160,129 +158,17 @@
 (function() {
     const haut = document.getElementById('retourHaut');
     if (haut) haut.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    // Questions fréquentes : <dialog> gère tout seul la touche Échap et le clavier
+    const faq = document.getElementById('faq');
+    document.getElementById('ouvrirFaq').addEventListener('click', function(e) { e.preventDefault(); faq.showModal(); });
+    document.getElementById('fermerFaq').addEventListener('click', function() { faq.close(); });
+    faq.addEventListener('click', function(e) { if (e.target === faq) faq.close(); });   // toucher à côté
     document.querySelectorAll('.pied [data-bientot]').forEach(function(a) {
         a.addEventListener('click', function(e) {
             e.preventDefault();
             showToast('Bientôt disponible 🙂');
         });
     });
-})();
-
-// ══════════════════════════════════════════════════════════════
-// EFFETS 3D des cartes de plats (style dans flottant.css)
-// 1. Défilement : le carrousel tourne en arc, la liste « se redresse »
-// 2. Doigt / souris : la carte penche vers le point touché + reflet
-// 3. Téléphone incliné (gyroscope) : toutes les cartes suivent un peu
-// ══════════════════════════════════════════════════════════════
-(function() {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const borne = function(v, min, max) { return Math.max(min, Math.min(max, v)); };
-
-    // ---- 1. Selon la place de la carte à l'écran ----
-    let attente = false;
-    function placerCartes() {
-        attente = false;
-        const h = window.innerHeight;
-        const aFaire = [];   // d'abord mesurer, ensuite modifier (voir plus haut)
-        document.querySelectorAll('.carrousel').forEach(function(car) {
-            const c = car.getBoundingClientRect();
-            if (c.bottom < 0 || c.top > h) return;
-            const centre = c.left + c.width / 2;
-            car.querySelectorAll('.plat.visible').forEach(function(p) {
-                const r = p.getBoundingClientRect();
-                const d = borne((r.left + r.width / 2 - centre) / c.width, -1, 1);   // -1 à gauche, +1 à droite
-                aFaire.push([p, '--ry', (d * -24).toFixed(1) + 'deg']);
-            });
-        });
-        document.querySelectorAll('.liste-plats .plat.visible').forEach(function(p) {
-            const r = p.getBoundingClientRect();
-            if (r.bottom < 0 || r.top > h) return;
-            const bas = (r.top / h - 0.68) / 0.32;                 // 0 au-dessus des 2/3 de l'écran, 1 tout en bas
-            aFaire.push([p, '--rx', (borne(bas, 0, 1) * 26).toFixed(1) + 'deg']);
-        });
-        aFaire.forEach(function(a) { a[0].style.setProperty(a[1], a[2]); });
-    }
-    function demander() { if (!attente) { attente = true; requestAnimationFrame(placerCartes); } }
-    document.addEventListener('scroll', demander, { passive: true, capture: true });
-    window.addEventListener('resize', demander);
-    window.addEventListener('hashchange', function() { setTimeout(demander, 60); });
-    document.addEventListener('panier:maj', function() { setTimeout(demander, 60); });   // cartes redessinées
-    demander();
-
-    // ---- 2. Inclinaison vers le doigt ou la souris ----
-    let carte = null;
-    function incliner(e) {
-        const p = e.target.closest && e.target.closest('.plat:not(.plat-vide)');
-        if (p !== carte) relacher();
-        if (!p) return;
-        carte = p;
-        const r = p.getBoundingClientRect();
-        const x = borne((e.clientX - r.left) / r.width, 0, 1);
-        const y = borne((e.clientY - r.top) / r.height, 0, 1);
-        p.classList.add('incline');
-        p.style.setProperty('--py', ((x - 0.5) * 18).toFixed(1) + 'deg');
-        p.style.setProperty('--px', ((0.5 - y) * 14).toFixed(1) + 'deg');
-        p.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
-        p.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
-    }
-    function relacher() {
-        if (!carte) return;
-        carte.classList.remove('incline');
-        carte.style.setProperty('--px', '0deg');
-        carte.style.setProperty('--py', '0deg');
-        carte = null;
-    }
-    document.addEventListener('pointermove', function(e) { if (e.pointerType === 'mouse') incliner(e); }, { passive: true });
-    document.addEventListener('pointerdown', incliner, { passive: true });
-    document.addEventListener('pointerup', function(e) { if (e.pointerType !== 'mouse') setTimeout(relacher, 180); });
-    document.addEventListener('pointercancel', relacher);   // le doigt fait défiler : on relâche
-    document.addEventListener('mouseleave', relacher);
-
-    // ---- 3. Gyroscope : on penche le téléphone, tout l'écran suit ----
-    // La position de départ = la façon dont tu tiens le téléphone (calibrage),
-    // puis on compare chaque mouvement à cette position.
-    let base = null, gyroAttente = false, dernier = null, ancien = '';
-    // On ne touche que le menu et le splash : changer une variable sur toute la page
-    // obligerait le téléphone à recalculer TOUT le style, 60 fois par seconde
-    const zones = ['menu', 'splash'].map(function(id) { return document.getElementById(id); }).filter(Boolean);
-
-    function appliquerGyro() {
-        gyroAttente = false;
-        const e = dernier;
-        if (!base) base = { beta: e.beta, gamma: e.gamma };
-        // La position « neutre » suit très lentement : si tu changes de posture, ça se recentre
-        base.beta += (e.beta - base.beta) * 0.003;
-        base.gamma += (e.gamma - base.gamma) * 0.003;
-        const avant = borne((e.beta - base.beta) / 25, -1, 1);    // pencher vers toi / vers l'avant
-        const cote = borne((e.gamma - base.gamma) / 25, -1, 1);   // pencher à gauche / à droite
-        // Arrondi au demi-degré : les tout petits tremblements de la main ne redessinent rien
-        const ax = Math.round(avant * 20) / 20, cy = Math.round(cote * 20) / 20;
-        const cle = ax + '|' + cy;
-        if (cle === ancien) return;
-        ancien = cle;
-        zones.forEach(function(z) {
-            if (z.offsetParent === null && z.id !== 'splash') return;   // écran caché : inutile
-            z.style.setProperty('--tel-x', (ax * -16).toFixed(1) + 'deg');   // cartes qui basculent
-            z.style.setProperty('--tel-y', (cy * 20).toFixed(1) + 'deg');
-            z.style.setProperty('--tel-dx', (cy * 14).toFixed(1) + 'px');    // plats et stickers qui glissent
-            z.style.setProperty('--tel-dy', (ax * 10).toFixed(1) + 'px');
-        });
-    }
-
-    function surInclinaison(e) {
-        if (e.beta == null || e.gamma == null || document.hidden) return;
-        dernier = e;
-        if (!gyroAttente) { gyroAttente = true; requestAnimationFrame(appliquerGyro); }
-    }
-    window.addEventListener('deviceorientation', surInclinaison, { passive: true });
-
-    // iPhone : le gyroscope demande une autorisation, au premier toucher de l'écran
-    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        document.addEventListener('click', function demanderGyro() {
-            DeviceOrientationEvent.requestPermission().catch(function() {});
-            document.removeEventListener('click', demanderGyro);
-        });
-    }
 })();
 
 // ══════════════════════════════════════════════════════════════

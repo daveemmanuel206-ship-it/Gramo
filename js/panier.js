@@ -122,13 +122,15 @@ function renderPanier() {
 
     let lieuHtml;
     if (options.mode === 'livraison') {
-        lieuHtml = '<label class="pay-champ">Adresse de livraison<textarea id="panierAdresse" rows="2" placeholder="Quartier, rue, repère…">' + echapper(options.adresse || lireInfos().adresse || '') + '</textarea></label>' +
+        // Jauge : combien il manque pour la livraison offerte
+        lieuHtml = '<div class="livraison-jauge" aria-hidden="true"><i style="width:' + Math.min(100, c.cart.total / LIVRAISON_OFFERTE_DES * 100) + '%"></i><span>🛵</span></div>' +
+            '<label class="pay-champ">Adresse de livraison<textarea id="panierAdresse" rows="2" placeholder="Quartier, rue, repère…">' + echapper(options.adresse || lireInfos().adresse || '') + '</textarea></label>' +
             '<p class="pay-aide">' + (c.cart.total >= LIVRAISON_OFFERTE_DES ? '🎉 Livraison offerte dès ' + formatPrix(LIVRAISON_OFFERTE_DES) + ' !' : 'Livraison ' + formatPrix(FRAIS_LIVRAISON) + ' · offerte dès ' + formatPrix(LIVRAISON_OFFERTE_DES)) + '</p>';
     } else {
         lieuHtml = '<p class="panier-sous-titre">Choisis ton food truck</p><div class="panier-trucks">' + trucksData.map(function(t) {
             return '<button type="button" class="panier-truck' + (options.truck === t.id ? ' actif' : '') + '" data-truck="' + t.id + '">' +
-                '<img src="' + t.icon + '" alt=""><span><b>' + t.name.replace('GRAMO Truck — ', '') + '</b><small>' + t.distanceKm + ' km · ' + t.eta + ' min</small></span></button>';
-        }).join('') + '</div>';
+                '<img src="' + t.icon + '" alt=""><span><b>' + t.court + '</b>' + (maPosition ? '<small>' + texteDistance(t) + '</small>' : '') + '</span></button>';
+        }).join('') + '</div><button type="button" class="lien panier-plan" data-ouvrir-carte>📍 Voir les trucks sur la carte</button>';
     }
 
     // Coupons
@@ -158,13 +160,15 @@ function renderPanier() {
         '<li class="total"><span>Total</span><b>' + formatPrix(c.total) + '</b></li>' +
         '<li class="kermones"><span>Kermones à gagner</span><b>+' + c.cart.kermones + '</b></li></ul>';
 
+    const totalChange = dernierTotal !== null && dernierTotal !== c.total;
+    dernierTotal = c.total;
     panierEl.innerHTML =
-        '<div class="panier-grille">' +
+        '<div class="panier-grille' + (totalChange ? ' total-change' : '') + '">' +
             '<div class="panier-col">' +
                 '<div class="panier-carte"><div class="panier-carte-titre"><h3>Articles</h3><button type="button" class="lien" data-action="vider">Vider</button></div>' +
                     '<ul class="panier-lignes">' + lignesHtml + '</ul>' +
                     '<button type="button" class="btn-ghost panier-ajouter" data-action="menu">+ Ajouter des plats</button></div>' +
-                '<div class="panier-carte"><h3>Comment veux-tu ta commande ?</h3><div class="panier-modes">' + modesHtml + '</div>' + lieuHtml + '</div>' +
+                '<div class="panier-carte"><h3>Ta commande, tu la veux…</h3><div class="panier-modes">' + modesHtml + '</div>' + lieuHtml + '</div>' +
                 '<div class="panier-carte"><h3>Note pour la cuisine</h3><textarea id="panierNote" rows="2" maxlength="200" placeholder="Ex : sans piment, bien cuit…">' + echapper(options.note) + '</textarea></div>' +
             '</div>' +
             '<div class="panier-col">' +
@@ -174,8 +178,17 @@ function renderPanier() {
                     '<button type="button" class="btn-primary panier-payer" data-action="payer">' + (c.total === 0 ? 'Valider (gratuit) ✓' : 'Payer ' + formatPrix(c.total)) + '</button>' +
                     '<p class="pay-aide panier-securite">🔒 Paiement sécurisé · Mobile Money, carte ou QR code</p></div>' +
             '</div>' +
-        '</div>';
+        '</div>' +
+        // Téléphone : le total reste visible en bas, tant que le ticket n'est pas à l'écran
+        '<button type="button" class="panier-barre" data-action="ticket"><span>Total <b>' + formatPrix(c.total) + '</b></span><em>Voir le détail ↓</em></button>';
+    guetteur.disconnect();
+    guetteur.observe(panierEl.querySelector('.panier-resume'));
 }
+let dernierTotal = null;
+const guetteur = new IntersectionObserver(function(entrees) {
+    const barre = panierEl.querySelector('.panier-barre');
+    if (barre) barre.classList.toggle('cachee', entrees[0].isIntersecting);
+}, { rootMargin: '0px 0px -150px 0px' });
 
 // ── Interactions (délégation : un seul écouteur pour tout l'écran) ──
 panierEl.addEventListener('click', function(e) {
@@ -193,6 +206,7 @@ panierEl.addEventListener('click', function(e) {
     if (!action) return;
     switch (action.dataset.action) {
         case 'menu': allerA('menu'); break;
+        case 'ticket': panierEl.querySelector('.panier-resume').scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
         case 'vider':
             if (confirm('Vider tout le panier ?')) Object.keys(panier).forEach(function(id) { fixerQuantite(id, 0); });
             break;

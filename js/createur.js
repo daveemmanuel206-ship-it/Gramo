@@ -54,42 +54,47 @@ const usernameInput = document.getElementById('usernameInput');
 const createAccountBtn = document.getElementById('createAccountBtn');
 const onboardingErreur = document.getElementById('onboardingErreur');
 
-// ── Méthode de connexion (maquette visuelle : email / téléphone / Google) ──
-// Pas encore relié à un vrai compte sécurisé : aucun backend ne vérifie ni ne
-// conserve ces informations pour l'instant (ça viendra avec Supabase).
-function renderAuthChamps(methode) {
-    const zone = document.getElementById('authChamps');
-    if (methode === 'telephone') {
-        zone.innerHTML =
-            '<input type="tel" class="onboarding-champ" id="telephoneInput" placeholder="Ton numéro de téléphone" autocomplete="off">' +
-            '<input type="password" class="onboarding-champ" id="passwordInput" placeholder="Mot de passe" autocomplete="off">';
-    } else if (methode === 'google') {
-        zone.innerHTML =
-            '<button type="button" class="auth-google" id="googleBtn">' +
-            '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>' +
-            '<span>Continuer avec Google</span>' +
-            '</button>';
-    } else {
-        zone.innerHTML =
-            '<input type="email" class="onboarding-champ" id="emailInput" placeholder="Ton email" autocomplete="off">' +
-            '<input type="password" class="onboarding-champ" id="passwordInput" placeholder="Mot de passe" autocomplete="off">';
-    }
+// ── Les champs du compte : email + mot de passe (vérifiés par Supabase, voir js/serveur.js) ──
+function renderAuthChamps() {
+    document.getElementById('authChamps').innerHTML =
+        '<label class="cx-champ"><span>Email</span><input type="email" class="onboarding-champ" id="emailInput" placeholder="toi@exemple.com" autocomplete="email"></label>' +
+        '<label class="cx-champ"><span>Mot de passe</span><input type="password" class="onboarding-champ" id="passwordInput" placeholder="6 caractères minimum">' +
+        '<button type="button" class="cx-voir" aria-pressed="false">Voir</button></label>';
 }
-document.getElementById('authMethodes').addEventListener('click', function(e) {
-    const btn = e.target.closest('[data-methode]');
-    if (!btn) return;
-    document.querySelectorAll('.auth-methode').forEach(function(b) {
-        b.classList.toggle('actif', b === btn);
-        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-    });
-    renderAuthChamps(btn.dataset.methode);
-});
 document.getElementById('authChamps').addEventListener('click', function(e) {
-    if (e.target.closest('#googleBtn')) {
-        showToast('Connexion Google : maquette seulement, pas encore branchée à un vrai compte');
-    }
+    const b = e.target.closest('.cx-voir');
+    if (!b) return;
+    e.preventDefault();   // le bouton est dans le <label> : sans ça, le clic retournerait dans le champ
+    const mdp = document.getElementById('passwordInput'), montrer = mdp.type === 'password';
+    mdp.type = montrer ? 'text' : 'password';
+    b.textContent = montrer ? 'Cacher' : 'Voir';
+    b.setAttribute('aria-pressed', montrer);
 });
-renderAuthChamps('email');
+renderAuthChamps();
+
+// mode : 'creer' (nouveau), 'connexion' (déjà inscrit) ou 'code' (on attend le code reçu par email)
+function choisirMode(mode) {
+    onboarding.dataset.mode = mode;
+    document.querySelectorAll('#cxModes button').forEach(function(b) { b.setAttribute('aria-pressed', b.dataset.cx === mode); });
+    createAccountBtn.style.display = mode === 'creer' ? '' : 'none';
+    onboardingErreur.textContent = '';
+    if (mode === 'code') return;
+    const nouveau = mode === 'creer';
+    document.getElementById('onboardingTitre').textContent = nouveau ? 'Bienvenue sur GRAMO' : 'Content de te revoir';
+    document.getElementById('onboardingIntro').textContent = nouveau ? 'Crée ton compte, puis compose ton avatar.' : 'Retrouve tes Kermones et tes commandes.';
+    const mdp = document.getElementById('passwordInput');
+    if (mdp) mdp.autocomplete = nouveau ? 'new-password' : 'current-password';
+}
+document.getElementById('cxModes').addEventListener('click', function(e) {
+    const b = e.target.closest('[data-cx]');
+    if (b) choisirMode(b.dataset.cx);
+});
+// La touche « Entrée » du clavier valide, comme dans les autres applis
+onboarding.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || onboarding.dataset.etape !== 'compte') return;
+    const b = { creer: createAccountBtn, connexion: document.getElementById('connexionBtn'), code: document.getElementById('validerCodeBtn') }[onboarding.dataset.mode];
+    if (b && !b.disabled) b.click();
+});
 
 const optionsEl = document.getElementById('avatarOptions');
 const ongletsEl = document.getElementById('avOnglets');
@@ -328,12 +333,11 @@ function ouvrirCreateur() {
 
 function etapeCompte() {
     onboarding.dataset.etape = 'compte';
-    document.getElementById('onboardingTitre').textContent = 'Bienvenue sur GRAMO 👋';
-    document.getElementById('onboardingIntro').textContent = 'Crée ton compte ou connecte-toi. Ensuite, tu composeras ton avatar.';
     createAccountBtn.textContent = 'Créer mon compte';
-    createAccountBtn.style.display = '';
-    if (!document.getElementById('emailInput') && !document.getElementById('telephoneInput')) renderAuthChamps('email');
+    if (!document.getElementById('emailInput')) renderAuthChamps();
     afficherChampsConnexion();
+    // Déjà venu sur ce téléphone : on propose directement de se reconnecter
+    choisirMode(SERVEUR.actif && lirePseudo() ? 'connexion' : 'creer');
 }
 
 // nouveau = true juste après l'inscription (le pseudo est déjà choisi, on ne le redemande pas)
@@ -367,18 +371,17 @@ function exigerCompte(raison) {
     if (aUnCompte()) return true;
     ouvrirCreateur();
     if (onboarding.dataset.etape === 'compte') {
-        document.getElementById('onboardingTitre').textContent = 'Crée ton compte 👋';
         document.getElementById('onboardingIntro').textContent = raison || 'Il te faut un compte GRAMO pour continuer.';
     }
     if (typeof vibrer === 'function') vibrer(25);
     return false;
 }
 
-// Lit email + mot de passe du formulaire (null si l'onglet Email n'est pas choisi)
+// Lit email + mot de passe du formulaire (null si quelque chose manque)
 function lireIdentifiants() {
     const email = document.getElementById('emailInput');
     const mdp = document.getElementById('passwordInput');
-    if (!email) { onboardingErreur.textContent = 'Pour l’instant, les comptes se créent avec l’onglet Email.'; return null; }
+    if (!email) return null;
     const id = { email: email.value.trim(), mdp: mdp.value };
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.email)) { onboardingErreur.textContent = 'Adresse email invalide.'; email.focus(); return null; }
     if (id.mdp.length < 6) { onboardingErreur.textContent = 'Mot de passe : 6 caractères minimum.'; mdp.focus(); return null; }
@@ -388,21 +391,21 @@ function lireIdentifiants() {
 // Compte en ligne : on cache les champs de connexion une fois connecté
 function afficherChampsConnexion() {
     const visible = SERVEUR.actif && !SERVEUR.connecte();
-    ['authMethodes', 'authChamps', 'connexionBtn'].forEach(function(id) {
+    ['cxModes', 'authChamps', 'connexionBtn'].forEach(function(id) {
         document.getElementById(id).style.display = visible ? '' : 'none';
     });
 }
 
 // Étape « code de vérification » : remplace les champs email / mot de passe
 function afficherEtapeCode(email) {
-    document.getElementById('authMethodes').style.display = 'none';
-    document.getElementById('connexionBtn').style.display = 'none';
-    createAccountBtn.style.display = 'none';
+    choisirMode('code');
+    document.getElementById('onboardingTitre').textContent = 'Vérifie ton email';
+    document.getElementById('onboardingIntro').textContent = '';
     document.getElementById('authChamps').innerHTML =
-        '<p class="auth-code-texte">📧 On a envoyé un code à <b>' + echapperTexte(email) + '</b> (regarde aussi dans les spams). Tape-le ici :</p>' +
+        '<p class="auth-code-texte">On a envoyé un code à <b>' + echapperTexte(email) + '</b> (regarde aussi dans les spams). Tape-le ici :</p>' +
         '<input type="text" class="onboarding-champ" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="letter-spacing:.4em;text-align:center;font-size:1.3rem">' +
         '<button type="button" class="btn-primary" id="validerCodeBtn">Valider le code</button>' +
-        '<button type="button" class="btn-ghost" id="renvoyerCodeBtn" style="font-size:.85rem;padding:6px 12px">Je n’ai rien reçu : renvoyer le code</button>';
+        '<button type="button" class="btn-ghost" id="renvoyerCodeBtn">Je n’ai rien reçu : renvoyer le code</button>';
     document.getElementById('authChamps').dataset.email = email;
     document.getElementById('codeInput').focus();
 }
@@ -413,7 +416,7 @@ function echapperTexte(t) {
 
 function quitterEtapeCode() {
     createAccountBtn.style.display = '';
-    renderAuthChamps('email');
+    renderAuthChamps();
 }
 
 document.getElementById('authChamps').addEventListener('click', async function(e) {
@@ -477,6 +480,11 @@ createAccountBtn.addEventListener('click', async function() {
         usernameInput.focus();
         return;
     }
+    if (pseudo.includes('@')) {   // tout le monde voit le pseudo : pas d'adresse email
+        onboardingErreur.textContent = 'Pas d’email comme pseudo : les autres joueurs le verraient.';
+        usernameInput.focus();
+        return;
+    }
     const nouveau = onboarding.dataset.etape === 'avatar-nouveau';
     avatarPerso = AV.migrer(brouillon);
     try {
@@ -494,6 +502,11 @@ async function validerCompte() {
     const pseudo = usernameInput.value.trim();
     if (pseudo.length < 2) {
         onboardingErreur.textContent = 'Choisis un pseudo d’au moins 2 caractères.';
+        usernameInput.focus();
+        return;
+    }
+    if (pseudo.includes('@')) {   // tout le monde voit le pseudo : pas d'adresse email
+        onboardingErreur.textContent = 'Pas d’email comme pseudo : les autres joueurs le verraient.';
         usernameInput.focus();
         return;
     }

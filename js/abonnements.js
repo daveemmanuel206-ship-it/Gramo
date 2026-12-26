@@ -1,7 +1,6 @@
 // ══════════════════════════════════════════════════════════════
 // PAGE « LES PASS GRAMO » (#/abonnements)
-// Mise en page en sections alternées (texte / visuel), fond animé,
-// et des textes qui se forment quand on s'approche et s'effacent quand on s'éloigne.
+// Une carte par Pass : photo, prix, ce qu'il contient, et l'histoire si on la déplie.
 // Le style est dans pages.css.
 //
 // RENTABILITÉ (hypothèses à ajuster avec tes vrais coûts) :
@@ -11,7 +10,7 @@
 // ══════════════════════════════════════════════════════════════
 const PASS = [
     {
-        id: 'campus', nom: 'Pass Campus', prix: 15000, valeur: 36000, couleur: ['#ff6b35', '#ffb347'],
+        id: 'campus', par: 'repas', nom: 'Pass Campus', prix: 15000, valeur: 36000,
         stickers: ['images/plats/alloco.jpg', 'images/plats/bissap.jpg'],
         etiquette: 'Étudiants',
         accroche: 'Un repas chaud chaque jour de cours, pour le prix d’un ticket de bus.',
@@ -20,7 +19,7 @@ const PASS = [
         cout: [[1300, 0.35, 20], [500, 0.25, 20]], usage: 0.75,
     },
     {
-        id: 'matin', nom: 'Pass Café-Matin', prix: 6000, valeur: 16000, couleur: ['#7b4a2d', '#c98b5a'],
+        id: 'matin', par: 'matin', nom: 'Pass Café-Matin', prix: 6000, valeur: 16000,
         stickers: ['images/plats/donut.jpg'],
         etiquette: 'Lève-tôt',
         accroche: 'Le café Touba et les beignets chauds, tous les matins de la semaine.',
@@ -29,7 +28,7 @@ const PASS = [
         cout: [[300, 0.25, 20], [500, 0.35, 20]], usage: 0.7,
     },
     {
-        id: 'pro', nom: 'Pass Midi Pro', prix: 25000, valeur: 54000, couleur: ['#1a1a1a', '#4a423b'],
+        id: 'pro', par: 'déjeuner', nom: 'Pass Midi Pro', prix: 25000, valeur: 54000,
         stickers: ['images/plats/attieke-royal.jpg', 'images/plats/brochettes.jpg'],
         etiquette: 'Profs et salariés',
         accroche: 'Le déjeuner réglé pour tout le mois, sans y penser.',
@@ -38,7 +37,7 @@ const PASS = [
         cout: [[2200, 0.35, 20], [500, 0.25, 20]], usage: 0.75,
     },
     {
-        id: 'weekend', nom: 'Pass Week-end', prix: 8000, valeur: 18000, couleur: ['#2962ff', '#6a8dff'],
+        id: 'weekend', par: 'week-end', nom: 'Pass Week-end', prix: 8000, valeur: 18000,
         stickers: ['images/plats/burger.jpg', 'images/plats/cola.jpg'],
         etiquette: 'Entre potes',
         accroche: 'Chaque week-end, le combo street food et le dessert.',
@@ -47,7 +46,7 @@ const PASS = [
         cout: [[4000, 0.35, 4], [500, 0.35, 4]], usage: 0.75,
     },
     {
-        id: 'famille', nom: 'Pass Famille', prix: 35000, valeur: 56000, couleur: ['#00a86b', '#4cd39b'],
+        id: 'famille', par: 'dimanche', nom: 'Pass Famille', prix: 35000, valeur: 56000,
         stickers: ['images/plats/pizza.jpg', 'images/plats/fraisier.jpg'],
         etiquette: 'Toute la famille',
         accroche: 'Le repas du dimanche, sans cuisiner, quatre fois par mois.',
@@ -56,7 +55,7 @@ const PASS = [
         cout: [[14000, 0.35, 4]], usage: 0.85,
     },
     {
-        id: 'vip', nom: 'GRAMO VIP', prix: 10000, valeur: null, couleur: ['#b8860b', '#ffd600'],
+        id: 'vip', nom: 'GRAMO VIP', prix: 10000, valeur: null,
         stickers: ['images/plats/garba.jpg'],
         etiquette: 'Les fidèles',
         accroche: 'Moins cher, plus vite, et des surprises tous les mois.',
@@ -65,7 +64,7 @@ const PASS = [
         cout: null, usage: null,
     },
     {
-        id: 'gamer', nom: 'Pass Gamer', prix: 2000, valeur: null, couleur: ['#7c3aed', '#ff4e8b'],
+        id: 'gamer', nom: 'Pass Gamer', prix: 2000, valeur: null,
         stickers: ['images/plats/frites.jpg'],
         etiquette: 'Joueurs',
         accroche: 'Plus de jeux, plus de tours, plus de Kermones.',
@@ -93,62 +92,34 @@ function calculRentabilite() {
     if (!ecran) return;
     const F = function(n) { return n.toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F'; };
 
-    // Les mots d'un titre deviennent des <span> pour pouvoir apparaître un par un
-    function mots(texte) {
-        return texte.split(' ').map(function(m, i) { return '<span class="mot" style="--i:' + i + '">' + m + '</span>'; }).join(' ');
-    }
-
-    function visuel(p) {
-        return '<div class="pass-visuel" style="--c1:' + p.couleur[0] + ';--c2:' + p.couleur[1] + '">' +
-            '<span class="pass-rond r1"></span><span class="pass-rond r2"></span>' +
-            p.stickers.map(function(s, i) { return '<img class="pass-sticker s' + i + '" src="' + s + '" alt="" loading="lazy">'; }).join('') +
-            (p.valeur ? '<span class="pass-remise">-' + Math.round(100 - p.prix / p.valeur * 100) + ' %</span>' : '<span class="pass-remise">' + p.etiquette + '</span>') +
-            '</div>';
+    function carte(p) {
+        const fois = p.cout ? p.cout[0][2] : 0;   // nombre de repas compris dans le mois
+        return '<article class="pass" id="pass-' + p.id + '">' +
+            '<div class="pass-haut"><img src="' + p.stickers[0] + '" alt="" loading="lazy">' +
+                '<div><small>' + p.etiquette + '</small><h2>' + p.nom + '</h2>' +
+                '<p class="pass-prix"><b>' + F(p.prix) + '</b> / mois</p>' +
+                (p.valeur ? '<p class="pass-eco"><s>' + F(p.valeur) + '</s> <em>-' + Math.round(100 - p.prix / p.valeur * 100) + ' %</em></p>' : '') +
+            '</div></div>' +
+            '<p class="pass-accroche">' + p.accroche + (fois ? ' <b>Soit ' + F(Math.round(p.prix / fois)) + ' par ' + p.par + '.</b>' : '') + '</p>' +
+            '<ul class="pass-avantages">' + p.avantages.map(function(a) { return '<li>' + a + '</li>'; }).join('') + '</ul>' +
+            '<details><summary>En savoir plus</summary><p>' + p.histoire + '</p></details>' +
+            '<button type="button" class="btn-primary" data-pass="' + p.id + '">Ça m’intéresse</button>' +
+        '</article>';
     }
 
     ecran.innerHTML =
-        '<div class="abo-fond" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>' +
         '<div class="abo-page">' +
             '<button type="button" class="retour-page" data-retour="profil" aria-label="Retour">‹ Retour</button>' +
-            // En-tête : grande image + titre + texte
-            '<div class="abo-hero apparait">' +
-                '<img class="abo-hero-fond" src="images/hero-fond.jpg" alt="">' +
-                '<img class="hero-st h1" src="images/plats/poisson-braise.jpg" alt=""><img class="hero-st h2" src="images/plats/garba.jpg" alt="">' +
-                '<img class="hero-st h3" src="images/plats/beignets.jpg" alt=""><img class="hero-st h4" src="images/plats/hotdog.jpg" alt="">' +
-            '</div>' +
-            '<div class="abo-intro">' +
-                '<div><h1 class="revele">' + mots('Bienvenue dans les Pass GRAMO') + '</h1><span class="abo-trait"></span></div>' +
-                '<p class="revele-doux">Mange tous les jours, paie moins, gagne plus de Kermones. Un Pass pour chaque vie : les étudiants, les lève-tôt, les familles, les fidèles… et les joueurs.</p>' +
-            '</div>' +
-            PASS.map(function(p, i) {
-                return '<section class="pass' + (i % 2 ? ' inverse' : '') + '" id="pass-' + p.id + '">' +
-                    '<div class="pass-texte">' +
-                        '<span class="pass-etiquette revele-doux">' + p.etiquette + '</span>' +
-                        '<h2 class="revele">' + mots(p.nom) + '</h2>' +
-                        '<p class="pass-accroche revele-doux">' + p.accroche + '</p>' +
-                        '<p class="pass-histoire revele-doux">' + p.histoire + '</p>' +
-                        '<ul class="pass-avantages revele-doux">' + p.avantages.map(function(a) { return '<li>' + a + '</li>'; }).join('') + '</ul>' +
-                        '<p class="pass-prix revele-doux"><b>' + F(p.prix) + '</b> / mois' + (p.valeur ? ' <s>au lieu de ' + F(p.valeur) + '</s>' : '') + '</p>' +
-                        '<button type="button" class="btn-ghost pass-fonce" data-pass="' + p.id + '">Je fonce !</button>' +
-                    '</div>' +
-                    '<div class="pass-image apparait">' + visuel(p) + '</div>' +
-                '</section>';
-            }).join('') +
-            // Encadré gris : calcule tes économies
-            '<section class="abo-calcul apparait">' +
-                '<div><h2 class="revele">' + mots('Calcule ce que tu économises') + '</h2>' +
+            '<h1>Les Pass GRAMO</h1>' +
+            '<p class="abo-intro">Un prix par mois, tes repas déjà réglés. Bientôt disponibles : dis-nous lequel te tente.</p>' +
+            '<div class="abo-liste">' + PASS.map(carte).join('') + '</div>' +
+            '<section class="abo-calcul">' +
+                '<div><h2>Calcule ce que tu économises</h2>' +
                 '<label>Ton Pass <select id="calcPass">' + PASS.filter(function(p) { return p.valeur; }).map(function(p) { return '<option value="' + p.id + '">' + p.nom + '</option>'; }).join('') + '</select></label>' +
                 '<label>Repas pris dans le mois <input type="range" id="calcRepas" min="1" max="20" value="15"><output id="calcRepasVal">15</output></label></div>' +
                 '<div class="abo-calcul-resultat"><small>Tu économises</small><b id="calcEco">0 F</b><span id="calcDetail"></span></div>' +
             '</section>' +
-            '<p class="abo-note">Les Pass seront bientôt disponibles directement dans l’appli et au truck. Touche « Je fonce ! » pour être prévenu en premier.</p>' +
         '</div>';
-
-    // ---------- Textes qui se forment / s'effacent selon la distance ----------
-    const io = new IntersectionObserver(function(entrees) {
-        entrees.forEach(function(e) { e.target.classList.toggle('vu', e.isIntersecting); });
-    }, { rootMargin: '-8% 0px -12% 0px', threshold: 0.15 });
-    ecran.querySelectorAll('.revele, .revele-doux, .apparait').forEach(function(el) { io.observe(el); });
 
     // ---------- Calculateur d'économies ----------
     const sel = document.getElementById('calcPass'), rep = document.getElementById('calcRepas');
@@ -170,17 +141,23 @@ function calculRentabilite() {
     rep.addEventListener('input', calculer);
     calculer();
 
-    // ---------- « Je fonce ! » : on note l'intérêt (le paiement des Pass arrive plus tard) ----------
+    // ---------- « Ça m'intéresse » : gardé sur ce téléphone (la vente des Pass arrive plus tard) ----------
+    let interets = [];
+    try { interets = JSON.parse(localStorage.getItem('gramoPassInterets')) || []; } catch (err) {}
+    function marquer(b) {
+        const oui = interets.includes(b.dataset.pass);
+        b.classList.toggle('note', oui);
+        b.setAttribute('aria-pressed', oui);
+        b.textContent = oui ? 'Noté ✓' : 'Ça m’intéresse';
+    }
+    ecran.querySelectorAll('[data-pass]').forEach(marquer);
     ecran.addEventListener('click', function(e) {
         const b = e.target.closest('[data-pass]');
         if (!b) return;
-        const p = PASS.find(function(x) { return x.id === b.dataset.pass; });
-        let interets = [];
-        try { interets = JSON.parse(localStorage.getItem('gramoPassInterets')) || []; } catch (err) {}
-        if (!interets.includes(p.id)) interets.push(p.id);
+        const id = b.dataset.pass, retire = interets.includes(id);
+        interets = retire ? interets.filter(function(x) { return x !== id; }) : interets.concat(id);
         try { localStorage.setItem('gramoPassInterets', JSON.stringify(interets)); } catch (err) {}
-        b.textContent = 'C’est noté ✓';
-        b.classList.add('note');
-        showToast('🔔 On te prévient dès que le ' + p.nom + ' est disponible !');
+        marquer(b);
+        if (!retire) showToast('C’est noté. Les Pass arrivent bientôt dans l’appli.');
     });
 })();

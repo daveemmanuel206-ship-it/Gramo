@@ -13,12 +13,24 @@ window.addEventListener('load', function() {
 // Dans l'app native (Capacitor), les fichiers sont déjà sur le téléphone : pas besoin de service worker.
 if ('serviceWorker' in navigator && !NATIF) {
     window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').catch(function() {
+        navigator.serviceWorker.register('sw.js').then(function() { return navigator.serviceWorker.ready; }).then(function(sw) {
+            // Toutes les photos (~11 Mo) ne sont gardées d'avance que si ça ne coûte rien au client.
+            // Sinon, chaque photo est gardée quand il la voit.
+            const reseau = navigator.connection;
+            if (!reseau || reseau.saveData || reseau.type === 'cellular' || reseau.effectiveType !== '4g') return;
+            setTimeout(function() { if (sw.active) sw.active.postMessage('garder-photos'); }, 8000);
+        }).catch(function() {
             // Pas grave si ça échoue (ex: ouverture directe du fichier sans serveur local) :
             // le site continue de fonctionner normalement, seule l'installation ne sera pas proposée.
         });
     });
 }
+
+// Photo de plat introuvable (hors ligne, jamais vue) : on la cache plutôt que d'afficher une image cassée
+document.addEventListener('error', function(e) {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.src.indexOf('images/plats/') >= 0) img.style.visibility = 'hidden';
+}, true);   // « true » : les erreurs d'image ne remontent pas, il faut les attraper en descendant
 
 // Toast : petit message qui apparaît 3 secondes en bas de l'écran.
 // Une seule fonction pour tout le site : on lui donne le texte, elle fait le reste.

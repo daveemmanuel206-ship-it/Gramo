@@ -1,0 +1,382 @@
+/* ══════════════════════════════════════════════════════════════
+   VITRINE : la nourriture d'abord, surtout sur téléphone (effets dans js/vitrine.js)
+   LA RÈGLE DES COULEURS (la même sur tous les écrans) :
+     fond #FBF5EE · cartes blanches · texte #1A1A1A et #6B6259 · traits #E9DED2
+     orange #FF6B35 = ce qu'on touche ou ce qui est choisi (toujours avec du texte noir)
+     vert = réussi ou réduction · rouge = alerte ou message non lu · jaune = récompense
+   Pas de contour noir épais, pas de dégradé, pas d'autre couleur.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ---------- Accueil : titre sur deux lignes ---------- */
+.hero h1 span { display: block; }
+.hero h1 .ligne-2 { color: #FFD600; }
+
+/* ---------- Accueil : la photo du moment, entière, qui arrive en tournant ---------- */
+.platine { --taille: min(72vw, 300px); position: relative; width: var(--taille); margin: 26px auto 0; }
+.platine-disque {
+    position: relative; display: block; width: var(--taille); height: var(--taille); padding: 0; border: 0; background: none; cursor: grab;
+    touch-action: pan-y;   /* glisser à l'horizontale = changer de plat ; à la verticale = défiler la page */
+    -webkit-tap-highlight-color: transparent;
+}
+.platine-disque:active { cursor: grabbing; }
+.platine-disque:focus-visible { outline: 3px solid #fff; outline-offset: 6px; border-radius: 22px; }
+.platine-disque img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, .5); user-select: none; pointer-events: none; }
+.platine-etiquette { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 18px -20px 0; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; }
+.platine-prix { flex: none; padding: 3px 9px; border-radius: 8px; background: #FFD600; color: #1a1a1a; font-size: 14px; }
+.platine-points { display: flex; justify-content: center; margin: 10px 0 14px; }
+.platine-points button { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.platine-points button::before { content: ''; display: block; width: 8px; height: 8px; margin: auto; border-radius: 99px; background: rgba(255, 255, 255, .4); transition: width .3s, background .3s; }
+.platine-points button.actif::before { width: 22px; background: #FFD600; }
+
+/* ---------- Le plat qui s'envole vers le panier ---------- */
+.vol-plat { position: fixed; z-index: 9000; pointer-events: none; }
+.vol-plat img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 10px 22px rgba(0, 0, 0, .35); }
+.gobe { animation: gobe .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes gobe { 0% { scale: 1; } 30% { scale: 1.22 .8; } 60% { scale: .9 1.14; } 100% { scale: 1; } }
+
+/* ---------- Menu : une photo dans chaque onglet ---------- */
+.menu-tabs a { display: inline-flex; align-items: center; gap: 8px; }
+.menu-tabs a img { width: 30px; height: 30px; margin: -3px 0 -3px -9px; object-fit: cover; border-radius: 50%; }
+
+/* ---------- Salle de jeux ---------- */
+.jeu-carte { border-radius: 18px; box-shadow: 0 2px 10px rgba(60, 30, 5, .07); }
+.jeu-carte .jeu-icone { color: #1a1a1a; }
+.jeu-carte small, .jeu-carte .jeu-conditions { font-size: 13px; color: #6b6259; }
+.jeu-carte.verrouille { background: #fff; }
+.jeu-carte.verrouille .jeu-icone { background: #e9ded2; color: #6b6259; }
+.jeu-carte.verrouille :is(b, small) { opacity: 1; }
+.truck-entree-txt small { font-size: 12px; }
+.truck-entree-go { animation: none; background: #ff6b35; }
+
+/* ---------- Le doigt appuie : le bouton s'enfonce ---------- */
+.btn-primary, .btn-ghost, .plat .plus, .plat .moins, .menu-tabs a { transition: scale .16s ease, background-color .2s ease, color .2s ease; }
+:is(.btn-primary, .btn-ghost, .menu-tabs a):active { scale: .95; }
+.plat :is(.plus, .moins):active { scale: .86; }
+
+/* ---------- Téléphone : on enlève le vide, la nourriture remonte ---------- */
+@media (max-width: 640px) {
+    .hero { padding: 36px 18px 150px; }
+    .hero h1 { margin-bottom: 8px; line-height: 1.06; font-size: clamp(27px, 8.5vw, 36px); }
+    .hero h1 .ligne-1 { font-size: 1.32em; }
+    .hero > p { margin-bottom: 0; font-size: 15px; line-height: 1.45; }
+    .platine { margin-top: 24px; }
+    .hero .hero-actions { display: flex; gap: 10px; }
+    .hero .hero-actions button { flex: 1; min-height: 50px; padding: 10px 8px; font-size: 15px; border-radius: 14px; }
+    .hero-stats { gap: 10px; margin-top: 34px; }
+    .hero-stats .stat { flex: 1; }
+    .hero-visual { margin-top: 34px; }
+
+    .menu > h2 { margin-bottom: 14px; font-size: 24px; line-height: 1.15; }
+    .menu .vue-menu { margin-bottom: 12px; }
+    .menu .menu-tools { display: grid; grid-template-columns: minmax(0, 1fr) 136px; gap: 8px; margin-bottom: 4px; }
+    .menu .menu-tools input[type="search"] { width: 100%; min-width: 0; }
+    .menu .saison-pick { font-size: 0; }   /* le mot « Best of » reste lu par les lecteurs d'écran */
+    .menu .saison-pick select { width: 100%; height: 100%; padding: 0 6px 0 14px; font-size: 14px; }
+}
+@media (max-width: 640px) and (max-height: 700px) { .platine { --taille: min(54vw, 200px); } }
+
+@media (prefers-reduced-motion: reduce) { .gobe { animation: none !important; } }
+body.sans-animations .gobe { animation: none !important; }
+/* Nombre impair de jeux : le dernier prend toute la largeur au lieu de rester seul dans son coin */
+@media (max-width: 480px) { .salle-grille .jeu-carte:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* La guirlande de Noël ne passe plus sur les onglets collés en haut */
+@media (max-width: 640px) { html.noel .menu-tabs { padding-top: 32px; } }
+/* Ordinateur : tout l'accueil (titre, plat, boutons) tient dans l'écran */
+@media (min-width: 641px) {
+    .hero { padding-top: 44px; }
+    .hero h1 { line-height: 1.12; margin-bottom: 10px; }
+    .hero > p { max-width: 720px; margin-bottom: 0; }
+    .platine { --taille: clamp(190px, 34vh, 290px); margin-top: 26px; }
+    .hero .hero-actions { display: flex; justify-content: center; gap: 12px; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PROFIL : la carte de membre
+   ══════════════════════════════════════════════════════════════ */
+.profil-entete { --metal: #ff6b35; background: #1a1a1a; color: #fff; border-radius: 20px; box-shadow: none; }
+.profil-entete[data-palier="argent"] { --metal: #c9d3dc; }
+.profil-entete[data-palier="or"] { --metal: #ffd600; }
+.profil-entete .profil-avatar { border: 3px solid var(--metal); border-radius: 50%; box-shadow: none; }
+.profil-entete .profil-name { color: #fff; font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.profil-entete :is(.profil-level, .xp-label, .profil-membre) { color: #d9cfc4; opacity: 1; }
+.profil-entete .xp-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .2); }
+.profil-entete .xp-fill { height: 100%; min-width: 8px; border-radius: 99px; background: var(--metal); }
+.profil-entete .profil-edit { background: #ff6b35; border-color: #ff6b35; color: #1a1a1a; border-radius: 12px; }
+
+.profil .stat-box { border-radius: 18px; background: #fff; box-shadow: 0 2px 10px rgba(60, 30, 5, .07); }
+.profil .stat-box-num { color: #1a1a1a; font-weight: 700; font-size: 28px; line-height: 1.2; }
+.profil .stat-box-label { color: #6b6259; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+.profil .profil-recompenses .carte-tampons { display: block; padding: 16px; border-radius: 16px; background: #fbf5ee; }
+.profil .carte-tampons b { display: block; margin-bottom: 12px; text-align: center; color: #1a1a1a; }
+.carte-tampons div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; max-width: 290px; margin: auto; }
+.carte-tampons i { display: grid; place-items: center; aspect-ratio: 1; border: 1.5px solid #e9ded2; border-radius: 50%; background: #fff; color: #6b6259; font-style: normal; font-weight: 600; font-size: 14px; }
+.carte-tampons i.plein { border-color: #ff6b35; background: #ff6b35; color: #1a1a1a; font-size: 18px; }
+.carte-tampons i.cadeau { border-color: #ffd600; background: #ffd600; font-size: 20px; }
+
+.profil .badges-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; }
+.profil .badge-item { width: auto; height: auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; background: none; box-shadow: none; text-align: center; opacity: 1; filter: none; }
+.badge-item span { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 5px; border: 3px solid #ffd600; border-radius: 50%; background: #fffbe0; font-size: 25px; }
+.badge-item b { font-size: 12px; line-height: 1.2; color: #1a1a1a; }
+.badge-item small { font-size: 12px; color: #6b6259; }
+/* Pas encore gagné : l'anneau se remplit au fil des repas */
+.badge-item.locked span { border-color: transparent; background: linear-gradient(#fbf5ee, #fbf5ee) padding-box, conic-gradient(#ff6b35 var(--part), #e9ded2 0) border-box; text-shadow: none; color: rgba(0, 0, 0, .45); }
+
+/* ══════════════════════════════════════════════════════════════
+   PANIER : les plats, le mode de retrait, l'addition
+   ══════════════════════════════════════════════════════════════ */
+.panier-ligne { padding-bottom: 14px; border-bottom: 1px solid #e9ded2; }
+.panier-ligne:last-child { padding-bottom: 0; border-bottom: 0; }
+.panier-ligne .plat-img { width: 84px; height: 84px; background: none; }
+.panier-ligne .plat-img > img.plat-photo { width: 100%; height: 100%; border-radius: 16px; filter: none; animation: none; }
+.panier-ligne .plat-img::after { display: none; }
+.panier-ligne-info b { font-size: 15px; line-height: 1.25; }
+.panier-ligne-fin > b { font-size: 16px; white-space: nowrap; }
+.panier-mode, .panier-truck { transition: scale .16s ease; }
+:is(.panier-mode, .panier-truck):active { scale: .97; }
+.panier-mode.actif, .panier-truck.actif { background: #fff1e8; }
+.panier-mode.actif small, .panier-truck.actif small { color: #5d544c; }
+.livraison-jauge { position: relative; height: 8px; margin: 14px 12px 20px 0; border-radius: 99px; background: #e9ded2; }
+.livraison-jauge i { display: block; height: 100%; border-radius: 99px; background: #ff6b35; }
+.livraison-jauge span { position: absolute; right: -12px; top: 50%; translate: 0 -50%; font-size: 22px; scale: -1 1; }
+.panier-resume .panier-recap li.total { align-items: baseline; border-top: 1px solid #e9ded2; padding-top: 14px; }
+.panier-resume .panier-recap li.total b { color: #1a1a1a; font-size: 26px; }
+.panier-resume .panier-recap li b { white-space: nowrap; }
+.panier-resume .panier-recap li.kermones { color: #1a1a1a; font-size: 14px; }
+.panier-barre { display: none; }
+@media (max-width: 900px) {
+    .panier-barre {
+        position: fixed; z-index: 60; left: 14px; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between;
+        padding: 9px 9px 9px 18px; border: 0; border-radius: 18px; background: #1a1a1a; color: #fff; font: inherit; font-size: 14px; cursor: pointer; box-shadow: 0 10px 22px rgba(0, 0, 0, .25);
+        transition: translate .3s ease, opacity .25s ease, visibility .3s;
+    }
+    .panier-barre b { margin-left: 6px; font-size: 18px; }
+    .panier-barre em { padding: 10px 15px; border-radius: 12px; background: #ff6b35; color: #1a1a1a; font-style: normal; font-weight: 700; font-size: 14px; }
+    .panier-barre.cachee { translate: 0 30px; opacity: 0; visibility: hidden; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PLATS : la photo entière, sans fond coloré ni cadre
+   ══════════════════════════════════════════════════════════════ */
+.menu .plat .plat-img { background: none; }
+.menu .plat-verrou .plat-img > img.plat-photo { border-radius: 18px; }
+.menu .plat:not(.plat-verrou) .plat-img > img.plat-photo { border-radius: 18px; filter: drop-shadow(0 8px 10px rgba(60, 30, 5, .22)); }
+.menu .plat:not(.plat-vide) .plat-img::after { display: none; }
+.liste-plats .plat-img { width: 112px; height: 112px; margin: -8px -4px -2px 0; border-radius: 18px; }
+.liste-plats .plat-img img.plat-photo { width: 112px; height: 112px; margin-top: 0; }
+.carrousel .plat-img { width: 152px; }
+.carrousel .plat-img > img.plat-photo { width: 152px; height: 152px; }
+.plat-kermones { white-space: nowrap; }
+
+/* Fiche : la photo garde ses vraies proportions, rien n'est coupé et rien n'est posé dessus */
+.fiche-photo { min-height: 0; }
+.fiche-photo.vraie img { width: 100%; max-width: 480px; height: auto; aspect-ratio: auto; object-fit: contain; border-radius: 20px; box-shadow: 0 14px 30px rgba(60, 30, 5, .22); animation: photo-arrive .35s ease-out; }
+@keyframes photo-arrive { from { opacity: 0; transform: translateY(12px); } }
+/* Menus combo : les photos entières, côte à côte */
+.fiche-photo .plat-trio { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; width: 100%; height: auto; margin: 0; }
+.fiche-photo .plat-trio img { position: static; width: 100%; height: auto; aspect-ratio: 1; margin: 0; object-fit: cover; border: 0; border-radius: 16px; box-shadow: 0 10px 20px rgba(60, 30, 5, .2); animation: none; filter: none; transform: none; translate: none; }
+.fiche-photo:has(.plat-trio)::after { display: none; }
+.fiche-prix-ligne s { white-space: nowrap; }
+.fiche-prix { white-space: nowrap; }
+@media (max-width: 760px) {
+    .fiche-corps { margin-top: 14px; gap: 20px; }
+    .fiche-texte h2 { font-size: clamp(28px, 9vw, 38px); }
+    .fiche-histoire { line-height: 1.6; }
+    /* Le bouton « Ajouter » reste sous le pouce pendant qu'on lit */
+    .fiche-actions:has(.fiche-ajouter, .fiche-qte) { position: sticky; z-index: 3; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    .fiche-ajouter { min-height: 54px; box-shadow: 0 10px 22px rgba(60, 30, 5, .35); }
+    .fiche-actions:has(.fiche-qte) { flex-wrap: nowrap; gap: 8px; }
+    .fiche-actions .fiche-qte { flex: 1; justify-content: space-between; gap: 6px; box-shadow: 0 10px 22px rgba(60, 30, 5, .35); }
+    .fiche-actions .fiche-qte span { white-space: nowrap; font-size: 13px; }
+    .fiche-actions .fiche-qte ~ .fiche-voir { flex: none; padding: 14px 13px; border-radius: 99px; background: #1a1a1a; color: #fff; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .fiche-photo.vraie img { animation: none; } }
+body.sans-animations .fiche-photo.vraie img { animation: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   CARTE DES FOOD TRUCKS : la vraie carte Google Maps (js/carte.js)
+   ══════════════════════════════════════════════════════════════ */
+.carte-fenetre { --fond: #fbf5ee; --carte: #fff; --encre: #1a1a1a; --doux: #6b6259; --trait: #e9ded2; background: var(--fond); color: var(--encre); }
+.carte-entete { border-bottom: 1px solid var(--trait); }
+.carte-entete b { font-size: 18px; }
+.carte-fermer { width: 44px; height: 44px; }
+.carte-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.carte-google { position: relative; flex: 1; min-height: 200px; background: #e8e4dc; }
+.carte-google p { position: absolute; inset: 0; display: grid; place-items: center; color: #4a423b; font-size: 14px; }
+.carte-google iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.carte-cote { flex: none; max-height: 52%; overflow-y: auto; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+#locateBtn { width: 100%; min-height: 46px; margin-bottom: 8px; background: var(--carte); color: var(--encre); border: 1.5px solid var(--trait); }
+.carte-liste { list-style: none; }
+.carte-truck { border-bottom: 1px solid var(--trait); }
+.carte-truck-nom { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.carte-truck-nom img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.carte-truck-nom span { flex: 1; } .carte-truck-nom b { display: block; font-size: 16px; } .carte-truck-nom small { font-size: 13px; color: var(--doux); }
+.carte-truck.choisi .carte-truck-nom img { outline: 3px solid #FF6B35; outline-offset: 1px; }
+.carte-truck-nom em { padding: 4px 9px; border-radius: 8px; background: #00D166; color: #1a1a1a; font-style: normal; font-size: 12px; font-weight: 700; }
+.carte-actions { display: flex; gap: 8px; padding: 0 0 12px; }
+.carte-actions > * { flex: 1; padding: 12px 8px; border-radius: 12px; text-align: center; text-decoration: none; font-size: 14px; }
+.carte-actions .btn-primary { color: #1a1a1a; }
+.carte-actions .btn-ghost { background: var(--carte); color: var(--encre); border: 1.5px solid var(--trait); }
+.carte-note { margin-top: 10px; text-align: center; font-size: 12px; color: var(--doux); }
+@media (min-width: 900px) {
+    .carte-corps { flex-direction: row; }
+    .carte-cote { width: 380px; max-height: none; }
+}
+/* Accueil : les trucks deux par deux */
+.trucks-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 760px; }
+.truck-card { width: auto; min-width: 0; padding: 10px 12px; gap: 10px; border: 0; font: inherit; color: #1a1a1a; }
+.truck-card img { border: 0; border-radius: 10px; box-shadow: none; }
+.truck-card b { display: block; font-size: 14px; } .truck-card small { font-size: 12px; color: #6b6259; }
+.truck-card:active { scale: .97; }
+.panier-plan { display: block; margin: 12px auto 0; }
+
+/* ══════════════════════════════════════════════════════════════
+   LE MAQUIS (chat)
+   ══════════════════════════════════════════════════════════════ */
+.maquis { --fond: #fbf5ee; --carte: #fff; --encre: #1a1a1a; --doux: #6b6259; --bord: #e9ded2; background: var(--fond); color: var(--encre); }
+html.nuit .maquis { --fond: #17110d; --carte: #2a201a; --encre: #fff3e0; --doux: #cdbcab; --bord: #40332a; }
+.maquis .mq-liste { background: var(--fond); border-right: 1px solid var(--bord); }
+.mq-liste-tete { padding: 16px; }
+.mq-liste-tete h1 { color: var(--encre); font-size: 24px; }
+.mq-ajouter { min-height: 44px; padding: 8px 16px; border-radius: 12px; background: #ff6b35; color: #1a1a1a; }
+.mq-humeur { color: var(--encre); }
+.mq-anneau svg { border-color: var(--fond); }
+.mq-humeur:not(.present) .mq-anneau { background: var(--bord); }
+.mq-convs { padding: 4px 16px 24px; }
+.mq-ligne { padding: 12px 0; border-radius: 0; color: var(--encre); }
+.mq-ligne + .mq-ligne, .mq-convs li + li .mq-ligne { border-top: 1px solid var(--bord); }
+.mq-ligne:hover, .mq-ligne.actif { background: none; }
+.mq-ligne :is(.mq-ligne-txt small, .mq-ligne-fin) { color: var(--doux); }
+.mq-ligne:has(.mq-nonlu) small { color: var(--encre); font-weight: 600; }
+.mq-ligne-txt b { font-size: 16px; }
+.mq-nonlu { animation: none; }
+.mq-mini.present::after { box-shadow: 0 0 0 2px var(--fond); }
+.mq-demandes h3, .mq-aucun { color: var(--doux); } .mq-demandes h3 { margin: 6px 16px 4px; }
+.mq-demande { margin: 4px 16px; background: var(--carte); color: var(--encre); }
+.mq-oui { min-height: 40px; background: #ff6b35; color: #1a1a1a; }
+@media (min-width: 761px) { .mq-ligne { padding: 12px; border-radius: 12px; } .mq-ligne.actif { background: var(--carte); } .mq-convs { padding: 4px 8px 24px; } }
+
+.mq-etat { background: var(--carte); color: var(--encre); }
+.mq-etat p { color: var(--doux); } .mq-etat h2 { color: var(--encre); }
+.mq-exemple { margin-bottom: 20px; padding: 16px 12px 6px; border-radius: 16px; background: var(--fond); }
+.mq-etat .mq-exemple p { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 12px; color: #1a1a1a; animation: bulleEntre .5s ease-out backwards; }
+.mq-exemple p:nth-child(2) { animation-delay: .7s; } .mq-exemple p:nth-child(3) { animation-delay: 1.4s; }
+.mq-exemple .moi { flex-direction: row-reverse; }
+.mq-exemple p > span:last-child { padding: 9px 14px; border-radius: 18px 18px 18px 4px; background: var(--carte); color: var(--encre); font-size: 14px; }
+.mq-exemple .moi > span:last-child { border-radius: 18px 18px 4px 18px; background: #ff6b35; color: #1a1a1a; }
+
+/* Conversation */
+.mq-conv { background: var(--fond); }
+.mq-conv-tete, html.nuit header.mq-conv-tete { background: var(--carte); color: var(--encre); border-bottom: 1px solid var(--bord); box-shadow: none; backdrop-filter: none; }
+.mq-conv-tete .mq-retour { color: var(--encre); } .mq-conv-nom b { font-size: 17px; }
+.mq-conv-tete .mq-statut { color: var(--doux); font-size: 13px; }
+.mq-conv-tete .mq-statut.present::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #00d166; }
+.mq-toc { min-height: 44px; border-radius: 12px; background: none; border: 1.5px solid var(--bord); color: var(--encre); box-shadow: none; }
+.mq-scene { background: var(--fond); border-color: var(--bord); }
+.mq-nom-acteur { background: var(--carte); color: var(--encre); box-shadow: none; z-index: 1; }
+.mq-fil { color: var(--encre); }
+.mq-debut { color: var(--doux); }
+.mq-bulle { border-radius: 18px; box-shadow: none; background: var(--carte); color: var(--encre); font-size: 15.5px; }
+.mq-msg.moi .mq-bulle { background: #ff6b35; color: #1a1a1a; }
+.mq-msg.moi .mq-bulle.ephemere, .mode-fantome .mq-envoyer { background: #1a1a1a; color: #fff; }
+.mq-heure { font-size: 11px; opacity: .8; } .mq-bulle.nue .mq-heure, .mq-geste-nom { color: var(--doux); }
+.mq-geste, .mq-msg.moi .mq-geste { background: #fff; box-shadow: none; }
+.mq-plat-img { position: relative; overflow: hidden; }
+.mq-plat-img img.plat-photo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; filter: none; animation: none; }
+.mq-bulle.carte .mq-plat-img { height: auto; aspect-ratio: 1; }   /* la photo entière, comme sur la fiche */
+.mq-plat-bas em { color: #1a1a1a; } .mq-plat-voir { font-size: 13px; color: #1a1a1a; text-decoration: underline; }
+
+.mq-rapides { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; }
+.mq-rapides[hidden] { display: none; }
+.mq-rapides button { flex: none; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--bord); border-radius: 99px; background: var(--carte); color: var(--encre); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.mq-rapides button:active { scale: .96; }
+.mq-saisie, .mq-reponse, .mq-tiroir { background: var(--carte); color: var(--encre); border-top: 1px solid var(--bord); }
+.mq-tiroir-titre { color: var(--doux); }
+.mq-emoji-onglets { background: var(--fond); border-color: var(--bord); }
+.mq-texte { background: var(--fond); color: var(--encre); border-color: var(--bord); }
+.mq-outil, .mq-outil:hover { background: #fbf5ee; }
+.mq-fantome[aria-pressed="true"] { background: #1a1a1a; animation: none; }
+.mq-envoyer { color: #1a1a1a; box-shadow: none; }
+@media (max-width: 760px) {
+    .mq-scene { align-items: flex-end; padding-bottom: 0; }
+    .mq-nom-acteur { bottom: 5px; }
+    .mq-acteur { width: 62px; } .mq-acteur svg { display: block; }
+    html.noel .mq-conv-tete { padding-top: 26px; }
+    .mq-saisie { gap: 5px; } .mq-outil { padding: 0; font-size: 17px; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CONNEXION : une photo, deux choix, un seul bouton (js/createur.js)
+   ══════════════════════════════════════════════════════════════ */
+.cx-photo, .onboarding[data-etape^="avatar"] .cx-champ span { display: none; }
+.onboarding[data-etape="compte"] { padding: 0; }
+.onboarding[data-etape="compte"] .onboarding-box { max-width: 460px; margin: 0 auto; padding: 0 22px calc(28px + env(safe-area-inset-bottom, 0px)); text-align: left; }
+.onboarding[data-etape="compte"] .cx-photo { display: block; width: calc(100% + 44px); height: 30vh; min-height: 150px; max-height: 280px; margin: 0 -22px 22px; object-fit: cover; }
+.onboarding[data-etape="compte"] h2 { margin-bottom: 4px; font-size: 25px; line-height: 1.2; }
+.onboarding[data-etape="compte"] #onboardingIntro { margin-bottom: 18px; font-size: 15px; }
+.cx-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: 14px; background: #f0e9e1; }
+.cx-modes button { min-height: 44px; padding: 6px; border: 0; border-radius: 11px; background: none; color: #5d544c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cx-modes button[aria-pressed="true"] { background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(26, 26, 26, .16); }
+.onboarding[data-etape="compte"]:is([data-mode="connexion"], [data-mode="code"]) #champPseudo,
+.onboarding[data-etape="compte"][data-mode="code"] #cxModes,
+.onboarding[data-etape="compte"]:is([data-mode="creer"], [data-mode="code"]) #connexionBtn { display: none; }
+.cx-champ { position: relative; display: block; }
+.onboarding[data-etape="compte"] .cx-champ > span { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.onboarding[data-etape="compte"] .onboarding-champ { width: 100%; min-height: 50px; padding: 12px 16px; margin-bottom: 14px; border-radius: 12px; font-size: 16px; text-align: left; background: #fff; color: #1a1a1a; }
+.onboarding[data-etape="compte"] #passwordInput { padding-right: 80px; }
+.cx-voir { position: absolute; right: 4px; top: 29px; min-width: 64px; height: 44px; border: 0; background: none; color: #5d544c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.onboarding[data-etape="compte"] .onboarding-erreur { margin: 0 0 10px; min-height: 0; }
+.onboarding[data-etape="compte"] .onboarding-actions { flex-direction: column; gap: 6px; }
+.onboarding[data-etape="compte"] :is(#createAccountBtn, #connexionBtn, #validerCodeBtn) { width: 100%; min-height: 52px; border-radius: 12px; color: #1a1a1a; }
+.onboarding[data-etape="compte"] :is(#onboardingLaterBtn, #renvoyerCodeBtn) { width: 100%; min-height: 46px; border: 0; background: none; color: #5d544c; font-size: 15px; }
+.auth-code-texte { overflow-wrap: anywhere; }
+@media (min-width: 761px) {
+    .onboarding[data-etape="compte"] { padding: 30px; background: #fbf5ee; }
+    .onboarding[data-etape="compte"] .onboarding-box { margin: auto; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px rgba(60, 30, 5, .15); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ROUE DES DÉFIS : orange, crème, noir, et l'or pour le jackpot (js/roue.js)
+   ══════════════════════════════════════════════════════════════ */
+#defis { --carte: #fff; --encre: #1a1a1a; --doux: #6b6259; --trait: #e9ded2; }
+html.nuit #defis :is(.roue-stat span, .roue-lots summary) { color: #fff3e0; } html.nuit #defis .roue-stat small { color: #cdbcab; } html.nuit .roue-stat + .roue-stat { border-color: #40332a; }
+.roue-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: 420px; margin: 0 auto 20px; }
+.roue-stat { min-width: 0; padding: 4px 6px; border-radius: 0; background: none; box-shadow: none; }
+.roue-stat + .roue-stat { border-left: 1px solid var(--trait); }
+.roue-stat span { color: var(--encre); font-size: 25px; line-height: 1.25; }
+.roue-stat small { font-size: 13px; color: var(--doux); }
+#wheelCanvas { height: auto !important; aspect-ratio: 1; }
+.roue-son { width: 44px; height: 44px; }
+#spinBtn { width: min(100%, 340px); min-height: 54px; border-radius: 14px; color: #1a1a1a; font-size: 16px; }
+.roue-lots { max-width: 420px; margin: 14px auto 0; color: var(--encre); }
+.roue-lots summary { padding: 12px; font-size: 14px; font-weight: 600; color: var(--doux); cursor: pointer; }
+.roue-lots ul { padding: 4px 16px; border: 1px solid var(--trait); border-radius: 16px; background: var(--carte); list-style: none; text-align: left; }
+.roue-lots li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: 14px; }
+.roue-lots li + li { border-top: 1px solid var(--trait); }
+.roue-lots li b { display: block; font-size: 15px; }
+.roue-lots em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.defi-result { border: 0; }
+@media (max-width: 760px) { .defis { padding-top: 40px; } .defis-sub { margin-bottom: 18px; } }
+
+/* ══════════════════════════════════════════════════════════════
+   HARMONIE : les réglages communs à tous les écrans
+   ══════════════════════════════════════════════════════════════ */
+h3 { font-family: 'Poppins', system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }   /* Bungee est réservée aux titres d'écran */
+.pass h2, .abo-calcul h2, .panier-carte h3 { font-family: 'Poppins', system-ui, sans-serif; font-weight: 700; }
+.fiche-texte h2 { font-family: 'Poppins', system-ui, sans-serif; font-weight: 700; letter-spacing: -.5px; }
+.menu, .fidelite, .avatars { background: transparent; }
+.card h3, .points-num, .badge-pill, .fiche-prix { color: #1a1a1a; }
+.btn-ghost { border-color: #cbbdae; }
+html.nuit .btn-ghost.mode-cmd { border-color: #5a4a3e; }
+.voir-carte, .truck-card, .plat, .panier-carte, .profil-carte, .card, .tier { box-shadow: 0 2px 10px rgba(60, 30, 5, .07); }
+.voir-carte-ico { color: #1a1a1a; animation: none; }
+.fiche-ajouter, .plat .plus, .onglet-panier .compte-panier { font-weight: 700; }
+.fiche-ajouter { color: #1a1a1a; }
+.panier-carte-titre, .profil-carte h3 { font-size: 17px; }
+.pied-haut, .cart-nombre { color: #1a1a1a; }
+:is(.plat-minuteur, .minuteur-saison) b { color: #b8420f; }
+@media (max-width: 640px) { :is(.concept, .commander, .dreamloop, .avatars, .fidelite, .classement, .cta) { padding: 36px 16px; } }
+/* Carrousels : la photo entière tient dans la carte (avant, le haut était coupé) */
+.carrousel { padding-top: 12px; }
+.carrousel .plat { padding-top: 14px; }
+.carrousel .plat .plat-img { height: 152px; margin-top: 0; align-items: center; }

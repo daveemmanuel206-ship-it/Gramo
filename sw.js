@@ -1,29 +1,15 @@
 // Service Worker GRAMO — permet l'installation (icône sur l'écran) et l'utilisation hors connexion
-const CACHE_NAME = 'gramo-v108';
+const CACHE_NAME = 'gramo-v113';
 const ASSETS = [
     './',
     './index.html',
-    './images/burger.gif',
-    './images/cola.gif',
     './images/hero-fond.jpg',
-    './images/pizzaslice.gif',
-    './images/plat-garba.png',
-    './images/sticker-beignets.png',
-    './images/sticker-bissap.png',
-    './images/sticker-brochettes.png',
-    './images/sticker-can.png',
-    './images/sticker-drapeau.png',
-    './images/sticker-elephant.png',
-    './images/sticker-frites.png',
-    './images/sticker-poisson.png',
-    './images/sticker-poisson2.png',
-    './images/strawberryshortcake.gif',
     './images/favicon-32.png',
     './images/icon-180.png',
     './images/logo-symbole.svg',
-    './images/donut.gif',
-    './images/hotdog.gif',
     './style.css',
+    './vitrine.css',
+    './js/vitrine.js',
     './flottant.css',
     './jeux.css',
     './js/entree.js',
@@ -204,6 +190,12 @@ const ASSETS = [
     './fonts/bungee-400-latin.woff2'
 ];
 
+// Les photos des plats pèsent presque tout le poids de l'appli (~11 Mo). Elles ont leur propre cache,
+// gardé d'une version à l'autre : une mise à jour ne les fait plus retélécharger.
+// ⚠️ Photo REMPLACÉE sous le même nom ? Monter ce numéro, sinon l'ancienne reste affichée.
+const CACHE_PHOTOS = 'gramo-photos-v1';
+function estPhoto(url) { return url.indexOf('images/plats/') >= 0; }
+
 // Bibliothèques venues d'autres sites, gardées aussi pour le hors-ligne (Supabase, QR code)
 const CDN = ['https://cdn.jsdelivr.net/', 'https://cdnjs.cloudflare.com/'];
 
@@ -216,7 +208,7 @@ self.addEventListener('install', function(event) {
     // Et 6 à la fois : demander les 200 d'un coup fait refuser une partie des téléchargements.
     event.waitUntil(
         caches.open(CACHE_NAME).then(function(cache) {
-            const file = ASSETS.slice();
+            const file = ASSETS.filter(function(f) { return !estPhoto(f); });   // les photos viennent après, sans bloquer
             function suivant() {
                 const f = file.shift();
                 if (!f) return Promise.resolve();
@@ -235,12 +227,37 @@ self.addEventListener('activate', function(event) {
     event.waitUntil(
         caches.keys().then(function(keys) {
             return Promise.all(
-                keys.filter(function(key) { return key !== CACHE_NAME; })
-                    .map(function(key) { return caches.delete(key); })
+                keys.filter(function(key) { return key !== CACHE_NAME && key !== CACHE_PHOTOS; })
+                    .map(function(key) { return recupererPhotos(key).then(function() { return caches.delete(key); }); })
             );
         })
     );
     self.clients.claim();
+});
+
+// Les photos déjà téléchargées par une ancienne version sont déplacées dans le cache des photos
+function recupererPhotos(ancien) {
+    return Promise.all([caches.open(ancien), caches.open(CACHE_PHOTOS)]).then(function(c) {
+        return c[0].keys().then(function(demandes) {
+            return Promise.all(demandes.filter(function(d) { return estPhoto(d.url); }).map(function(d) {
+                return c[0].match(d).then(function(r) { return r && c[1].put(d, r); });
+            }));
+        });
+    }).catch(function() {});
+}
+
+// Demande de la page (js/app.js), en Wi-Fi seulement : garder TOUTES les photos pour le hors-ligne
+self.addEventListener('message', function(event) {
+    if (event.data !== 'garder-photos') return;
+    event.waitUntil(caches.open(CACHE_PHOTOS).then(function(cache) {
+        const file = ASSETS.filter(estPhoto);
+        function suivant() {
+            const f = file.shift();
+            if (!f) return Promise.resolve();
+            return cache.match(f).then(function(deja) { return deja || cache.add(f); }).catch(function() {}).then(suivant);
+        }
+        return Promise.all([1, 2, 3].map(suivant));
+    }));
 });
 
 // Copie de secours : d'abord la version exacte (style.css?v=12), sinon le même fichier sans « ?v= »,
@@ -275,6 +292,16 @@ self.addEventListener('fetch', function(event) {
     }
     // Les autres sites (Supabase, Google Maps…) : on ne s'en mêle pas
     if (!req.url.startsWith(self.location.origin)) return;
+
+    // Photos des plats : la copie gardée d'abord (affichage immédiat, zéro donnée mobile), sinon le réseau
+    if (estPhoto(req.url)) {
+        event.respondWith(caches.open(CACHE_PHOTOS).then(function(cache) {
+            return cache.match(req, { ignoreSearch: true }).then(function(garde) {
+                return garde || fetch(req).then(function(r) { if (r.ok) cache.put(req, r.clone()); return r; });
+            });
+        }).catch(function() { return secours(req); }));
+        return;
+    }
 
     // Notre site : réseau en priorité (toujours la dernière version), le cache sert de secours hors-ligne
     event.respondWith(

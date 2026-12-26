@@ -57,10 +57,10 @@
         }
         return '<div class="fiche-qte">' +
             '<button type="button" data-fiche="moins" aria-label="Retirer">−</button>' +
-            '<span><b>' + qte + '</b> dans ton panier</span>' +
+            '<span><b>' + qte + '</b> ajouté' + (qte > 1 ? 's' : '') + '</span>' +
             '<button type="button" data-fiche="plus" aria-label="Ajouter">+</button>' +
             '</div>' +
-            '<a href="#/panier" class="btn-ghost fiche-voir">Voir mon panier</a>';
+            '<a href="#/panier" class="btn-ghost fiche-voir">Voir le panier</a>';
     }
 
     // Favori + J'aime (js/avis.js) : le total montre combien de clients aiment ce plat
@@ -79,6 +79,7 @@
         let prix = '<span class="fiche-prix">' + (plat.variantes ? 'Dès ' : '') + formatPrix(prixMini(plat)) + '</span>';
         if (plat.promo) prix += ' <s>' + formatPrix(plat.prix) + '</s>';
 
+        fiche.classList.toggle('bloquee', estVerrouille(plat));   // photo floue en noir et blanc : le plat reste un mystère (flottant.css)
         fiche.innerHTML =
             '<div class="fiche-boite">' +
                 '<nav class="fiche-fil" aria-label="Fil d’Ariane">' +
@@ -90,7 +91,7 @@
                 '<div class="fiche-corps">' +
                     // « photo » (si le plat en a une) : une vraie photo dans la fiche ; sinon le sticker du menu
                     (plat.photo
-                        ? '<div class="fiche-photo vraie"><img src="' + plat.photo + '" alt="' + plat.nom + '" loading="lazy"></div>'
+                        ? '<div class="fiche-photo vraie"><img src="' + plat.photo + '" alt="' + plat.nom + '"></div>'
                         : '<div class="fiche-photo">' + htmlImage(plat) + '</div>') +
                     '<div class="fiche-texte">' +
                         '<div class="fiche-badges">' +
