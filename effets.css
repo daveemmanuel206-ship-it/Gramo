@@ -127,3 +127,10 @@ section.avatars, section.menu, section.fidelite {
 /* ---------- Petits textes orange sur fond clair : orange plus foncé, lisible au soleil ---------- */
 /* (l’orange #FF6B35 de la charte reste celui des boutons et des gros chiffres) */
 .plat-kermones, .classement-points, .badge-pill, .btn-ghost.profil-edit { color: #c2410c; }
+
+/* La page des Pass, la nuit */
+html.nuit .abo-note { color: #d4c3b2; }
+html.nuit #ecran-abonnements :is(.mot, .revele-doux, .pass-accroche, .pass-histoire, .pass-avantages li, .pass-prix) { color: #f3e9df; }
+html.nuit #ecran-abonnements .pass-histoire, html.nuit #ecran-abonnements .pass-prix s { color: #cdbcab; }
+html.nuit #ecran-abonnements .abo-calcul .mot { color: #2d2d2d; }
+html.nuit .abo-trait { background: #ff6b35; }

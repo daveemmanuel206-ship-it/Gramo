@@ -828,6 +828,9 @@ img.plat-photo { aspect-ratio: 1; object-fit: cover; border-radius: 22px; }
 /* ---------- Charte « Rétro pop d'Abidjan » (docs/charte-marque.html) ---------- */
 /* Petites photos : carré arrondi, comme les photos de plats */
 .abo-teaser-st img, .truck-card img, .panier-truck img { aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 10px; }
+/* Page des Pass : photos rondes façon autocollant */
+.hero-st, .pass-sticker { aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 50%; border: 3px solid #1a1a1a; box-shadow: 3px 3px 0 #1a1a1a; filter: none; background: #fff; }
+.pass-sticker { box-shadow: 5px 5px 0 #1a1a1a; }
 /* Le wordmark rayé : lettres jaunes, contour noir, tranches orange et vertes */
 header .logo, footer.pied .logo, .entree .splash-logo {
     color: #FFD600; -webkit-text-stroke: 1.5px #1a1a1a; paint-order: stroke fill;
